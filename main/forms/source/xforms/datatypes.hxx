@@ -46,6 +46,11 @@ namespace xforms
 {
 //........................................................................
 
+    struct RegexCloser
+    {
+        void operator()( URegularExpression* _pRegex ) const { uregex_close( _pRegex ); }
+    };
+
 	//====================================================================
 	//= OXSDDataType
 	//====================================================================
@@ -67,7 +72,7 @@ namespace xforms
         sal_uInt16      m_nWST;
         // </properties>
 
-        ::std::unique_ptr< U_NAMESPACE_QUALIFIER RegexMatcher >
+        ::std::unique_ptr< URegularExpression, RegexCloser >
                         m_pPatternMatcher;
         bool            m_bPatternMatcherDirty;
 
