@@ -183,14 +183,11 @@ namespace connectivity
 									,makeAny(::rtl::OUString(RTL_CONSTASCII_USTRINGPARAM("com.mysql.jdbc.Driver")))
 									,PropertyState_DIRECT_VALUE) );
 			}
-            else
-            {
-                aProps.push_back( PropertyValue(
-									::rtl::OUString(RTL_CONSTASCII_USTRINGPARAM("PublicConnectionURL"))
-									,0
-									,makeAny(_sUrl)
-									,PropertyState_DIRECT_VALUE) );
-            }
+            aProps.push_back( PropertyValue(
+								::rtl::OUString(RTL_CONSTASCII_USTRINGPARAM("PublicConnectionURL"))
+								,0
+								,makeAny(_sUrl)
+								,PropertyState_DIRECT_VALUE) );
 			aProps.push_back( PropertyValue(
 								::rtl::OUString(RTL_CONSTASCII_USTRINGPARAM("IsAutoRetrievingEnabled"))
 								,0
@@ -288,18 +285,7 @@ namespace connectivity
 
 				xConnection = xDriver->connect( sCuttedUrl, aConvertedProperties );
 				if ( xConnection.is() )
-				{
-					OMetaConnection* pMetaConnection = NULL;
-					// now we have to set the URL to get the correct answer for metadata()->getURL()
-					Reference< XUnoTunnel> xTunnel(xConnection,UNO_QUERY);
-					if ( xTunnel.is() )
-					{
-						pMetaConnection = reinterpret_cast<OMetaConnection*>(xTunnel->getSomething( OMetaConnection::getUnoTunnelImplementationId() ));
-						if ( pMetaConnection )
-							pMetaConnection->setURL(url);
-					}
-					m_aConnections.push_back(TWeakPair(WeakReferenceHelper(xConnection),TWeakConnectionPair(WeakReferenceHelper(),pMetaConnection)));
-				}
+					m_aConnections.push_back(TWeakPair(WeakReferenceHelper(xConnection),WeakReferenceHelper()));
 			}
 		}
 		return xConnection;
@@ -397,44 +383,19 @@ namespace connectivity
 		checkDisposed(ODriverDelegator_BASE::rBHelper.bDisposed);
 
 		Reference< XTablesSupplier > xTab;
-		Reference< XUnoTunnel> xTunnel(connection,UNO_QUERY);
-		if ( xTunnel.is() )
-		{
-			OMetaConnection* pConnection = reinterpret_cast<OMetaConnection*>(xTunnel->getSomething( OMetaConnection::getUnoTunnelImplementationId() ));
-			if ( pConnection )
-			{
-				TWeakPairVector::iterator aEnd = m_aConnections.end();
-				for (TWeakPairVector::iterator i = m_aConnections.begin(); aEnd != i; ++i)
-				{
-					if ( i->second.second == pConnection )
-					{
-						xTab = Reference< XTablesSupplier >(i->second.first.get().get(),UNO_QUERY);
-						if ( !xTab.is() )
-						{
-							xTab = new OMySQLCatalog(connection);
-							i->second.first = WeakReferenceHelper(xTab);
-						}
-						break;
-					}
-				}
-			}
-        } // if ( xTunnel.is() )
-        if ( !xTab.is() )
+        TWeakPairVector::iterator aEnd = m_aConnections.end();
+        for (TWeakPairVector::iterator i = m_aConnections.begin(); aEnd != i; ++i)
         {
-            TWeakPairVector::iterator aEnd = m_aConnections.end();
-            for (TWeakPairVector::iterator i = m_aConnections.begin(); aEnd != i; ++i)
+            Reference< XConnection > xTemp(i->first.get(),UNO_QUERY);
+            if ( xTemp == connection )
             {
-                Reference< XConnection > xTemp(i->first.get(),UNO_QUERY);
-                if ( xTemp == connection )
+                xTab = Reference< XTablesSupplier >(i->second.get().get(),UNO_QUERY);
+                if ( !xTab.is() )
                 {
-                    xTab = Reference< XTablesSupplier >(i->second.first.get().get(),UNO_QUERY);
-                    if ( !xTab.is() )
-                    {
-                        xTab = new OMySQLCatalog(connection);
-                        i->second.first = WeakReferenceHelper(xTab);
-                    }
-                    break;
+                    xTab = new OMySQLCatalog(connection);
+                    i->second = WeakReferenceHelper(xTab);
                 }
+                break;
             }
         }
 		return xTab;

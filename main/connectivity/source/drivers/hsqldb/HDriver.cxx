@@ -259,7 +259,7 @@ namespace connectivity
 
                 // the Java JDBC bridge has no OMetaConnection to tunnel to (see below), so it reports this URL;
                 // without it dbaccess never finds our catalog and AutoValue columns get no IDENTITY
-                aProperties.put( "ReportedURL", url );
+                aProperties.put( "PublicConnectionURL", url );
 
                 // don't want to expose HSQLDB's schema capabilities which exist since 1.8.0RC10
                 aProperties.put( "default_schema",
