@@ -72,6 +72,7 @@ namespace connectivity
 			::rtl::OUString	m_sUser;		// the user name
 			ODBCDriver*		m_pDriver;		//	Pointer to the owning
 											//  driver object
+			::rtl::OUString m_sPublicURL;	// the outer connection's URL, when this connection is wrapped by another
 
 			SQLHANDLE		m_aConnectionHandle;
 			SQLHANDLE		m_pDriverHandleCopy;	// performance reason
@@ -132,6 +133,7 @@ namespace connectivity
 			virtual void SAL_CALL clearWarnings(  );
 			//
 			SQLHANDLE		getConnection() { return m_aConnectionHandle; }
+			inline ::rtl::OUString  getURL() const  { return !m_sPublicURL.isEmpty() ? m_sPublicURL : m_sURL; }
 
 			// should we use the catalog on filebased databases
 			inline sal_Bool		isCatalogUsed()						const { return m_bUseCatalog; }

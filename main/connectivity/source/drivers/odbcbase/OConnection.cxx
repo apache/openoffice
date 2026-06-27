@@ -199,6 +199,7 @@ SQLRETURN OConnection::Construct(const ::rtl::OUString& url,const Sequence< Prop
     const char* pVerColName = "PreventGetVersionColumns";   // #i60273#
 	const char* pRetrieving	= "IsAutoRetrievingEnabled";
 	const char* pRetriStmt	= "AutoRetrievingStatement";
+	const char* pPublicConnectionURL = "PublicConnectionURL";
 
 	sal_Int32 nTimeout = 20;
 	sal_Bool bSilent = sal_True;
@@ -261,6 +262,10 @@ SQLRETURN OConnection::Construct(const ::rtl::OUString& url,const Sequence< Prop
 				m_nTextEncoding = RTL_TEXTENCODING_DONTKNOW;
 			if(m_nTextEncoding == RTL_TEXTENCODING_DONTKNOW)
 				m_nTextEncoding = osl_getThreadTextEncoding();
+		}
+		else if(!pBegin->Name.compareToAscii(pPublicConnectionURL))
+		{
+			OSL_VERIFY( pBegin->Value >>= m_sPublicURL );
 		}
 	}
 	m_sUser = aUID;

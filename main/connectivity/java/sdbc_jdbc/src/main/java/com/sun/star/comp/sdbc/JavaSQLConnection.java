@@ -362,7 +362,7 @@ public class JavaSQLConnection extends ComponentBase
 
         try {
             // a wrapping driver (embedded HSQLDB) wants its own URL in getMetaData().getURL()
-            this.url = Tools.getOrDefault(info, "ReportedURL", url);
+            this.url = Tools.getOrDefault(info, "PublicConnectionURL", url);
             driverClass = Tools.getOrDefault(info, "JavaDriverClass", driverClass);
             driverClassPath = Tools.getOrDefault(info, "JavaDriverClassPath", driverClassPath);
             if (driverClassPath.isEmpty()) {
@@ -522,7 +522,7 @@ public class JavaSQLConnection extends ComponentBase
                     !propertyValue.Name.equals("PreferDosLikeLineEnds") &&
                     !propertyValue.Name.equals("PrimaryKeySupport") &&
                     !propertyValue.Name.equals("RespectDriverResultSetType") &&
-                    !propertyValue.Name.equals("ReportedURL")) {
+                    !propertyValue.Name.equals("PublicConnectionURL")) {
                 properties.setProperty(propertyValue.Name, AnyConverter.toString(propertyValue.Value));
             }
         }

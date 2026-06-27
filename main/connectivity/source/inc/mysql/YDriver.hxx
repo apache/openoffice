@@ -48,8 +48,7 @@ namespace connectivity
 										        ,   ::com::sun::star::lang::XServiceInfo
 										        >   ODriverDelegator_BASE;
 
-		typedef ::std::pair< ::com::sun::star::uno::WeakReferenceHelper,OMetaConnection*> TWeakConnectionPair;
-		typedef ::std::pair< ::com::sun::star::uno::WeakReferenceHelper,TWeakConnectionPair> TWeakPair;
+		typedef ::std::pair< ::com::sun::star::uno::WeakReferenceHelper,::com::sun::star::uno::WeakReferenceHelper > TWeakPair;
 		typedef ::std::vector< TWeakPair > TWeakPairVector;
 		DECLARE_STL_USTRINGACCESS_MAP(::com::sun::star::uno::Reference< ::com::sun::star::sdbc::XDriver >,TJDBCDrivers);
         typedef enum
