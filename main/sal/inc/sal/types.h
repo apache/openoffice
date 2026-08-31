@@ -396,9 +396,9 @@ typedef struct _sal_Sequence
 	The empty one earns its keep: MSVC implements it as __declspec(nothrow).
 */
 #ifdef __cplusplus
-#if defined(__GNUC__) || defined(__SUNPRO_CC) || defined(__sgi)
+#if defined(__GNUC__) || defined(__SUNPRO_CC) || defined(__sgi) || __cplusplus >= 201703L
 #define SAL_THROW( exc )
-#else /* MSVC, all other */
+#else /* MSVC pre-C++17, all other */
 #define SAL_THROW( exc ) throw exc
 #endif /* __GNUC__, __SUNPRO_CC */
 #define SAL_THROW_EXTERN_C() throw ()
