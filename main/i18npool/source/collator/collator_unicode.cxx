@@ -76,7 +76,7 @@ Collator_Unicode::loadCollatorAlgorithm(const OUString& rAlgorithm, const lang::
         UErrorCode status = U_ZERO_ERROR;
         OUString rule = LocaleData().getCollatorRuleByAlgorithm(rLocale, rAlgorithm);
         if (rule.getLength() > 0) {
-            collator = new RuleBasedCollator(reinterpret_cast<const UChar *>(rule.getStr()), status);	// UChar != sal_Unicode in MinGW
+            collator = new icu::RuleBasedCollator(reinterpret_cast<const UChar *>(rule.getStr()), status);	// UChar != sal_Unicode in MinGW
 			if (! U_SUCCESS(status)) throw RuntimeException();
 		}
 		if (!collator && OUString::createFromAscii(LOCAL_RULE_LANGS).indexOf(rLocale.Language) >= 0) {
@@ -112,9 +112,9 @@ Collator_Unicode::loadCollatorAlgorithm(const OUString& rAlgorithm, const lang::
 				}
 				if (func) {
 					const sal_uInt8* ruleImage=func();
-					uca_base = new RuleBasedCollator(static_cast<UChar*>(NULL), status);
+					uca_base = new icu::RuleBasedCollator(static_cast<UChar*>(NULL), status);
 					if (! U_SUCCESS(status)) throw RuntimeException();
-					collator = new RuleBasedCollator(reinterpret_cast<const uint8_t*>(ruleImage), -1, uca_base, status);
+					collator = new icu::RuleBasedCollator(reinterpret_cast<const uint8_t*>(ruleImage), -1, uca_base, status);
 					if (! U_SUCCESS(status)) throw RuntimeException();
 				}
 			}
@@ -131,17 +131,17 @@ Collator_Unicode::loadCollatorAlgorithm(const OUString& rAlgorithm, const lang::
 				   OUStringToOString(rLocale.Country, RTL_TEXTENCODING_ASCII_US).getStr(),
 				   OUStringToOString(rAlgorithm, RTL_TEXTENCODING_ASCII_US).getStr());
 			// load ICU collator
-			collator = (RuleBasedCollator*) icu::Collator::createInstance(icuLocale, status);
+			collator = (icu::RuleBasedCollator*) icu::Collator::createInstance(icuLocale, status);
 			if (! U_SUCCESS(status)) throw RuntimeException();
 		}
     }
 
 	if (options & CollatorOptions::CollatorOptions_IGNORE_CASE_ACCENT)
-        collator->setStrength(Collator::PRIMARY);
+        collator->setStrength(icu::Collator::PRIMARY);
 	else if (options & CollatorOptions::CollatorOptions_IGNORE_CASE)
-        collator->setStrength(Collator::SECONDARY);
+        collator->setStrength(icu::Collator::SECONDARY);
     else
-        collator->setStrength(Collator::TERTIARY);
+        collator->setStrength(icu::Collator::TERTIARY);
 
 	return(0);
 }

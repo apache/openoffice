@@ -76,7 +76,7 @@ protected:
 	Boundary result; // for word break iterator
 
     struct BI_Data {
-        UnicodeString aICUText;
+        icu::UnicodeString aICUText;
         icu::BreakIterator *aBreakIterator;
 
         BI_Data() : aICUText(), aBreakIterator(NULL) {}

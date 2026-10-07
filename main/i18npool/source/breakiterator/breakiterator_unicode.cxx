@@ -29,6 +29,10 @@
 #include <unicode/locid.h>
 #include <unicode/rbbi.h>
 #include <unicode/udata.h>
+#include <unicode/ubrk.h>
+#if (U_ICU_VERSION_MAJOR_NUM >= 56)
+#include <unicode/filteredbrk.h>   // ICU 56+; absent on the WinXP axis (ICU 49)
+#endif
 #include <rtl/strbuf.hxx>
 #include <rtl/ustring.hxx>
 
@@ -76,39 +80,17 @@ BreakIterator_Unicode::~BreakIterator_Unicode()
         if (line.aBreakIterator) delete line.aBreakIterator;
 }
 
-/*
-	Wrapper class to provide public access to the RuleBasedBreakIterator's
-	setbreakType method.
-*/
-class OOoRuleBasedBreakIterator : public RuleBasedBreakIterator {
-	public:
-		inline void publicSetBreakType(int32_t type) {
-			setBreakType(type);
-		};
-		OOoRuleBasedBreakIterator(UDataMemory* image,
-				UErrorCode &status) :
-			RuleBasedBreakIterator(image, status) { };
-
-};
-
 // loading ICU breakiterator on demand.
 void SAL_CALL BreakIterator_Unicode::loadICUBreakIterator(const com::sun::star::lang::Locale& rLocale,
         sal_Int16 rBreakType, sal_Int16 rWordType, const sal_Char *rule, const OUString& rText)
 {
     sal_Bool newBreak = sal_False;
     UErrorCode status = U_ZERO_ERROR;
-    sal_Int16 breakType = 0;
     switch (rBreakType) {
-        case LOAD_CHARACTER_BREAKITERATOR: icuBI=&character; breakType = 3; break;
-        case LOAD_WORD_BREAKITERATOR: icuBI=&word;
-            switch (rWordType) {
-                case WordType::ANYWORD_IGNOREWHITESPACES: breakType = 0; rule=wordRule = "edit_word"; break;
-                case WordType::DICTIONARY_WORD: breakType = 1; rule=wordRule = "dict_word"; break;
-                case WordType::WORD_COUNT: breakType = 2; rule=wordRule = "count_word"; break;
-            }
-            break;
-        case LOAD_SENTENCE_BREAKITERATOR: icuBI=&sentence; breakType = 5; break;
-        case LOAD_LINE_BREAKITERATOR: icuBI=&line; breakType = 4; break;
+        case LOAD_CHARACTER_BREAKITERATOR: icuBI=&character; break;
+        case LOAD_WORD_BREAKITERATOR:      icuBI=&word; break;
+        case LOAD_SENTENCE_BREAKITERATOR:  icuBI=&sentence; break;
+        case LOAD_LINE_BREAKITERATOR:      icuBI=&line; break;
     }
     if (!icuBI->aBreakIterator || rWordType != aWordType ||
             rLocale.Language != aLocale.Language || rLocale.Country != aLocale.Country ||
@@ -117,71 +99,61 @@ void SAL_CALL BreakIterator_Unicode::loadICUBreakIterator(const com::sun::star::
             delete icuBI->aBreakIterator;
             icuBI->aBreakIterator=NULL;
         }
-        if (rule) {
-            uno::Sequence< OUString > breakRules = LocaleData().getBreakIteratorRules(rLocale);
+        icu::Locale icuLocale(
+                OUStringToOString(rLocale.Language, RTL_TEXTENCODING_ASCII_US).getStr(),
+                OUStringToOString(rLocale.Country, RTL_TEXTENCODING_ASCII_US).getStr(),
+                OUStringToOString(rLocale.Variant, RTL_TEXTENCODING_ASCII_US).getStr());
 
-            status = U_ZERO_ERROR;
-            udata_setAppData("OpenOffice", OpenOffice_dat, &status);
-            if ( !U_SUCCESS(status) ) throw ERROR;
-
-            OOoRuleBasedBreakIterator *rbi = NULL;
-
-            if (breakRules.getLength() > breakType && breakRules[breakType].getLength() > 0) {
-                rbi = new OOoRuleBasedBreakIterator(udata_open("OpenOffice", "brk",
-                    OUStringToOString(breakRules[breakType], RTL_TEXTENCODING_ASCII_US).getStr(), &status), status);
-            } else {
-                status = U_ZERO_ERROR;
-                OStringBuffer aUDName(64);
-                aUDName.append(rule);
-                aUDName.append('_');
-                aUDName.append( OUStringToOString(rLocale.Language, RTL_TEXTENCODING_ASCII_US));
-                UDataMemory* pUData = udata_open("OpenOffice", "brk", aUDName.getStr(), &status);
-                if( U_SUCCESS(status) )
-                    rbi = new OOoRuleBasedBreakIterator( pUData, status);
-                if (!U_SUCCESS(status) ) {
-                    status = U_ZERO_ERROR;
-                    pUData = udata_open("OpenOffice", "brk", rule, &status);
-                    if( U_SUCCESS(status) )
-                        rbi = new OOoRuleBasedBreakIterator( pUData, status);
-                    if (!U_SUCCESS(status) ) icuBI->aBreakIterator=NULL;
+        status = U_ZERO_ERROR;
+        switch (rBreakType) {
+            case LOAD_CHARACTER_BREAKITERATOR:
+                icuBI->aBreakIterator = icu::BreakIterator::createCharacterInstance(icuLocale, status);
+                break;
+            case LOAD_WORD_BREAKITERATOR:
+                // ICU 78 removed setBreakType and the UDataMemory rule-image
+                // constructor, so AOO's custom edit/dict/count word rules can no
+                // longer be loaded.  Use ICU's stock word iterator; the per-
+                // WordType distinction is deliberately dropped for now (restoring
+                // it means a runtime rule-text RuleBasedBreakIterator -- a
+                // separate step, see the branch notes).
+                icuBI->aBreakIterator = icu::BreakIterator::createWordInstance(icuLocale, status);
+                break;
+            case LOAD_SENTENCE_BREAKITERATOR:
+            {
+                icu::BreakIterator* pSent = icu::BreakIterator::createSentenceInstance(icuLocale, status);
+#if (U_ICU_VERSION_MAJOR_NUM >= 56)
+                // Suppress sentence breaks after locale-known abbreviations
+                // ("Mr.", "etc."), which the stock iterator would otherwise treat
+                // as sentence ends -- the job the old custom sentence rules did.
+                // FilteredBreakIteratorBuilder is ICU 56+; the WinXP axis (ICU 49)
+                // simply gets the unfiltered stock sentence iterator.
+                if (U_SUCCESS(status) && pSent) {
+                    UErrorCode fstatus = U_ZERO_ERROR;
+                    icu::FilteredBreakIteratorBuilder* pBuilder =
+                        icu::FilteredBreakIteratorBuilder::createInstance(icuLocale, fstatus);
+                    if (U_SUCCESS(fstatus) && pBuilder) {
+                        UErrorCode bstatus = U_ZERO_ERROR;
+                        icu::BreakIterator* pFiltered = pBuilder->build(pSent, bstatus);
+                        if (U_SUCCESS(bstatus) && pFiltered)
+                            pSent = pFiltered;          // build() adopted pSent
+                        else
+                            // build() adopts (and may free) pSent on failure;
+                            // do not reuse it -- recreate an unfiltered iterator.
+                            pSent = icu::BreakIterator::createSentenceInstance(icuLocale, status);
+                    }
+                    delete pBuilder;
                 }
+#endif
+                icuBI->aBreakIterator = pSent;
+                break;
             }
-            if (rbi) {
-                switch (rBreakType) {
-                    case LOAD_CHARACTER_BREAKITERATOR: rbi->publicSetBreakType(UBRK_CHARACTER); break;
-                    case LOAD_WORD_BREAKITERATOR: rbi->publicSetBreakType(UBRK_WORD); break;
-                    case LOAD_SENTENCE_BREAKITERATOR: rbi->publicSetBreakType(UBRK_SENTENCE); break;
-                    case LOAD_LINE_BREAKITERATOR: rbi->publicSetBreakType(UBRK_LINE); break;
-                }
-                icuBI->aBreakIterator = rbi;
-            }
+            case LOAD_LINE_BREAKITERATOR:
+                icuBI->aBreakIterator = icu::BreakIterator::createLineInstance(icuLocale, status);
+                break;
         }
-
-        if (!icuBI->aBreakIterator) {
-            icu::Locale icuLocale(
-                    OUStringToOString(rLocale.Language, RTL_TEXTENCODING_ASCII_US).getStr(),
-                    OUStringToOString(rLocale.Country, RTL_TEXTENCODING_ASCII_US).getStr(),
-                    OUStringToOString(rLocale.Variant, RTL_TEXTENCODING_ASCII_US).getStr());
-
-            status = U_ZERO_ERROR;
-            switch (rBreakType) {
-                case LOAD_CHARACTER_BREAKITERATOR:
-                    icuBI->aBreakIterator =  icu::BreakIterator::createCharacterInstance(icuLocale, status);
-                    break;
-                case LOAD_WORD_BREAKITERATOR:
-                    icuBI->aBreakIterator =  icu::BreakIterator::createWordInstance(icuLocale, status);
-                    break;
-                case LOAD_SENTENCE_BREAKITERATOR:
-                    icuBI->aBreakIterator = icu::BreakIterator::createSentenceInstance(icuLocale, status);
-                    break;
-                case LOAD_LINE_BREAKITERATOR:
-                    icuBI->aBreakIterator = icu::BreakIterator::createLineInstance(icuLocale, status);
-                    break;
-            }
-            if ( !U_SUCCESS(status) ) {
-                icuBI->aBreakIterator=NULL;
-                throw ERROR;
-            }
+        if ( !U_SUCCESS(status) || !icuBI->aBreakIterator ) {
+            icuBI->aBreakIterator=NULL;
+            throw ERROR;
         }
         if (icuBI->aBreakIterator) {
             aLocale=rLocale;
@@ -193,8 +165,8 @@ void SAL_CALL BreakIterator_Unicode::loadICUBreakIterator(const com::sun::star::
         }
     }
 
-    if (newBreak || icuBI->aICUText.compare(UnicodeString(reinterpret_cast<const UChar *>(rText.getStr()), rText.getLength()))) {	// UChar != sal_Unicode in MinGW
-        icuBI->aICUText=UnicodeString(reinterpret_cast<const UChar *>(rText.getStr()), rText.getLength());
+    if (newBreak || icuBI->aICUText.compare(icu::UnicodeString(reinterpret_cast<const UChar *>(rText.getStr()), rText.getLength()))) {	// UChar != sal_Unicode in MinGW
+        icuBI->aICUText=icu::UnicodeString(reinterpret_cast<const UChar *>(rText.getStr()), rText.getLength());
         icuBI->aBreakIterator->setText(icuBI->aICUText);
     }
 }
@@ -208,7 +180,7 @@ sal_Int32 SAL_CALL BreakIterator_Unicode::nextCharacters( const OUString& Text,
             loadICUBreakIterator(rLocale, LOAD_CHARACTER_BREAKITERATOR, 0, "char", Text);
             for (nDone = 0; nDone < nCount; nDone++) {
                 nStartPos = character.aBreakIterator->following(nStartPos);
-                if (nStartPos == BreakIterator::DONE)
+                if (nStartPos == icu::BreakIterator::DONE)
                     return Text.getLength();
             }
         } else { // for CHARACTER mode
@@ -226,7 +198,7 @@ sal_Int32 SAL_CALL BreakIterator_Unicode::previousCharacters( const OUString& Te
             loadICUBreakIterator(rLocale, LOAD_CHARACTER_BREAKITERATOR, 0, "char", Text);
             for (nDone = 0; nDone < nCount; nDone++) {
                 nStartPos = character.aBreakIterator->preceding(nStartPos);
-                if (nStartPos == BreakIterator::DONE)
+                if (nStartPos == icu::BreakIterator::DONE)
                     return 0;
             }
         } else { // for BS to delete one char and CHARACTER mode.
@@ -243,7 +215,7 @@ Boundary SAL_CALL BreakIterator_Unicode::nextWord( const OUString& Text, sal_Int
         loadICUBreakIterator(rLocale, LOAD_WORD_BREAKITERATOR, rWordType, NULL, Text);
 
         result.startPos = word.aBreakIterator->following(nStartPos);
-        if( result.startPos >= Text.getLength() || result.startPos == BreakIterator::DONE )
+        if( result.startPos >= Text.getLength() || result.startPos == icu::BreakIterator::DONE )
             result.endPos = result.startPos;
         else {
             if ( (rWordType == WordType::ANYWORD_IGNOREWHITESPACES ||
@@ -252,7 +224,7 @@ Boundary SAL_CALL BreakIterator_Unicode::nextWord( const OUString& Text, sal_Int
                 result.startPos = word.aBreakIterator->following(result.startPos);
 
             result.endPos = word.aBreakIterator->following(result.startPos);
-            if(result.endPos == BreakIterator::DONE)
+            if(result.endPos == icu::BreakIterator::DONE)
                 result.endPos = result.startPos;
         }
         return result;
@@ -265,7 +237,7 @@ Boundary SAL_CALL BreakIterator_Unicode::previousWord(const OUString& Text, sal_
         loadICUBreakIterator(rLocale, LOAD_WORD_BREAKITERATOR, rWordType, NULL, Text);
 
         result.startPos = word.aBreakIterator->preceding(nStartPos);
-        if( result.startPos < 0 || result.startPos == BreakIterator::DONE)
+        if( result.startPos < 0 || result.startPos == icu::BreakIterator::DONE)
             result.endPos = result.startPos;
         else {
             if ( (rWordType == WordType::ANYWORD_IGNOREWHITESPACES ||
@@ -274,7 +246,7 @@ Boundary SAL_CALL BreakIterator_Unicode::previousWord(const OUString& Text, sal_
                 result.startPos = word.aBreakIterator->preceding(result.startPos);
 
             result.endPos = word.aBreakIterator->following(result.startPos);
-            if(result.endPos == BreakIterator::DONE)
+            if(result.endPos == icu::BreakIterator::DONE)
                 result.endPos = result.startPos;
         }
         return result;
@@ -286,6 +258,31 @@ Boundary SAL_CALL BreakIterator_Unicode::getWordBoundary( const OUString& Text, 
 {
         loadICUBreakIterator(rLocale, LOAD_WORD_BREAKITERATOR, rWordType, NULL, Text);
         sal_Int32 len = Text.getLength();
+
+        // WORD_COUNT: return only the segments ICU classifies as real words
+        // (word rule status >= UBRK_WORD_NONE_LIMIT), skipping punctuation and
+        // space (the UBRK_WORD_NONE band).  This is ICU's own word-count idiom
+        // and replaces AOO's former count_word rule, whose sole job was to keep
+        // standalone punctuation from being counted.  Always scans forward.
+        if (rWordType == WordType::WORD_COUNT) {
+            icu::BreakIterator* bi = word.aBreakIterator;
+            sal_Int32 start = bi->isBoundary(nPos) ? nPos : bi->preceding(nPos);
+            if (start == icu::BreakIterator::DONE)
+                start = 0;
+            for (sal_Int32 end = bi->following(start);
+                 end != icu::BreakIterator::DONE;
+                 start = end, end = bi->following(start)) {
+                // getRuleStatus() reflects the segment [start, end] just stepped over
+                if (bi->getRuleStatus() >= UBRK_WORD_NONE_LIMIT) {
+                    result.startPos = start;
+                    result.endPos   = end;
+                    return result;
+                }
+            }
+            // no real word at or after nPos
+            result.startPos = result.endPos = len;
+            return result;
+        }
 
         if(word.aBreakIterator->isBoundary(nPos)) {
             result.startPos = result.endPos = nPos;
@@ -305,9 +302,9 @@ Boundary SAL_CALL BreakIterator_Unicode::getWordBoundary( const OUString& Text, 
                 result.endPos = word.aBreakIterator->following(nPos);
             }
         }
-        if (result.startPos == BreakIterator::DONE)
+        if (result.startPos == icu::BreakIterator::DONE)
             result.startPos = result.endPos;
-        else if (result.endPos == BreakIterator::DONE)
+        else if (result.endPos == icu::BreakIterator::DONE)
             result.endPos = result.startPos;
 
         return result;

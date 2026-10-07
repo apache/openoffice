@@ -68,7 +68,7 @@ public:
 protected:
 	const sal_Char *implementationName;
 private:
-	RuleBasedCollator *uca_base, *collator;
+	icu::RuleBasedCollator *uca_base, *collator;
     oslModule hModule;
 };
 
