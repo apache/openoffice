@@ -84,6 +84,10 @@ protected:
 
     com::sun::star::lang::Locale aLocale;
     sal_Int16 aBreakType, aWordType;
+    sal_Bool bDictDanglingDash; // DICTIONARY_WORD keeps a leading/trailing '-'
+    sal_Bool bDictHungarian;    // DICTIONARY_WORD joins Hungarian suffixes
+
+    Boundary SAL_CALL extendDictionaryWord(const rtl::OUString& Text, Boundary aBoundary);
 
     void SAL_CALL loadICUBreakIterator(const com::sun::star::lang::Locale& rLocale,
         sal_Int16 rBreakType, sal_Int16 rWordType, const sal_Char* name, const rtl::OUString& rText);

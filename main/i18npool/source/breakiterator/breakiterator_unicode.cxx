@@ -63,7 +63,9 @@ BreakIterator_Unicode::BreakIterator_Unicode() :
     icuBI( NULL ),
     aLocale(),
     aBreakType(),
-    aWordType()
+    aWordType(),
+    bDictDanglingDash(sal_False),
+    bDictHungarian(sal_False)
 {
 }
 
@@ -112,11 +114,20 @@ void SAL_CALL BreakIterator_Unicode::loadICUBreakIterator(const com::sun::star::
             case LOAD_WORD_BREAKITERATOR:
                 // ICU 78 removed setBreakType and the UDataMemory rule-image
                 // constructor, so AOO's custom edit/dict/count word rules can no
-                // longer be loaded.  Use ICU's stock word iterator; the per-
-                // WordType distinction is deliberately dropped for now (restoring
-                // it means a runtime rule-text RuleBasedBreakIterator -- a
-                // separate step, see the branch notes).
+                // longer be loaded.  Use ICU's stock word iterator; where a
+                // WordType needs something else, it is done on top of ICU's
+                // boundaries (WORD_COUNT: rule status in getWordBoundary;
+                // DICTIONARY_WORD: extendDictionaryWord).
                 icuBI->aBreakIterator = icu::BreakIterator::createWordInstance(icuLocale, status);
+                if (rWordType == WordType::DICTIONARY_WORD) {
+                    // the per-locale differences of the former dict_word
+                    // rules, see extendDictionaryWord
+                    uno::Sequence< OUString > aRules = LocaleData().getBreakIteratorRules(rLocale);
+                    bDictDanglingDash = rLocale.Language.equalsAscii("fi") ||
+                        (aRules.getLength() > 1 &&
+                         aRules[1].equalsAscii("dict_word_prepostdash"));
+                    bDictHungarian = rLocale.Language.equalsAscii("hu");
+                }
                 break;
             case LOAD_SENTENCE_BREAKITERATOR:
             {
@@ -209,6 +220,113 @@ sal_Int32 SAL_CALL BreakIterator_Unicode::previousCharacters( const OUString& Te
 }
 
 
+// DICTIONARY_WORD is the unit spell checking and hyphenation hand to the
+// dictionaries.  ICU's word segments split a few of those that dictionaries
+// expect whole (and that AOO's former dict_word rules kept together), so they
+// are rejoined here, on top of ICU's boundaries -- the same approach as the
+// WORD_COUNT rule-status check:
+//   - word pieces joined by '-', '@' or '.':   E-Mail, peter@example.com
+//   - one trailing '.', for abbreviations:     usw.  z.B.
+//   - a leading or trailing '-' (bDictDanglingDash) where the locale's
+//     DictionaryMode is dict_word_prepostdash (de, nds, nl, sv), and for
+//     Finnish (former dict_word_fi):   "Arbeits- und", "-nehmer", "kansa- ja"
+//   - Hungarian (former dict_word_hu, bDictHungarian): suffixes on numbers and
+//     symbols, and the en/em dash as a joiner:   5%-kal, §-ban, 50°-os,
+//     100€-ért, Budapest–Bécs, 2–3
+// Measured against AOO 4.1.17: Hebrew (gershayim, geresh, ASCII quote and
+// apostrophe), Catalan (middle dot, elision) and the Finnish colon (EU:n) are
+// already segmented by ICU itself exactly as the old rules did.
+static inline bool lcl_isDictJoiner( sal_Unicode c, sal_Bool bHungarian )
+{
+    return c == '-' || c == '@' || c == '.' ||
+           (bHungarian && (c == 0x2013 || c == 0x2014));    // en dash, em dash
+}
+
+// Hungarian: symbols a suffix attaches to (%, per mille, per ten thousand,
+// section, degree, euro)
+static inline bool lcl_isDictSymbol( sal_Unicode c, sal_Bool bHungarian )
+{
+    return bHungarian && (c == '%' || c == 0x2030 || c == 0x2031 ||
+                          c == 0x00a7 || c == 0x00b0 || c == 0x20ac);
+}
+
+Boundary SAL_CALL BreakIterator_Unicode::extendDictionaryWord( const OUString& Text, Boundary aBoundary )
+{
+        icu::BreakIterator* bi = word.aBreakIterator;
+        const sal_Unicode* p = Text.getStr();
+        const sal_Int32 len = Text.getLength();
+        const sal_Bool bHu = bDictHungarian;
+        sal_Int32 s = aBoundary.startPos, e = aBoundary.endPos;
+        if (s < 0 || e > len || s >= e)
+            return aBoundary;
+
+        #define IS_WORDCHAR(c) (u_isalnum(c) || lcl_isDictSymbol(c, bHu))
+
+        if (!IS_WORDCHAR(p[s])) {
+            if (e - s != 1 || s == 0 || !IS_WORDCHAR(p[s-1]))
+                return aBoundary;
+            if (p[s] == '.' && (e == len || !IS_WORDCHAR(p[e]))) {
+                // the abbreviation dot of the word before it (the position
+                // was right after "usw."): that word, the dot is re-added below
+                e = s;
+                s = lcl_isDictSymbol(p[s-1], bHu) ? s - 1 : bi->preceding(s);
+            } else if (lcl_isDictJoiner(p[s], bHu) && e < len && IS_WORDCHAR(p[e])) {
+                // a lone joiner between two word pieces (the position was on
+                // the '-' of E-Mail): take the pieces on both sides
+                s = lcl_isDictSymbol(p[s-1], bHu) ? s - 1 : bi->preceding(s);
+                e = lcl_isDictSymbol(p[e], bHu) ? e + 1 : bi->following(e);
+            } else
+                return aBoundary;
+            if (s == icu::BreakIterator::DONE || e == icu::BreakIterator::DONE)
+                return aBoundary;
+        }
+
+        // grow to the right: a symbol, a word piece right after a symbol, or a
+        // joiner followed by a word piece
+        while (e < len) {
+            sal_Int32 n = icu::BreakIterator::DONE;
+            if (lcl_isDictSymbol(p[e], bHu))
+                n = e + 1;
+            else if (u_isalnum(p[e]) && lcl_isDictSymbol(p[e-1], bHu))
+                n = bi->following(e);
+            else if (e + 1 < len && lcl_isDictJoiner(p[e], bHu) && IS_WORDCHAR(p[e+1]))
+                n = lcl_isDictSymbol(p[e+1], bHu) ? e + 2 : bi->following(e + 1);
+            if (n == icu::BreakIterator::DONE || n <= e)
+                break;
+            e = n;
+        }
+        // and to the left, symmetrically
+        while (s > 0) {
+            sal_Int32 n = icu::BreakIterator::DONE;
+            if (lcl_isDictSymbol(p[s-1], bHu))
+                n = s - 1;
+            else if (u_isalnum(p[s-1]) && lcl_isDictSymbol(p[s], bHu))
+                n = bi->preceding(s);
+            else if (s >= 2 && lcl_isDictJoiner(p[s-1], bHu) && IS_WORDCHAR(p[s-2]))
+                n = lcl_isDictSymbol(p[s-2], bHu) ? s - 2 : bi->preceding(s - 1);
+            if (n == icu::BreakIterator::DONE || n >= s)
+                break;
+            s = n;
+        }
+
+        #undef IS_WORDCHAR
+
+        // abbreviation dot, or a dangling hyphen where the locale wants one
+        if (e < len && p[e] == '.')
+            ++e;
+        else if (bDictDanglingDash && e < len && p[e] == '-' &&
+                (e + 1 == len || !u_isalnum(p[e+1])))
+            ++e;
+        if (bDictDanglingDash && s > 0 && p[s-1] == '-' &&
+                (s == 1 || !u_isalnum(p[s-2])))
+            --s;
+
+        aBoundary.startPos = s;
+        aBoundary.endPos = e;
+        return aBoundary;
+}
+
+
 Boundary SAL_CALL BreakIterator_Unicode::nextWord( const OUString& Text, sal_Int32 nStartPos,
     const lang::Locale& rLocale, sal_Int16 rWordType )
 {
@@ -226,6 +344,14 @@ Boundary SAL_CALL BreakIterator_Unicode::nextWord( const OUString& Text, sal_Int
             result.endPos = word.aBreakIterator->following(result.startPos);
             if(result.endPos == icu::BreakIterator::DONE)
                 result.endPos = result.startPos;
+        }
+        if (rWordType == WordType::DICTIONARY_WORD && result.startPos < result.endPos) {
+            Boundary aWord = extendDictionaryWord(Text, result);
+            // nStartPos was inside (or at the start of) a joined word: there is
+            // no word boundary inside it, so the next word comes after it
+            if (aWord.startPos <= nStartPos)
+                return nextWord(Text, aWord.endPos, rLocale, rWordType);
+            result = aWord;
         }
         return result;
 }
@@ -249,6 +375,8 @@ Boundary SAL_CALL BreakIterator_Unicode::previousWord(const OUString& Text, sal_
             if(result.endPos == icu::BreakIterator::DONE)
                 result.endPos = result.startPos;
         }
+        if (rWordType == WordType::DICTIONARY_WORD && result.startPos < result.endPos)
+            result = extendDictionaryWord(Text, result);
         return result;
 }
 
@@ -307,6 +435,8 @@ Boundary SAL_CALL BreakIterator_Unicode::getWordBoundary( const OUString& Text, 
         else if (result.endPos == icu::BreakIterator::DONE)
             result.endPos = result.startPos;
 
+        if (rWordType == WordType::DICTIONARY_WORD)
+            result = extendDictionaryWord(Text, result);
         return result;
 }
 
