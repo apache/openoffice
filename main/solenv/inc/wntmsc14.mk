@@ -36,21 +36,41 @@
 
 # --- C++ dialect ---------------------------------------------------------
 
-# C++14, not 17.  Three things in this tree depend on the dialect and all
-# three say 14:
+# C++17, because ICU 78 requires it -- not only to build ICU, but in EVERY
+# translation unit that includes one of its C++ headers: unicode/char16ptr.h
+# defines an inline variable template over std::u16string_view behind no
+# feature guard (C7525 below C++17).  Confining the flag to ICU's consumers is
+# not workable; they are a large share of the office.
 #
-#   * std::tr1.  The MSVC standard library still ships it, but only while
-#     _HAS_CXX17 is 0 -- and boost/tr1 and the shims in main/stlport reach for
-#     std::tr1 by name.
-#   * the empty exception specification.  throw() is deprecated in C++17 and
-#     removed in C++20, and there are still thousands of them here; migrating
-#     them to noexcept is a separate change.
-#   * <hash_map> and <hash_set>, which a modern MSVC turns into a hard #error
-#     under C++17.
+# The three reasons this used to say C++14, and where each went:
 #
-# There is no /std:c++03 to fall back to -- a modern cl rejects it outright
-# (D9002) -- so C++14 is the floor whether or not it is chosen.
-CFLAGSCXX+=-std:c++14
+#   * the empty exception specification.  At C++17 noexcept is part of a
+#     function's type, so SAL_THROW(()) -- throw() -- turned typedefs such as
+#     cppuhelper's fptr_getCppuType into noexcept function pointers that plain
+#     functions no longer convert to (C2440, ~3000 sites).  sal/types.h now
+#     expands SAL_THROW to nothing once __cplusplus >= 201703L.  Non-empty
+#     dynamic specifications only warn (C5040, disabled below).
+#   * <hash_map> and <hash_set>: _SILENCE_STDEXT_HASH_DEPRECATION_WARNINGS,
+#     below, as at C++14.
+#   * std::tr1: the stlport shims only name it on their pre-C++11 branch, which
+#     -Zc:__cplusplus keeps them off.  The same tree compiles at C++17 in the
+#     Bazel build.
+#
+# C++17 also REMOVES std::auto_ptr, unary_function, binary_function, ptr_fun,
+# mem_fun, bind1st, bind2nd and random_shuffle -- about 2000 uses here.  MSVC
+# ships _HAS_AUTO_PTR_ETC to keep them for code being moved forward; replacing
+# them is a refactor of its own.
+CFLAGSCXX+=-std:c++17
+CDEFS+=-D_HAS_AUTO_PTR_ETC=1
+
+# ICU's consumers.  This tree compiles with -Zc:wchar_t-, which makes wchar_t
+# unsigned short; ICU 59+ declares Char16Ptr(uint16_t*) and Char16Ptr(wchar_t*),
+# and those two collapse into one redeclaration (C2535).  U_SIZEOF_WCHAR_T=1 is
+# ICU's own knob (platform.h honours a predefined value) and withdraws the
+# wchar_t overload set; a sal_Unicode* binds to the uint16_t ones.  Inert in
+# code that does not include ICU.  Do NOT use UCHAR_TYPE=wchar_t instead: it
+# redefines UChar in the consumer only and breaks the link against ICU.
+CDEFS+=-DU_SIZEOF_WCHAR_T=1
 
 # Report the real __cplusplus.  Without this MSVC reports 199711L whatever
 # /std: says, and the shims in main/stlport/systemstl branch on

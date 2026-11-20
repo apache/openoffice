@@ -204,16 +204,20 @@ gb_MakeDepend_FILTEROUT :=
 # reasoning behind each of these.
 ifeq ($(COMEX),14)
 
-# C++14, not 17.  std::tr1 -- which boost/tr1 and the stlport shims name
-# directly -- is only present while _HAS_CXX17 is 0; the tree is still full of
-# empty exception specifications, which C++20 removes; and <hash_map> and
-# <hash_set> become a hard #error under C++17.  /std:c++03 is not an escape,
-# a modern cl rejects it outright (D9002).
-gb_CXXFLAGS += -std:c++14
+# C++17, because ICU 78 requires it in every translation unit that includes
+# one of its C++ headers.  solenv/inc/wntmsc14.mk has the full reasoning, and
+# where the three old reasons for C++14 went.  _HAS_AUTO_PTR_ETC keeps
+# auto_ptr, unary_function, bind2nd and the rest, which C++17 removes.
+gb_CXXFLAGS += -std:c++17
+gb_CXXFLAGS += -D_HAS_AUTO_PTR_ETC=1
+
+# ICU 59+ against -Zc:wchar_t-: see solenv/inc/wntmsc14.mk.
+gb_CFLAGS += -DU_SIZEOF_WCHAR_T=1
+gb_CXXFLAGS += -DU_SIZEOF_WCHAR_T=1
 
 # ...and makedepend must never see it.  -s is one of makedepend's OWN options
 # -- the start delimiter it writes above the dependencies, which has to begin
-# with '#'.  It reads -std:c++14 as that option with an illegal value, prints
+# with '#'.  It reads -std:c++17 as that option with an illegal value, prints
 #
 #     makedepend.exe: error:  -s flag's value should start with '#'.
 #
