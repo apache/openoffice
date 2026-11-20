@@ -340,13 +340,6 @@ $(call gb_LinkTarget_set_include,$(1),\
 )
 $(call gb_LinkTarget_add_libs,$(1),-licui18n)
 endef
-define gb_LinkTarget__use_icule
-$(call gb_LinkTarget_set_include,$(1),\
-	$$(INCLUDE) \
-	$(ICU_CFLAGS) \
-)
-$(call gb_LinkTarget_add_libs,$(1),-licule)
-endef
 define gb_LinkTarget__use_icuuc
 $(call gb_LinkTarget_set_include,$(1),\
 	$$(INCLUDE) \
@@ -361,7 +354,7 @@ define gb_LinkTarget__use_icudata
 ifeq ($(OS)$(COM),WNTMSC)
 $(call gb_LinkTarget_add_libs,$(1),icudata.lib)
 else ifeq ($(OS)$(COM),WNTGCC)
-$(call gb_LinkTarget_add_libs,$(1),-licudt40)
+$(call gb_LinkTarget_add_libs,$(1),-licudt78)
 else ifeq ($(OS),OS2)
 $(call gb_LinkTarget_add_libs,$(1),-licudt)
 else
@@ -373,7 +366,7 @@ define gb_LinkTarget__use_icui18n
 ifeq ($(OS)$(COM),WNTMSC)
 $(call gb_LinkTarget_add_libs,$(1),icuin.lib)
 else ifeq ($(OS)$(COM),WNTGCC)
-$(call gb_LinkTarget_add_libs,$(1),-licuin40)
+$(call gb_LinkTarget_add_libs,$(1),-licuin78)
 else ifeq ($(OS),OS2)
 $(call gb_LinkTarget_add_libs,$(1),-licuin)
 else
@@ -381,21 +374,12 @@ $(call gb_LinkTarget_add_libs,$(1),-licui18n)
 endif
 endef
 
-define gb_LinkTarget__use_icule
-ifeq ($(OS)$(COM),WNTMSC)
-$(call gb_LinkTarget_add_libs,$(1),icule.lib)
-else ifeq ($(OS)$(COM),WNTGCC)
-$(call gb_LinkTarget_add_libs,$(1),-licule40)
-else
-$(call gb_LinkTarget_add_libs,$(1),-licule)
-endif
-endef
 
 define gb_LinkTarget__use_icuuc
 ifeq ($(OS)$(COM),WNTMSC)
 $(call gb_LinkTarget_add_libs,$(1),icuuc.lib)
 else ifeq ($(OS)$(COM),WNTGCC)
-$(call gb_LinkTarget_add_libs,$(1),-licuuc40)
+$(call gb_LinkTarget_add_libs,$(1),-licuuc78)
 else
 $(call gb_LinkTarget_add_libs,$(1),-licuuc)
 endif

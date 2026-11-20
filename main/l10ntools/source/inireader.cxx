@@ -85,7 +85,7 @@ bool INIreader::is_section( string& line , string& section_str )
 {
     // Error in regex ?
     check_status( section_status );
-    UnicodeString target( line.c_str() , line.length() );
+    icu::UnicodeString target( line.c_str() , line.length() );
 
     section_match->reset( target );
     check_status( section_status );
@@ -93,7 +93,7 @@ bool INIreader::is_section( string& line , string& section_str )
     if( section_match->find() )
     {
         check_status( section_status );
-        UnicodeString result(  section_match->group( 1 , section_status) );
+        icu::UnicodeString result(  section_match->group( 1 , section_status) );
         check_status( section_status );
         toStlString( result , section_str );
 
@@ -106,7 +106,7 @@ bool INIreader::is_parameter( string& line , string& parameter_key , string& par
 {
     // Error in regex ?
     check_status( parameter_status );
-    UnicodeString target( line.c_str() , line.length() );
+    icu::UnicodeString target( line.c_str() , line.length() );
 
     parameter_match->reset( target );
     check_status( parameter_status );
@@ -115,10 +115,10 @@ bool INIreader::is_parameter( string& line , string& parameter_key , string& par
     {
         check_status( parameter_status );
 
-        UnicodeString result1(  parameter_match->group( 1 , parameter_status) );
+        icu::UnicodeString result1(  parameter_match->group( 1 , parameter_status) );
         check_status( parameter_status );
         toStlString( result1 , parameter_key );
-        UnicodeString result2(  parameter_match->group( 2 , parameter_status) );
+        icu::UnicodeString result2(  parameter_match->group( 2 , parameter_status) );
         check_status( parameter_status );
         toStlString( result2 , parameter_value );
 
@@ -136,7 +136,7 @@ void INIreader::check_status( UErrorCode status )
     }
 }
 
-void INIreader::toStlString( const UnicodeString& str , string& stl_str)
+void INIreader::toStlString( const icu::UnicodeString& str , string& stl_str)
 {
          // convert to string
         char* buffer = new char[ str.length()*3 ];

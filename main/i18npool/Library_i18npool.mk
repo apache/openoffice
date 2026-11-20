@@ -141,66 +141,13 @@ $(WORKDIR)/CustomTarget/i18npool/source/collator/lrl_include.hxx : $(wildcard $(
 	&& echo \#define LOCAL_RULE_LANGS \"$${LOCAL_RULE_LANGS}\" > $@
 
 
-# fdo#31271 ")" reclassified in more recent ICU/Unicode Standards
-# icuversion.mk is only delivered when building the bundled ICU; with
-# SYSTEM_ICU=YES it's never produced, and even -include still lets make try
-# (and fail) to remake it via the generic Package delivery rule. ICU_MAJOR/
-# ICU_MINOR are already set from the system ICU in that case, so just skip it.
-ifneq ($(SYSTEM_ICU),YES)
--include $(OUTDIR)/inc/icuversion.mk
-endif
-ICU_RECLASSIFIED_BRACKET := $(shell [ ${ICU_MAJOR} -ge 5 -o \( ${ICU_MAJOR} -eq 4 -a ${ICU_MINOR} -ge 4 \) ] && echo YES)
-
-
-$(WORKDIR)/CustomTarget/i18npool/source/breakiterator/data/%.txt : $(SRCDIR)/i18npool/source/breakiterator/data/%.txt
-ifeq ($(ICU_RECLASSIFIED_BRACKET),YES)
-	mkdir -p $(dir $@) && \
-	sed "s#\[:LineBreak =  Close_Punctuation:\]#\[\[:LineBreak =  Close_Punctuation:\] \[:LineBreak = Close_Parenthesis:\]\]#" $< > $@
-else
-	mkdir -p $(dir $@) && \
-	cp $< $@
-endif
-
-
-ifeq ($(SYSTEM_ICU),YES)
-GENCMN := $(SYSTEM_GENCMN)
-GENBRK := $(SYSTEM_GENBRK)
-GENCCODE := $(SYSTEM_GENCCODE)
-else
-GENCMN := $(gb_Augment_Library_Path) $(OUTDIR)/bin/gencmn$(gb_Executable_EXT)
-GENBRK := $(gb_Augment_Library_Path) $(OUTDIR)/bin/genbrk$(gb_Executable_EXT)
-GENCCODE := $(gb_Augment_Library_Path) $(OUTDIR)/bin/genccode$(gb_Executable_EXT)
-$(WORKDIR)/CustomTarget/i18npool/source/breakiterator/data/%.brk : $(OUTDIR)/bin/genbrk$(gb_Executable_EXT)
-$(WORKDIR)/CustomTarget/i18npool/source/breakiterator/data/%_brk.c: $(OUTDIR)/bin/genccode$(gb_Executable_EXT)
-$(WORKDIR)/CustomTarget/i18npool/source/breakiterator/data/OpenOffice_dat.c : $(OUTDIR)/bin/gencmn$(gb_Executable_EXT)
-endif
-
-$(WORKDIR)/CustomTarget/i18npool/source/breakiterator/data/%.brk : $(WORKDIR)/CustomTarget/i18npool/source/breakiterator/data/%.txt
-	$(GENBRK) -r $(call gb_Helper_convert_native,$<) -o $(call gb_Helper_convert_native,$(WORKDIR)/CustomTarget/i18npool/source/breakiterator/data/$*.brk)
-
-$(WORKDIR)/CustomTarget/i18npool/source/breakiterator/data/%_brk.c : $(WORKDIR)/CustomTarget/i18npool/source/breakiterator/data/%.brk
-	$(GENCCODE) -n OpenOffice -d $(call gb_Helper_convert_native,$(WORKDIR)/CustomTarget/i18npool/source/breakiterator/data) $(call gb_Helper_convert_native,$(WORKDIR)/CustomTarget/i18npool/source/breakiterator/data/$*.brk)
-
-# 'gencmn', 'genbrk' and 'genccode' are tools generated and delivered by icu project to process icu breakiterator rules.
-# The output of gencmn generates warnings under Windows. We want to minimize the patches to external tools,
-# so the output (OpenOffice_icu_dat.c) is changed here to include a pragma to disable the warnings.
-# Output of gencmn is redirected to OpenOffice_icu_tmp.c with the -t switch.
-$(WORKDIR)/CustomTarget/i18npool/source/breakiterator/data/OpenOffice_dat.c : $(wildcard $(SRCDIR)/i18npool/source/breakiterator/data/*.txt)
-	RESPONSEFILE=$(call var2filecr,$(shell $(gb_MKTEMP)),1,$(foreach txt,$(wildcard $(SRCDIR)/i18npool/source/breakiterator/data/*.txt),$(notdir $(basename $(txt))).brk)) \
-	&& cat $${RESPONSEFILE} \
-	&& $(GENCMN) -n OpenOffice -t tmp -S -d $(call gb_Helper_convert_native,$(dir $@)) O $(call gb_Helper_convert_native,$${RESPONSEFILE}) \
-	&& echo "#ifdef _MSC_VER" > $@ \
-	&& echo "#pragma warning( disable : 4229 4668 )" >> $@ \
-	&& echo "#endif" >> $@ \
-	&& cat $(WORKDIR)/CustomTarget/i18npool/source/breakiterator/data/OpenOffice_tmp.c >> $@ \
-	&& rm -f $${RESPONSEFILE}
-
-#$(eval $(call gb_Library_add_generated_cobjects,i18npool,\
-#	$(foreach txt,$(wildcard $(SRCDIR)/i18npool/source/breakiterator/data/*.txt),CustomTarget/i18npool/source/breakiterator/data/$(notdir $(basename $(txt)))_brk) \
-#))
-
-$(foreach txt,$(wildcard $(SRCDIR)/i18npool/source/breakiterator/data/*.txt),$(eval $(call gb_Library_add_generated_cobject,i18npool,CustomTarget/i18npool/source/breakiterator/data/$(notdir $(basename $(txt)))_brk)))
-
-$(eval $(call gb_Library_add_generated_cobject,i18npool,CustomTarget/i18npool/source/breakiterator/data/OpenOffice_dat))
+# AOO's own break rules (source/breakiterator/data/*.txt) used to be compiled
+# here with ICU's genbrk/genccode/gencmn into OpenOffice_dat and loaded through
+# udata_setAppData().  Since the ICU 78 port, BreakIterator_Unicode builds every
+# iterator from ICU's own rules (the RuleBasedBreakIterator(UDataMemory*) ctor
+# and setBreakType() it needed are gone from ICU), so nothing reads that data
+# any more and it is not generated.  The rule files stay in the tree; restoring
+# one means feeding its text to RuleBasedBreakIterator(const UnicodeString&
+# rules, ...) at runtime, not resurrecting this pipeline.
 
 # vim: set noet sw=4 ts=4:

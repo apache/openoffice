@@ -34,18 +34,15 @@ AWTLIB*=-ljawt
 AVMEDIALIB=-lavmedia$(DLLPOSTFIX)
 .IF "$(GUI)$(COM)"=="WNTGCC"
 .INCLUDE .IGNORE : icuversion.mk
-ICUINLIB=-licuin$(ICU_MAJOR)$(ICU_MINOR)
-ICULELIB=-licule$(ICU_MAJOR)$(ICU_MINOR)
-ICUUCLIB=-licuuc$(ICU_MAJOR)$(ICU_MINOR)
-ICUDATALIB=-licudt$(ICU_MAJOR)$(ICU_MINOR)
+ICUINLIB=-licuin$(ICU_MAJOR)
+ICUUCLIB=-licuuc$(ICU_MAJOR)
+ICUDATALIB=-licudt$(ICU_MAJOR)
 .ELIF "$(GUI)"=="OS2"
 ICUINLIB=-licuin
-ICULELIB=-licule
 ICUUCLIB=-licuuc
 ICUDATALIB=-licudt
 .ELSE			# "$(GUI)$(COM)"=="WNTGCC"
 ICUINLIB=-licui18n
-ICULELIB=-licule
 ICUUCLIB=-licuuc
 ICUDATALIB=-licudata
 .ENDIF			# "$(GUI)$(COM)"=="WNTGCC"
@@ -365,7 +362,6 @@ XMLREADERLIB=-lxmlreader
 AWTLIB*=jawt.lib
 AVMEDIALIB=iavmedia.lib
 ICUINLIB=icuin.lib
-ICULELIB=icule.lib
 ICUUCLIB=icuuc.lib
 ICUDATALIB=icudata.lib
 I18NUTILLIB=ii18nutil.lib

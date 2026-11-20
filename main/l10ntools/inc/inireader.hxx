@@ -44,15 +44,15 @@ class INIreader
     private:
         UErrorCode section_status;
         UErrorCode parameter_status;
-        RegexMatcher* section_match;
-        RegexMatcher* parameter_match;
+        icu::RegexMatcher* section_match;
+        icu::RegexMatcher* parameter_match;
 
     public:
         INIreader(): section_status   ( U_ZERO_ERROR ) ,
                      parameter_status ( U_ZERO_ERROR )
         {
-                     section_match   = new RegexMatcher   ( "^\\s*\\[([a-zA-Z0-9]*)\\].*" , 0 , section_status );
-                     parameter_match = new RegexMatcher   ( "^\\s*([a-zA-Z0-9]*)\\s*=\\s*([a-zA-Z0-9 ]*).*" , 0 , parameter_status ) ;
+                     section_match   = new icu::RegexMatcher   ( "^\\s*\\[([a-zA-Z0-9]*)\\].*" , 0 , section_status );
+                     parameter_match = new icu::RegexMatcher   ( "^\\s*([a-zA-Z0-9]*)\\s*=\\s*([a-zA-Z0-9 ]*).*" , 0 , parameter_status ) ;
         }
         ~INIreader()
         {
@@ -66,7 +66,7 @@ class INIreader
         bool is_section( string& line , string& section_str );
         bool is_parameter( string& line , string& parameter_key , string& parameter_value );
         inline void check_status( UErrorCode status );
-        inline void toStlString ( const UnicodeString& str, string& stl_str );
+        inline void toStlString ( const icu::UnicodeString& str, string& stl_str );
         inline void trim( string& str );
 };
 

@@ -24,7 +24,10 @@
 // MARKER(update_precomp.py): autogen include statement, do not remove
 #include "precompiled_vcl.hxx"
 
-#define ENABLE_ICU_LAYOUT
+// ICU 58 removed the ICU layout engine (icule), so this path cannot be built
+// against ICU 78.  The Freetype layout below is used instead; a HarfBuzz
+// replacement is the real fix (see main/icu/Readme).
+// #define ENABLE_ICU_LAYOUT
 #include <gcach_ftyp.hxx>
 #include <sallayout.hxx>
 #include <salgdi.hxx>
