@@ -1,4 +1,93 @@
-This file describes the procedure of creating and maintaining makefiles.zip
-# Obo's part
+ICU 78.3 in the dmake build
+===========================
 
-    The automatically generated makefiles are not necessarily optimal. The build is started from allinone/all directory, and the all.mak file is used to build the entire module through. Each subtarget in this file is going to be made recursively unless there is a switch RECURSE=0. If the switch is available, for each subtarget all its prerequisites should be made earlier than the subtarget itself. Therefore, you should order the ALL target's prerequisites so that they are going to be built in a consistent order. Unfortunately there's no automatic process for it, just prove the prerequisites for each subtarget and push them forward in target's ALL prerequisites list. The changes between generated & optimized all.mak can be seen when comparing the files from v1.5 & v1.6 of makefiles.zip.
+This module builds the bundled ICU (International Components for Unicode).
+It was ICU 4.2.1 until the trunk-icu-78 branch, which ports the ICU 78 work
+of the Bazel branch bazel-icu-78 to the dmake/gbuild build.  ICU 78 needs a
+C++17 compiler, so this is a VS2019 (COMEX 14) build only; it cannot be built
+with VS2008.
+
+
+How it is built
+---------------
+
+Windows (MSVC):  ICU's own source/allinone/allinone.sln, through MSBuild, the
+way main/python is built.  createmak.pl, its .cfg files and the all.mak path
+are gone -- they only existed to turn ICU 4.2's VS2008 .vcproj files into
+nmake makefiles.  The data DLL (icudt78.dll) is packaged from the prebuilt
+source/data/in/icudt78l.dat in the source archive, so no Python is needed.
+
+Delivered: icuuc78.dll, icuin78.dll, icudt78.dll, icutu78.dll; the import
+libraries icuuc.lib, icuin.lib, icutu.lib and icudata.lib (ICU calls the last
+one icudt.lib; it is copied to the name the rest of the tree links); genbrk,
+genccode, gencmn; the public headers under inc/external/unicode.
+
+Unix:  ICU's configure, as before.  Rewritten for 78.3 (sonames
+libicuuc.so.78.3, no layout engine) but NOT built or tested on this branch.
+
+MinGW (COM=GCC):  not handled.
+
+
+Version numbers
+---------------
+
+icuversion.mk says 78 / 3 / 0, ICU's own numbering.  Since ICU 49 a Windows
+DLL carries only the MAJOR number (icuuc78.dll, not icuuc783.dll) and a Unix
+soname carries MAJOR.MINOR.  scp2 (file_library_ooo.scp, shortcut_ooo.scp),
+desktop/source/pagein and solenv/inc/libs.mk follow that.
+
+
+What ICU 78 changed in the rest of the tree
+-------------------------------------------
+
+* C++17, tree-wide (solenv/inc/wntmsc14.mk, solenv/gbuild/platform/windows.mk).
+  ICU 75+ needs it in every translation unit that includes an ICU C++ header,
+  not only in ICU.  That required:
+    - sal/inc/sal/types.h: SAL_THROW(()) expands to nothing at C++17, because
+      noexcept became part of the function type;
+    - _HAS_AUTO_PTR_ETC=1, which keeps auto_ptr, unary_function, bind2nd and
+      the rest that C++17 removes (about 2000 uses).
+
+* -DU_SIZEOF_WCHAR_T=1 for every consumer.  The tree compiles with
+  -Zc:wchar_t-, and ICU 59+ has a pair of uint16_t*/wchar_t* overloads that
+  collapse into one redeclaration when wchar_t is unsigned short.  ICU's own
+  projects keep native wchar_t.  Do NOT use UCHAR_TYPE=wchar_t instead.
+
+* ICU no longer imports its namespace (U_USING_ICU_NAMESPACE defaults to 0).
+  Unqualified UnicodeString, BreakIterator, Collator, RegexMatcher had to be
+  written icu::.  i18npool and l10ntools/inireader were the only places.
+
+* No layout engine.  ICU 58 removed icule.  Nothing on Windows used it; on
+  Unix vcl's gcach_layout.cxx had ENABLE_ICU_LAYOUT and now uses its Freetype
+  path, which loses complex-script shaping.  The real replacement is HarfBuzz.
+
+* i18npool's break iterator uses ICU's stock rules.  ICU removed
+  setBreakType() and the RuleBasedBreakIterator(UDataMemory*) constructor, so
+  AOO's own rule images (source/breakiterator/data/*.txt compiled with genbrk
+  into OpenOffice_dat) can no longer be loaded, and Library_i18npool.mk no
+  longer generates them.  Word count and spell-check word boundaries are
+  rebuilt on top of ICU's boundaries (rule status, extendDictionaryWord).
+  Line breaking, sentence boundaries and collation have NOT been checked at
+  runtime yet; the CJK collator, which loads precompiled rule images, is the
+  highest risk.
+
+* editeng/impedit2.cxx: a bare TRUE that only compiled because ICU 4.2's
+  headers happened to define it.
+
+* sal does NOT use ICU.  bazel-icu-78 also restores ISCII Devanagari in sal
+  by converting it through ICU (textenc/converticu.c); that was left out here
+  on purpose, because it is a feature and not part of the upgrade.  ISCII
+  stays unconvertible, as it has been since its table was removed for
+  licensing reasons.  The Bazel version loads ICU from sal at runtime by DLL
+  name, and that name differs between the builds (icuuc78.dll here, icuuc.dll
+  there; Windows 10+ also has an icuuc.dll of its own in System32).  If ISCII
+  comes back, the cleaner home is a small plugin library next to sal that
+  links ICU normally and that sal loads with osl_loadAsciiModuleRelative.
+  The dropped commits are kept on the local branch trunk-icu-78-with-iscii.
+
+
+Patches
+-------
+
+None.  Every ICU 4.2.1 patch was for bugs fixed upstream, for project files
+that no longer exist, or for the removed layout engine.
