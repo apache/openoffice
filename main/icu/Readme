@@ -55,7 +55,10 @@ What ICU 78 changed in the rest of the tree
     - sal/inc/sal/types.h: SAL_THROW(()) expands to nothing at C++17, because
       noexcept became part of the function type;
     - _HAS_AUTO_PTR_ETC=1, which keeps auto_ptr, unary_function, bind2nd and
-      the rest that C++17 removes (about 2000 uses).
+      the rest that C++17 removes (about 2000 uses);
+    - _HAS_STD_BYTE=0, which drops the std::byte C++17 adds: wherever
+      "using namespace std;" precedes <windows.h>, it makes the SDK's own
+      byte ambiguous (C2872, first in l10ntools/helpmerge.cxx).
 
 * -DU_SIZEOF_WCHAR_T=1 for every consumer.  The tree compiles with
   -Zc:wchar_t-, and ICU 59+ has a pair of uint16_t*/wchar_t* overloads that
