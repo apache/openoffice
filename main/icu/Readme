@@ -15,7 +15,16 @@ Windows (MSVC):  ICU's own source/allinone/allinone.sln, through MSBuild, the
 way main/python is built.  createmak.pl, its .cfg files and the all.mak path
 are gone -- they only existed to turn ICU 4.2's VS2008 .vcproj files into
 nmake makefiles.  The data DLL (icudt78.dll) is packaged from the prebuilt
-source/data/in/icudt78l.dat in the source archive, so no Python is needed.
+source/data/in/icudt78l.dat in the source archive.
+
+Two MSBuild calls, not one, because ICU's makedata project drags in its test
+suite: makedata.vcxproj has the test programs as project references, and one
+of them (cintltst/ccapitst.c) includes <stdalign.h>, which Windows SDK
+10.0.19041 lacks.  So the solution builds the libraries and tools, and
+makedata.vcxproj is then built alone with BuildProjectReferences=false.  Its
+makefile, makedata.mak, would also build ICU's test data with
+"py -3 -m icutools.databuilder"; icu-makedata-no-testdata.patch drops that
+from its ALL target, so the build needs no host Python.
 
 Delivered: icuuc78.dll, icuin78.dll, icudt78.dll, icutu78.dll; the import
 libraries icuuc.lib, icuin.lib, icutu.lib and icudata.lib (ICU calls the last
@@ -89,5 +98,6 @@ What ICU 78 changed in the rest of the tree
 Patches
 -------
 
-None.  Every ICU 4.2.1 patch was for bugs fixed upstream, for project files
-that no longer exist, or for the removed layout engine.
+One: icu-makedata-no-testdata.patch (see "How it is built").  Every ICU 4.2.1
+patch was for bugs fixed upstream, for project files that no longer exist, or
+for the removed layout engine.
