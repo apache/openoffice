@@ -37,6 +37,52 @@ U_CAPI void U_EXPORT2 uprv_free(void *mem);
 
 using namespace ::rtl;
 
+static int hex_value(sal_Unicode c)
+{
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+
+// Replaces each \uXXXX escape with the UTF-16 unit it names, where that cannot
+// change the meaning of the rules.  ICU 78's rule parser takes time quadratic
+// in the number of escapes: zh_TW_charset.txt, which writes all of its 13281
+// characters that way, takes about 20 minutes, against 0.15 s for the same
+// rules with the characters written out.  Only code units that can never be
+// rule syntax are unescaped: ICU's syntax characters are all ASCII
+// (CollationRuleParser::isSyntaxChar), and its only non-ASCII white space is
+// U+0085, U+200E, U+200F, U+2028 and U+2029 (Pattern_White_Space).  Every
+// other escape, and any escaped backslash, is passed through for ICU.
+static OUString unescape_non_syntax(const OUString& rRules)
+{
+    const sal_Unicode* p = rRules.getStr();
+    const sal_Int32 n = rRules.getLength();
+    OUStringBuffer aBuf(n);
+    for (sal_Int32 i = 0; i < n; ++i) {
+        if (p[i] == '\\' && i + 1 < n && p[i + 1] == '\\') {
+            aBuf.append(p[i]).append(p[i + 1]);
+            ++i;
+            continue;
+        }
+        if (p[i] == '\\' && i + 5 < n && p[i + 1] == 'u') {
+            int d0 = hex_value(p[i + 2]), d1 = hex_value(p[i + 3]);
+            int d2 = hex_value(p[i + 4]), d3 = hex_value(p[i + 5]);
+            if (d0 >= 0 && d1 >= 0 && d2 >= 0 && d3 >= 0) {
+                sal_Unicode c = static_cast<sal_Unicode>((d0 << 12) | (d1 << 8) | (d2 << 4) | d3);
+                if (c >= 0x80 && c != 0x85 && c != 0x200E && c != 0x200F
+                        && c != 0x2028 && c != 0x2029) {
+                    aBuf.append(c);
+                    i += 5;
+                    continue;
+                }
+            }
+        }
+        aBuf.append(p[i]);
+    }
+    return aBuf.makeStringAndClear();
+}
+
 /* Main Procedure */
 
 void data_write(char* file, char* name, sal_uInt8 *data, sal_Int32 len)
@@ -111,7 +157,8 @@ SAL_IMPLEMENT_MAIN_WITH_ARGS(argc, argv)
     //UCollator *coll = ucol_openRules(Obuf.getStr(), Obuf.getLength(), UCOL_OFF,
     //        UCOL_DEFAULT_STRENGTH, &parseError, &status);
 
-    RuleBasedCollator *coll = new RuleBasedCollator(reinterpret_cast<const UChar *>(Obuf.getStr()), status);	// UChar != sal_Unicode in MinGW
+    const OUString aRules = unescape_non_syntax(Obuf.makeStringAndClear());
+    icu::RuleBasedCollator *coll = new icu::RuleBasedCollator(reinterpret_cast<const UChar *>(aRules.getStr()), status);	// UChar != sal_Unicode in MinGW
 
     if (U_SUCCESS(status)) {
 
