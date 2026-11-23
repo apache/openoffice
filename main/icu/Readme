@@ -80,6 +80,16 @@ What ICU 78 changed in the rest of the tree
   runtime yet; the CJK collator, which loads precompiled rule images, is the
   highest risk.
 
+* i18npool's own collation tables (source/collator/data/*.txt, compiled by
+  gencoll_rule into collator_data) still build, with two changes.
+  ko_charset.txt no longer lists the Hangul syllables: ICU 53+ decomposes a
+  syllable into Jamo while collating, so tailoring one is a contraction that
+  starts with a Jamo L, which ICU rejects.  The list was ICU's default order,
+  so only the Hanja-by-reading part remains.  And gencoll_rule writes \uXXXX
+  escapes out as characters (non-ASCII, non-white-space only) before handing
+  the rules to ICU, whose parser is quadratic in escapes: zh_TW_charset.txt
+  took about 20 minutes instead of 0.15 s.
+
 * editeng/impedit2.cxx: a bare TRUE that only compiled because ICU 4.2's
   headers happened to define it.
 
