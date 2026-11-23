@@ -44,7 +44,12 @@ TARFILE_ROOTDIR=icu
 # None of the ICU 4.2.1 patches applies to 78.3: the bugs they fixed are fixed
 # upstream, the VS2008 project files they edited no longer exist, and the
 # layout engine they touched is gone.
-PATCH_FILES=
+#
+# icu-makedata-no-testdata.patch touches only the Windows data makefile.  Its
+# ALL target also builds ICU's TEST data, through "py -3 -m
+# icutools.databuilder", which would make host Python a build requirement for
+# data nothing delivers.  The patch leaves ALL with the core data DLL alone.
+PATCH_FILES=icu-makedata-no-testdata.patch
 
 .IF "$(GUI)"=="UNX"
 
@@ -117,8 +122,13 @@ OUT2BIN= \
 #   * WINVER/_WIN32_WINNT=0x0601, the Windows 7 SP1 floor this build targets.
 #
 # makedata builds icudt78.dll from the prebuilt source/data/in/icudt78l.dat in
-# the source archive, so no Python is needed.  It references ICU's test
-# projects, which get built too; nothing of them is delivered.
+# the source archive.  It is built in a SECOND MSBuild call, on its own project
+# with BuildProjectReferences=false: makedata.vcxproj lists ICU's test programs
+# (cintltst, intltest, iotest) as project references, so building it through
+# the solution compiles them, and cintltst's ccapitst.c includes <stdalign.h>,
+# which Windows SDK 10.0.19041 does not have (C1083).  Nothing of the tests is
+# delivered.  The first call builds exactly what the core data needs (pkgdata,
+# icupkg, stubdata) plus what this module delivers.
 CONFIGURE_DIR=source
 CONFIGURE_ACTION=
 CONFIGURE_FLAGS=
@@ -135,19 +145,26 @@ ICU_OUTBIN=bin64
 ICU_OUTLIB=lib64
 .ENDIF
 
-# Targets are comma separated: a semicolon would end the shell command.
 ICU_MSBUILDFLAGS=\
 	/m \
 	/p:Configuration=Release \
 	/p:Platform=$(ICU_MSBUILDPLATFORM) \
 	/p:PlatformToolset=$(VCTOOLSET) \
-	/p:WindowsTargetPlatformVersion=$(WINDOWS_SDK_VERSION) \
-	/t:common,i18n,toolutil,genccode,genbrk,gencmn,makedata
+	/p:WindowsTargetPlatformVersion=$(WINDOWS_SDK_VERSION)
+
+# Outside the solution MSBuild leaves SolutionDir unset, but common, i18n and io
+# import $(SolutionDir)\Windows.CopyUnicodeHeaderFiles.targets, and makedata
+# still evaluates them (GetTargetPath) for its project references: MSB4019.
+ICU_SOLUTIONDIR=$(shell cygpath -m $(shell @pwd))/$(INPATH)/misc/build/icu/source/allinone/
+
+# Targets are comma separated: a semicolon would end the shell command.
+ICU_MSBUILDTARGETS=/t:common,i18n,toolutil,stubdata,genccode,genbrk,gencmn,icupkg,pkgdata
 
 # The data import library is icudt.lib, from ICU's stubdata project; the rest
 # of the tree links it as icudata.lib (solenv/inc/libs.mk,
 # RepositoryExternal.mk), so it is delivered under that name.
-BUILD_ACTION=$(MSBUILD_PATH)$/MSBuild.exe allinone.sln $(ICU_MSBUILDFLAGS) && \
+BUILD_ACTION=$(MSBUILD_PATH)$/MSBuild.exe allinone.sln $(ICU_MSBUILDFLAGS) $(ICU_MSBUILDTARGETS) && \
+	$(MSBUILD_PATH)$/MSBuild.exe ..$/data$/makedata.vcxproj $(ICU_MSBUILDFLAGS) /p:BuildProjectReferences=false /p:SolutionDir=$(ICU_SOLUTIONDIR) && \
 	cp -f ..$/..$/$(ICU_OUTLIB)$/icudt.lib ..$/..$/$(ICU_OUTLIB)$/icudata.lib
 
 OUT2LIB= \
