@@ -208,8 +208,11 @@ ifeq ($(COMEX),14)
 # one of its C++ headers.  solenv/inc/wntmsc14.mk has the full reasoning, and
 # where the three old reasons for C++14 went.  _HAS_AUTO_PTR_ETC keeps
 # auto_ptr, unary_function, bind2nd and the rest, which C++17 removes.
+# _HAS_STD_BYTE=0 drops std::byte, which C++17 adds and which collides with
+# the SDK's byte wherever "using namespace std;" precedes <windows.h>.
 gb_CXXFLAGS += -std:c++17
 gb_CXXFLAGS += -D_HAS_AUTO_PTR_ETC=1
+gb_CXXFLAGS += -D_HAS_STD_BYTE=0
 
 # ICU 59+ against -Zc:wchar_t-: see solenv/inc/wntmsc14.mk.
 gb_CFLAGS += -DU_SIZEOF_WCHAR_T=1

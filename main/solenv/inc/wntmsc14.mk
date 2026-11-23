@@ -60,8 +60,17 @@
 # mem_fun, bind1st, bind2nd and random_shuffle -- about 2000 uses here.  MSVC
 # ships _HAS_AUTO_PTR_ETC to keep them for code being moved forward; replacing
 # them is a refactor of its own.
+#
+# And C++17 ADDS std::byte.  Code that says "using namespace std;" before
+# including <windows.h> then sees two "byte"s, std::byte and the SDK's
+# rpcndr.h typedef, and every SDK use of it is ambiguous (C2872; first hit:
+# l10ntools/source/helpmerge.cxx).  _HAS_STD_BYTE=0 is MSVC's switch for
+# exactly this: it drops std::byte and __cpp_lib_byte.  Nothing here uses
+# std::byte -- the source is C++03 -- and boost guards its uses on
+# __cpp_lib_byte (container_hash, core/span, core/type_name).
 CFLAGSCXX+=-std:c++17
 CDEFS+=-D_HAS_AUTO_PTR_ETC=1
+CDEFS+=-D_HAS_STD_BYTE=0
 
 # ICU's consumers.  This tree compiles with -Zc:wchar_t-, which makes wchar_t
 # unsigned short; ICU 59+ declares Char16Ptr(uint16_t*) and Char16Ptr(wchar_t*),
