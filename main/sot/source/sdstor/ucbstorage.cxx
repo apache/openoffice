@@ -99,6 +99,11 @@ public:
 
     //DECLARE_UNO3_AGG_DEFAULTS( FileStreamWrapper_Impl, FileInputStreamWrapper_Base);
 
+    virtual void SAL_CALL acquire() throw ()
+        { FileInputStreamWrapper_Base::acquire(); }
+    virtual void SAL_CALL release() throw ()
+        { FileInputStreamWrapper_Base::release(); }
+
     virtual void SAL_CALL seek( sal_Int64 _nLocation );
     virtual sal_Int64 SAL_CALL getPosition(  );
     virtual sal_Int64 SAL_CALL getLength(  );

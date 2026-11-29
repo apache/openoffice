@@ -26,6 +26,7 @@
 
 #include <com/sun/star/xml/sax/XFastDocumentHandler.hpp>
 #include <cppuhelper/implbase1.hxx>
+#include <vector>
 #include "oox/core/contexthandler.hxx"
 #include "oox/core/relations.hxx"
 
@@ -117,6 +118,31 @@ public:
     // binary records ---------------------------------------------------------
 
     virtual const RecordInfo* getRecordInfos() const;
+
+    // MCE (Markup Compatibility Extensibility) -------------------------------
+
+    /** Namespace URI for Markup Compatibility (mc:). */
+    static const ::rtl::OUString& getMarkupCompatNamespace();
+
+    /** Namespace stack: each element on the stack is a map from prefix
+        to namespace URI. The top of the stack represents the current
+        in-scope namespace declarations. */
+    std::vector< std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > > > maNamespaceStack;
+
+    /** Resolves a namespace prefix to a URI using the full namespace stack
+        (ancestor declarations are overridden by more local declarations). */
+    ::rtl::OUString resolvePrefix(
+        const ::rtl::OUString& rPrefix ) const;
+
+    /** Pushes namespace declarations from an element's attributes onto
+        the namespace stack. Called when entering an element. */
+    void pushNamespaces(
+        const ::com::sun::star::uno::Reference<
+            ::com::sun::star::xml::sax::XFastAttributeList >& rAttribs );
+
+    /** Pops the top namespace declaration set from the stack. Called when
+        leaving an element. */
+    void popNamespaces();
 
 protected:
     explicit            FragmentHandler( XmlFilterBase& rFilter, const ::rtl::OUString& rFragmentPath, RelationsRef xRelations );
