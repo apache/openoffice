@@ -32,7 +32,7 @@ namespace core {
 
 // ============================================================================
 
-MceAlternateContext::MceAlternateContext(
+OOX_DLLPUBLIC MceAlternateContext::MceAlternateContext(
     const ::com::sun::star::uno::Reference<
         ::com::sun::star::xml::sax::XFastContextHandler >& xDelegate ) :
     mxDelegate( xDelegate ),
@@ -45,7 +45,7 @@ MceAlternateContext::MceAlternateContext(
 {
 }
 
-MceAlternateContext::~MceAlternateContext()
+OOX_DLLPUBLIC MceAlternateContext::~MceAlternateContext()
 {
 }
 
@@ -91,22 +91,8 @@ void SAL_CALL MceAlternateContext::startFastElement(
     }
     if ( Element == XML_AlternateContent )
     {
-        // Nested AlternateContent: create a new context.
-        MceAlternateContext* pMceCtx = new MceAlternateContext(
-            mxDelegate );
-        pMceCtx->maNamespaceStack = maNamespaceStack;  // inherit namespace stack
-        pMceCtx->maIgnorableNamespaces = maIgnorableNamespaces;  // inherit ignorable namespaces
-        pMceCtx->maProcessContentElements = maProcessContentElements;  // inherit process content
-        pMceCtx->meState = STATE_INITIAL;
-        pMceCtx->mnNextChoiceIndex = 0;
-        pMceCtx->mbHasFallback = false;
-        pMceCtx->mbInSelectedBranch = false;
-        pMceCtx->maSelection.meResult = MceProcessor::BRANCH_NONE;
-        pMceCtx->maSelection.mnChoiceIndex = -1;
-
-        return ::com::sun::star::uno::Reference<
-            ::com::sun::star::xml::sax::XFastContextHandler >(
-                static_cast< XFastContextHandler* >( pMceCtx ) );
+        // Nested AlternateContent: handled in createFastChildContext
+        return;
     }
 
     // Non-MCE element inside selected branch - forward to delegate
@@ -254,7 +240,7 @@ void MceAlternateContext::implEvaluateChoice(
                 }
             }
             if ( !bFound )
-                aMap.push_back( rPair );
+                aPrefixMap.push_back( rPair );
         }
     }
 
@@ -286,7 +272,7 @@ MceAlternateContext::implCreateNullContext()
 
 // ----------------------------------------------------------------------------
 
-void MceAlternateContext::pushNamespaces(
+OOX_DLLPUBLIC void MceAlternateContext::pushNamespaces(
     const ::com::sun::star::uno::Reference<
         ::com::sun::star::xml::sax::XFastAttributeList >& rAttribs )
 {
@@ -376,7 +362,7 @@ void MceAlternateContext::processIgnorableAttribute(
     try
     {
         ::com::sun::star::uno::Sequence< ::com::sun::star::xml::Attribute > aAttrs =
-            rAttribs->getAttributes();
+            rAttribs->getUnknownAttributes();
 
         for ( sal_Int32 i = 0; i < aAttrs.getLength(); ++i )
         {
@@ -407,7 +393,7 @@ void MceAlternateContext::processIgnorableAttribute(
     }
     catch ( ... )
     {
-        // getAttributes() may throw if not supported
+        // getUnknownAttributes() may throw if not supported
     }
 }
 
@@ -421,7 +407,7 @@ void MceAlternateContext::processProcessContent(
     try
     {
         ::com::sun::star::uno::Sequence< ::com::sun::star::xml::Attribute > aAttrs =
-            rAttribs->getAttributes();
+            rAttribs->getUnknownAttributes();
 
         for ( sal_Int32 i = 0; i < aAttrs.getLength(); ++i )
         {
