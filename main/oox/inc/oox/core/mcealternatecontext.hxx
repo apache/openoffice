@@ -30,6 +30,7 @@
 #include <rtl/ustring.hxx>
 #include <vector>
 #include "oox/core/mceprocessor.hxx"
+#include "oox/dllapi.h"
 
 namespace oox {
 namespace core {
@@ -44,15 +45,15 @@ namespace core {
     Unknown namespaces listed in mc:Ignorable are silently skipped
     unless mc:ProcessContent explicitly includes them.
 */
-class MceAlternateContext : public ::cppu::WeakImplHelper1<
+class OOX_DLLPUBLIC MceAlternateContext : public ::cppu::WeakImplHelper1<
     ::com::sun::star::xml::sax::XFastContextHandler >
 {
 public:
-    MceAlternateContext(
+    OOX_DLLPUBLIC MceAlternateContext(
         const ::com::sun::star::uno::Reference<
             ::com::sun::star::xml::sax::XFastContextHandler >& xDelegate );
 
-    virtual ~MceAlternateContext();
+    virtual OOX_DLLPUBLIC ~MceAlternateContext();
 
     // com.sun.star.xml.sax.XFastContextHandler interface
     virtual void SAL_CALL startFastElement(
@@ -83,6 +84,21 @@ public:
             ::com::sun::star::xml::sax::XFastAttributeList >& Attribs );
     virtual void SAL_CALL characters( const ::rtl::OUString& aChars );
 
+    /** Pushes namespace declarations from an element's attributes onto
+        the namespace stack. Called when entering an element. */
+    OOX_DLLPUBLIC void pushNamespaces(
+        const ::com::sun::star::uno::Reference<
+            ::com::sun::star::xml::sax::XFastAttributeList >& rAttribs );
+
+    /** Pops the top namespace declaration set from the stack. Called when
+        leaving an element. */
+    void popNamespaces();
+
+    /** Resolves a namespace prefix to a URI using the full namespace stack
+        (ancestor declarations are overridden by more local declarations). */
+    ::rtl::OUString resolvePrefix(
+        const ::rtl::OUString& rPrefix ) const;
+
 private:
     enum State
     {
@@ -107,7 +123,7 @@ private:
     /** Namespace stack: each element on the stack is a map from prefix
         to namespace URI. The top of the stack represents the current
         in-scope namespace declarations. */
-    std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > > maNamespaceStack;
+    std::vector< std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > > > maNamespaceStack;
 
     /** Namespaces declared as ignorable via mc:Ignorable. */
     std::vector< ::rtl::OUString > maIgnorableNamespaces;
@@ -125,21 +141,6 @@ private:
     /** Returns a null context that discards all events. */
     ::com::sun::star::uno::Reference<
         ::com::sun::star::xml::sax::XFastContextHandler > implCreateNullContext();
-
-    /** Pushes namespace declarations from an element's attributes onto
-        the namespace stack. Called when entering an element. */
-    void pushNamespaces(
-        const ::com::sun::star::uno::Reference<
-            ::com::sun::star::xml::sax::XFastAttributeList >& rAttribs );
-
-    /** Pops the top namespace declaration set from the stack. Called when
-        leaving an element. */
-    void popNamespaces();
-
-    /** Resolves a namespace prefix to a URI using the full namespace stack
-        (ancestor declarations are overridden by more local declarations). */
-    ::rtl::OUString resolvePrefix(
-        const ::rtl::OUString& rPrefix ) const;
 
     /** Checks whether a namespace is in the ignorable list. */
     bool isIgnorableNamespace( const ::rtl::OUString& rNamespaceURI ) const;
