@@ -63,7 +63,10 @@ public:
 	OInputStreamWrapper(SvStream* pStream, sal_Bool bOwner=sal_False);
 	virtual ~OInputStreamWrapper();
 
-// stario::XInputStream
+	virtual void SAL_CALL acquire() throw ();
+	virtual void SAL_CALL release() throw ();
+
+ // stario::XInputStream
 	virtual sal_Int32	SAL_CALL	readBytes(staruno::Sequence< sal_Int8 >& aData, sal_Int32 nBytesToRead);
 	virtual sal_Int32	SAL_CALL	readSomeBytes(staruno::Sequence< sal_Int8 >& aData, sal_Int32 nMaxBytesToRead);
 	virtual void		SAL_CALL	skipBytes(sal_Int32 nBytesToSkip);
@@ -113,7 +116,10 @@ protected:
 public:
 	OOutputStreamWrapper(SvStream& _rStream) :rStream(_rStream) { }
 
-// stario::XOutputStream
+	virtual void SAL_CALL acquire() throw ();
+	virtual void SAL_CALL release() throw ();
+
+ // stario::XOutputStream
 	virtual void SAL_CALL writeBytes(const staruno::Sequence< sal_Int8 >& aData);
 	virtual void SAL_CALL flush();
 	virtual void SAL_CALL closeOutput();

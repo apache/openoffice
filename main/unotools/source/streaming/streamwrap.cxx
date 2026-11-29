@@ -66,6 +66,18 @@ OInputStreamWrapper::~OInputStreamWrapper()
 }
 
 //------------------------------------------------------------------------------
+void SAL_CALL OInputStreamWrapper::acquire() throw ()
+{
+    InputStreamWrapper_Base::acquire();
+}
+
+//------------------------------------------------------------------------------
+void SAL_CALL OInputStreamWrapper::release() throw ()
+{
+    InputStreamWrapper_Base::release();
+}
+
+//------------------------------------------------------------------------------
 sal_Int32 SAL_CALL OInputStreamWrapper::readBytes(staruno::Sequence< sal_Int8 >& aData, sal_Int32 nBytesToRead)
 {
 	checkConnected();
@@ -250,6 +262,18 @@ void SAL_CALL OOutputStreamWrapper::flush()
 //------------------------------------------------------------------
 void SAL_CALL OOutputStreamWrapper::closeOutput()
 {
+}
+
+//------------------------------------------------------------------------------
+void SAL_CALL OOutputStreamWrapper::acquire() throw ()
+{
+    OutputStreamWrapper_Base::acquire();
+}
+
+//------------------------------------------------------------------------------
+void SAL_CALL OOutputStreamWrapper::release() throw ()
+{
+    OutputStreamWrapper_Base::release();
 }
 
 //------------------------------------------------------------------------------
