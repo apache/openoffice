@@ -97,9 +97,15 @@ std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > > MceProcessor::extra
             {
                 rRequires = rAttr.Value;
             }
+            else if ( rAttr.Name.equalsAsciiL( "xmlns", 5 ) )
+            {
+                // Default namespace declaration: xmlns="..."
+                aMap.push_back( std::make_pair( ::rtl::OUString(), rAttr.Value ) );
+            }
             else if ( rAttr.Name.getLength() > 6 &&
                       rAttr.Name.match( ::rtl::OUString::createFromAscii( "xmlns:" ), 0 ) )
             {
+                // Prefixed namespace declaration: xmlns:prefix="..."
                 ::rtl::OUString aPrefix = rAttr.Name.copy( 6 );
                 aMap.push_back( std::make_pair( aPrefix, rAttr.Value ) );
             }
@@ -118,7 +124,7 @@ bool MceProcessor::isChoiceEligible(
     const std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > >& rPrefixMap )
 {
     if ( rRequires.getLength() == 0 )
-        return false; // Empty Requires means no requirements - treat as not eligible
+        return true; // Empty Requires means no requirements - always eligible per ECMA-376 §15.2.2
 
     // Split by whitespace and resolve each prefix
     sal_Int32 nPos = 0;

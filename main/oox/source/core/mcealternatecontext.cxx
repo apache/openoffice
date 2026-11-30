@@ -26,9 +26,19 @@
 #include <com/sun/star/xml/sax/XFastAttributeList.hpp>
 #include <rtl/ustring.hxx>
 #include "oox/token/tokens.hxx"
+#include "oox/token/namespacemap.hxx"
+#include "oox/core/fasttokenhandler.hxx"
 
 namespace oox {
 namespace core {
+
+// ============================================================================
+
+using namespace ::com::sun::star::lang;
+using namespace ::com::sun::star::uno;
+using namespace ::com::sun::star::xml::sax;
+
+using ::rtl::OUString;
 
 // ============================================================================
 
@@ -97,8 +107,22 @@ void SAL_CALL MceAlternateContext::startFastElement(
 
     // Non-MCE element inside selected branch - forward to delegate
     if ( mbInSelectedBranch && mxDelegate.is() )
+    {
         mxDelegate->startFastElement( Element, Attribs );
-    // Non-MCE element outside selected branch - discard
+        return;
+    }
+
+    // Non-MCE element outside selected branch: check mc:ProcessContent
+    // Get namespace and local name for this token
+    ::rtl::OUString aNamespaceURI = getNamespaceForToken( Element );
+    ::rtl::OUString aLocalName = getLocalNameForToken( Element );
+    if ( isProcessContentElement( aNamespaceURI, aLocalName ) && mxDelegate.is() )
+    {
+        mxDelegate->startFastElement( Element, Attribs );
+        return;
+    }
+
+    // Non-MCE element outside selected branch and not in ProcessContent - discard
 }
 
 void SAL_CALL MceAlternateContext::startUnknownElement(
@@ -185,11 +209,23 @@ MceAlternateContext::createFastChildContext(
                 static_cast< XFastContextHandler* >( pMceCtx ) );
     }
 
+    // Non-MCE element inside selected branch - forward to delegate
     if ( mbInSelectedBranch && mxDelegate.is() )
         return mxDelegate->createFastChildContext( Element, Attribs );
+
+    // Non-MCE element outside selected branch: check mc:ProcessContent
+    // Get namespace and local name for this token
+    ::rtl::OUString aNamespaceURI = getNamespaceForToken( Element );
+    ::rtl::OUString aLocalName = getLocalNameForToken( Element );
+    if ( isProcessContentElement( aNamespaceURI, aLocalName ) && mxDelegate.is() )
+        return mxDelegate->createFastChildContext( Element, Attribs );
+
+    // Non-MCE element outside selected branch and not in ProcessContent
     return ::com::sun::star::uno::Reference<
         ::com::sun::star::xml::sax::XFastContextHandler >();
 }
+
+// ----------------------------------------------------------------------------
 
 ::com::sun::star::uno::Reference<
     ::com::sun::star::xml::sax::XFastContextHandler > SAL_CALL
@@ -201,6 +237,18 @@ MceAlternateContext::createUnknownChildContext(
 {
     if ( mbInSelectedBranch && mxDelegate.is() )
         return mxDelegate->createUnknownChildContext( Namespace, Name, Attribs );
+
+    // Unknown element outside selected branch: check mc:Ignorable and mc:ProcessContent
+    if ( isIgnorableNamespace( Namespace ) &&
+         !isProcessContentElement( Namespace, Name ) )
+    {
+        return ::com::sun::star::uno::Reference<
+            ::com::sun::star::xml::sax::XFastContextHandler >(); // Skip
+    }
+
+    if ( mxDelegate.is() )
+        return mxDelegate->createUnknownChildContext( Namespace, Name, Attribs );
+
     return ::com::sun::star::uno::Reference<
         ::com::sun::star::xml::sax::XFastContextHandler >();
 }
@@ -209,6 +257,39 @@ void SAL_CALL MceAlternateContext::characters( const ::rtl::OUString& aChars )
 {
     if ( mbInSelectedBranch && mxDelegate.is() )
         mxDelegate->characters( aChars );
+}
+
+// ----------------------------------------------------------------------------
+
+void MceAlternateContext::pushNamespaces(
+    const ::com::sun::star::uno::Reference<
+        ::com::sun::star::xml::sax::XFastAttributeList >& rAttribs )
+{
+    ::rtl::OUString aRequires;
+    std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > > aMap =
+        MceProcessor::extractNamespaceDeclarations( rAttribs, aRequires );
+    maNamespaceStack.push_back( aMap );
+}
+
+void MceAlternateContext::popNamespaces()
+{
+    if ( !maNamespaceStack.empty() )
+        maNamespaceStack.pop_back();
+}
+
+::rtl::OUString MceAlternateContext::resolvePrefix(
+    const ::rtl::OUString& rPrefix ) const
+{
+    // Search from top of stack (most local) to bottom (most global).
+    for ( auto it = maNamespaceStack.rbegin(); it != maNamespaceStack.rend(); ++it )
+    {
+        for ( const auto& rPair : *it )
+        {
+            if ( rPair.first == rPrefix )
+                return rPair.second;
+        }
+    }
+    return ::rtl::OUString(); // Empty = unresolved
 }
 
 // ----------------------------------------------------------------------------
@@ -262,45 +343,14 @@ void MceAlternateContext::implEvaluateChoice(
     }
 }
 
-::com::sun::star::uno::Reference<
-    ::com::sun::star::xml::sax::XFastContextHandler > SAL_CALL
-MceAlternateContext::implCreateNullContext()
-{
-    return ::com::sun::star::uno::Reference<
-        ::com::sun::star::xml::sax::XFastContextHandler >();
-}
-
 // ----------------------------------------------------------------------------
 
-OOX_DLLPUBLIC void MceAlternateContext::pushNamespaces(
-    const ::com::sun::star::uno::Reference<
-        ::com::sun::star::xml::sax::XFastAttributeList >& rAttribs )
+::com::sun::star::uno::Reference<
+    ::com::sun::star::xml::sax::XFastContextHandler > MceAlternateContext::implCreateNullContext()
 {
-    std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > > aMap;
-    ::rtl::OUString aRequires;
-    aMap = MceProcessor::extractNamespaceDeclarations( rAttribs, aRequires );
-    maNamespaceStack.push_back( aMap );
-}
-
-void MceAlternateContext::popNamespaces()
-{
-    if ( !maNamespaceStack.empty() )
-        maNamespaceStack.pop_back();
-}
-
-::rtl::OUString MceAlternateContext::resolvePrefix(
-    const ::rtl::OUString& rPrefix ) const
-{
-    // Search from top of stack (most local) to bottom (most global).
-    for ( auto it = maNamespaceStack.rbegin(); it != maNamespaceStack.rend(); ++it )
-    {
-        for ( const auto& rPair : *it )
-        {
-            if ( rPair.first == rPrefix )
-                return rPair.second;
-        }
-    }
-    return ::rtl::OUString(); // Empty = unresolved
+    // Return a null context that discards all events.
+    return ::com::sun::star::uno::Reference<
+        ::com::sun::star::xml::sax::XFastContextHandler >();
 }
 
 bool MceAlternateContext::isIgnorableNamespace( const ::rtl::OUString& rNamespaceURI ) const
@@ -317,9 +367,26 @@ bool MceAlternateContext::isProcessContentElement(
     const ::rtl::OUString& rNamespaceURI,
     const ::rtl::OUString& rLocalName ) const
 {
+    ::rtl::OUString aWildcardStar = ::rtl::OUString::createFromAscii( "*" );
     for ( const auto& rPair : maProcessContentElements )
     {
-        if ( rPair.first == rNamespaceURI && rPair.second == rLocalName )
+        const ::rtl::OUString& rStoredNS = rPair.first;
+        const ::rtl::OUString& rStoredLocal = rPair.second;
+
+        // Exact match
+        if ( rStoredNS == rNamespaceURI && rStoredLocal == rLocalName )
+            return true;
+
+        // Wildcard: prefix:* (all elements in namespace)
+        if ( rStoredLocal == aWildcardStar && rStoredNS == rNamespaceURI )
+            return true;
+
+        // Wildcard: *:localName (all elements with this local name)
+        if ( rStoredNS == aWildcardStar && rStoredLocal == rLocalName )
+            return true;
+
+        // Wildcard: *:* (all elements)
+        if ( rStoredNS == aWildcardStar && rStoredLocal == aWildcardStar )
             return true;
     }
     return false;
@@ -344,7 +411,6 @@ std::vector< ::rtl::OUString > MceAlternateContext::resolvePrefixList(
                                 rRequires[ nPos ] != '\r' && rRequires[ nPos ] != '\n') )
             ++nPos;
         ::rtl::OUString aPrefix = rRequires.copy( nStart, nPos - nStart );
-
         ::rtl::OUString aNamespaceURI = resolvePrefix( aPrefix );
         if ( aNamespaceURI.getLength() > 0 )
             aResult.push_back( aNamespaceURI );
@@ -432,7 +498,8 @@ void MceAlternateContext::processProcessContent(
                         ++nPos;
                     ::rtl::OUString aQName = aValue.copy( nStart, nPos - nStart );
 
-                    // Split QName into prefix and local name.
+                    // Split QName into prefix and local name, supporting wildcards.
+                    // Wildcard forms: prefix:*, *:localName, *:*
                     ::rtl::OUString aPrefix;
                     ::rtl::OUString aLocalName;
                     sal_Int32 nColon = aQName.indexOf( ':' );
@@ -443,39 +510,74 @@ void MceAlternateContext::processProcessContent(
                     }
                     else
                     {
-                        // No prefix - default namespace (empty prefix)
-                        aPrefix = ::rtl::OUString();
+                        // No prefix - treat as *:localName (all namespaces with this local name)
+                        aPrefix = ::rtl::OUString::createFromAscii( "*" );
                         aLocalName = aQName;
                     }
 
-                    // Resolve prefix to namespace URI.
-                    ::rtl::OUString aNamespaceURI = resolvePrefix( aPrefix );
-                    if ( aNamespaceURI.getLength() > 0 )
+                    // Handle wildcard prefix "*"
+                    ::rtl::OUString aNamespaceURI;
+                    ::rtl::OUString aWildcardStar = ::rtl::OUString::createFromAscii( "*" );
+                    if ( aPrefix == aWildcardStar )
                     {
-                        // Only add if not already present.
-                        bool bFound = false;
-                        for ( const auto& rExisting : maProcessContentElements )
-                        {
-                            if ( rExisting.first == aNamespaceURI &&
-                                 rExisting.second == aLocalName )
-                            {
-                                bFound = true;
-                                break;
-                            }
-                        }
-                        if ( !bFound )
-                            maProcessContentElements.push_back(
-                                std::make_pair( aNamespaceURI, aLocalName ) );
+                        aNamespaceURI = aWildcardStar; // Wildcard namespace
                     }
+                    else
+                    {
+                        // Resolve prefix to namespace URI.
+                        aNamespaceURI = resolvePrefix( aPrefix );
+                        if ( aNamespaceURI.getLength() == 0 )
+                            continue; // Unresolvable prefix, skip
+                    }
+
+                    // Handle wildcard local name "*"
+                    if ( aLocalName == aWildcardStar )
+                        aLocalName = aWildcardStar;
+
+                    // Only add if not already present.
+                    bool bFound = false;
+                    for ( const auto& rExisting : maProcessContentElements )
+                    {
+                        if ( rExisting.first == aNamespaceURI &&
+                             rExisting.second == aLocalName )
+                        {
+                            bFound = true;
+                            break;
+                        }
+                    }
+                    if ( !bFound )
+                        maProcessContentElements.push_back(
+                            std::make_pair( aNamespaceURI, aLocalName ) );
                 }
             }
         }
     }
     catch ( ... )
     {
-        // getAttributes() may throw if not supported
+        // getUnknownAttributes() may throw if not supported
     }
 }
+
+// ----------------------------------------------------------------------------
+
+// Helper to get the namespace URI for a fast token.
+::rtl::OUString MceAlternateContext::getNamespaceForToken( sal_Int32 nToken ) const
+{
+    const ::oox::NamespaceMap& rMap = ::oox::StaticNamespaceMap::get();
+    ::oox::NamespaceMap::const_iterator it = rMap.find( nToken );
+    if ( it != rMap.end() )
+        return it->second;
+    return ::rtl::OUString();
+}
+
+// Helper to get the local name for a fast token.
+::rtl::OUString MceAlternateContext::getLocalNameForToken( sal_Int32 nToken ) const
+{
+    ::oox::core::FastTokenHandler aHandler;
+    return aHandler.getIdentifier( nToken );
+}
+
+// ----------------------------------------------------------------------------
 
 } // namespace core
 } // namespace oox
