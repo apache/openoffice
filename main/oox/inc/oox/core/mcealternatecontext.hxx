@@ -169,6 +169,12 @@ private:
     void processProcessContent(
         const ::com::sun::star::uno::Reference<
             ::com::sun::star::xml::sax::XFastAttributeList >& rAttribs );
+
+    /** Returns the namespace URI for a fast token, or empty if unknown. */
+    ::rtl::OUString getNamespaceForToken( sal_Int32 nToken ) const;
+
+    /** Returns the local name for a fast token, or empty if unknown. */
+    ::rtl::OUString getLocalNameForToken( sal_Int32 nToken ) const;
 };
 
 } // namespace core
