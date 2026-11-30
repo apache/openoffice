@@ -310,6 +310,13 @@ void PresentationFragmentHandler::endDocument()
 // CT_Presentation
 Reference< XFastContextHandler > PresentationFragmentHandler::createFastChildContext( sal_Int32 aElementToken, const Reference< XFastAttributeList >& xAttribs )
 {
+	// First, try MCE interception from base class (FragmentHandler).
+	// This handles mc:AlternateContent and delegates to MceAlternateContext.
+	Reference< XFastContextHandler > xMce = FragmentHandler::createFastChildContext( aElementToken, xAttribs );
+	if ( xMce.is() )
+		return xMce;
+
+	// Fallback: normal PPT context creation.
 	Reference< XFastContextHandler > xRet;
 	switch( aElementToken )
 	{

@@ -62,12 +62,21 @@ void SAL_CALL FragmentHandler2::endDocument()
 Reference< XFastContextHandler > SAL_CALL FragmentHandler2::createFastChildContext(
         sal_Int32 nElement, const Reference< XFastAttributeList >& rxAttribs )
 {
+    // First, try MCE interception from base class (FragmentHandler).
+    // This handles mc:AlternateContent and delegates to MceAlternateContext.
+    Reference< XFastContextHandler > xMce = FragmentHandler::createFastChildContext( nElement, rxAttribs );
+    if ( xMce.is() )
+        return xMce;
+
+    // Fallback: normal FragmentHandler2 context creation via onCreateContext.
     return implCreateChildContext( nElement, rxAttribs );
 }
 
 void SAL_CALL FragmentHandler2::startFastElement(
         sal_Int32 nElement, const Reference< XFastAttributeList >& rxAttribs )
 {
+    // Call base class to maintain namespace stack for MCE prefix resolution.
+    FragmentHandler::startFastElement( nElement, rxAttribs );
     implStartElement( nElement, rxAttribs );
 }
 
@@ -78,6 +87,8 @@ void SAL_CALL FragmentHandler2::characters( const OUString& rChars )
 
 void SAL_CALL FragmentHandler2::endFastElement( sal_Int32 nElement )
 {
+    // Call base class to maintain namespace stack for MCE prefix resolution.
+    FragmentHandler::endFastElement( nElement );
     implEndElement( nElement );
 }
 
