@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+            mc:Ignorable="w14 wp14">
+  <w:body>
+    <mc:AlternateContent>
+      <mc:Choice Requires="w">
+        <!-- Empty Choice content -->
+      </mc:Choice>
+      <mc:Fallback>
+        <w:p>
+          <w:r>
+            <w:t>FALLBACK_SHOULD_NOT_APPEAR</w:t>
+          </w:r>
+        </w:p>
+      </mc:Fallback>
+    </mc:AlternateContent>
+    <w:p>
+      <w:r>
+        <w:t>AFTER_EMPTY_CHOICE</w:t>
+      </w:r>
+    </w:p>
+  </w:body>
+</w:document>
