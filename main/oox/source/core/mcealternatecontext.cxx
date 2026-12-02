@@ -48,6 +48,8 @@ OOX_DLLPUBLIC MceAlternateContext::MceAlternateContext(
     mxDelegate( xDelegate ),
     meState( STATE_INITIAL ),
     mnNextChoiceIndex( 0 ),
+    mnCurrentBranchIndex( -1 ),
+    mbInFallback( false ),
     mbHasFallback( false ),
     mbInSelectedBranch( false ),
     maMarkupCompatNamespace(
@@ -79,12 +81,24 @@ void SAL_CALL MceAlternateContext::startFastElement(
 
     if ( Element == XML_Choice )
     {
+        // Entering a Choice branch
+        mnCurrentBranchIndex = mnNextChoiceIndex;
         // Evaluate this Choice's Requires attribute
         implEvaluateChoice( Attribs );
-        return; // Choice element itself is not forwarded
+        // If this Choice was selected, we are now inside the selected branch
+        if ( maSelection.meResult == MceProcessor::BRANCH_CHOICE &&
+             maSelection.mnChoiceIndex == mnCurrentBranchIndex )
+        {
+            mbInSelectedBranch = true;
+        }
+        // Choice element itself is not forwarded
+        return;
     }
     if ( Element == XML_Fallback )
     {
+        // Entering Fallback branch
+        mbInFallback = true;
+        mnCurrentBranchIndex = -1; // Fallback uses index -1
         if ( meState == STATE_INITIAL || meState == STATE_CHOICE_SCAN )
         {
             mbHasFallback = true;
@@ -97,7 +111,8 @@ void SAL_CALL MceAlternateContext::startFastElement(
                 mbInSelectedBranch = true;
             }
         }
-        return; // Fallback element itself is not forwarded
+        // Fallback element itself is not forwarded
+        return;
     }
     if ( Element == XML_AlternateContent )
     {
@@ -105,24 +120,16 @@ void SAL_CALL MceAlternateContext::startFastElement(
         return;
     }
 
-    // Non-MCE element inside selected branch - forward to delegate
+    // Non-MCE element: only forward if inside the selected branch
     if ( mbInSelectedBranch && mxDelegate.is() )
     {
         mxDelegate->startFastElement( Element, Attribs );
         return;
     }
 
-    // Non-MCE element outside selected branch: check mc:ProcessContent
-    // Get namespace and local name for this token
-    ::rtl::OUString aNamespaceURI = getNamespaceForToken( Element );
-    ::rtl::OUString aLocalName = getLocalNameForToken( Element );
-    if ( isProcessContentElement( aNamespaceURI, aLocalName ) && mxDelegate.is() )
-    {
-        mxDelegate->startFastElement( Element, Attribs );
-        return;
-    }
-
-    // Non-MCE element outside selected branch and not in ProcessContent - discard
+    // Non-MCE element outside selected branch - discard
+    // mc:ProcessContent does NOT override AlternateContent branch selection
+    // It only applies to elements in ignorable namespaces within the selected branch
 }
 
 void SAL_CALL MceAlternateContext::startUnknownElement(
@@ -131,24 +138,16 @@ void SAL_CALL MceAlternateContext::startUnknownElement(
     const ::com::sun::star::uno::Reference<
         ::com::sun::star::xml::sax::XFastAttributeList >& Attribs )
 {
+    // Only forward if inside the selected branch
     if ( mbInSelectedBranch && mxDelegate.is() )
     {
         mxDelegate->startUnknownElement( Namespace, Name, Attribs );
         return;
     }
 
-    // Element outside selected branch: check mc:Ignorable and mc:ProcessContent
-    // If namespace is ignorable AND element is NOT in ProcessContent list: skip
-    // If namespace is ignorable AND element IS in ProcessContent list: forward
-    // If namespace is NOT ignorable: forward normally
-    if ( isIgnorableNamespace( Namespace ) &&
-         !isProcessContentElement( Namespace, Name ) )
-    {
-        return; // Skip - ignorable namespace, not in ProcessContent
-    }
-
-    if ( mxDelegate.is() )
-        mxDelegate->startUnknownElement( Namespace, Name, Attribs );
+    // Element outside selected branch: completely suppressed
+    // mc:Ignorable and mc:ProcessContent do NOT override AlternateContent branch selection
+    // They only apply within the selected branch
 }
 
 void SAL_CALL MceAlternateContext::endFastElement( ::sal_Int32 Element )
@@ -157,16 +156,30 @@ void SAL_CALL MceAlternateContext::endFastElement( ::sal_Int32 Element )
     {
         meState = STATE_DONE;
         mbInSelectedBranch = false;
+        mnCurrentBranchIndex = -1;
+        mbInFallback = false;
         popNamespaces();
         return;
     }
-    if ( Element == XML_Choice || Element == XML_Fallback )
+    if ( Element == XML_Choice )
     {
+        // Leaving a Choice branch
         mbInSelectedBranch = false;
+        mnCurrentBranchIndex = -1;
+        popNamespaces();
+        return;
+    }
+    if ( Element == XML_Fallback )
+    {
+        // Leaving Fallback branch
+        mbInSelectedBranch = false;
+        mbInFallback = false;
+        mnCurrentBranchIndex = -1;
         popNamespaces();
         return;
     }
 
+    // Non-MCE element end: only forward if inside selected branch
     if ( mbInSelectedBranch && mxDelegate.is() )
         mxDelegate->endFastElement( Element );
 }
@@ -175,6 +188,7 @@ void SAL_CALL MceAlternateContext::endUnknownElement(
     const ::rtl::OUString& Namespace,
     const ::rtl::OUString& Name )
 {
+    // Only forward if inside the selected branch
     if ( mbInSelectedBranch && mxDelegate.is() )
         mxDelegate->endUnknownElement( Namespace, Name );
 }
@@ -190,7 +204,14 @@ MceAlternateContext::createFastChildContext(
 {
     if ( Element == XML_AlternateContent )
     {
-        // Nested AlternateContent: create a new context.
+        // Nested AlternateContent: ONLY create if inside selected branch.
+        // A nested AlternateContent in an unselected branch must not
+        // independently select content and forward it to the delegate.
+        if ( !mbInSelectedBranch )
+            return ::com::sun::star::uno::Reference<
+                ::com::sun::star::xml::sax::XFastContextHandler >();
+
+        // Inside selected branch: create a new context.
         // Namespace declarations have already been pushed in startFastElement.
         MceAlternateContext* pMceCtx = new MceAlternateContext(
             mxDelegate );
@@ -199,6 +220,8 @@ MceAlternateContext::createFastChildContext(
         pMceCtx->maProcessContentElements = maProcessContentElements;  // inherit process content
         pMceCtx->meState = STATE_INITIAL;
         pMceCtx->mnNextChoiceIndex = 0;
+        pMceCtx->mnCurrentBranchIndex = -1;
+        pMceCtx->mbInFallback = false;
         pMceCtx->mbHasFallback = false;
         pMceCtx->mbInSelectedBranch = false;
         pMceCtx->maSelection.meResult = MceProcessor::BRANCH_NONE;
@@ -213,14 +236,8 @@ MceAlternateContext::createFastChildContext(
     if ( mbInSelectedBranch && mxDelegate.is() )
         return mxDelegate->createFastChildContext( Element, Attribs );
 
-    // Non-MCE element outside selected branch: check mc:ProcessContent
-    // Get namespace and local name for this token
-    ::rtl::OUString aNamespaceURI = getNamespaceForToken( Element );
-    ::rtl::OUString aLocalName = getLocalNameForToken( Element );
-    if ( isProcessContentElement( aNamespaceURI, aLocalName ) && mxDelegate.is() )
-        return mxDelegate->createFastChildContext( Element, Attribs );
-
-    // Non-MCE element outside selected branch and not in ProcessContent
+    // Non-MCE element outside selected branch - suppress
+    // mc:ProcessContent does NOT override AlternateContent branch selection
     return ::com::sun::star::uno::Reference<
         ::com::sun::star::xml::sax::XFastContextHandler >();
 }
@@ -235,20 +252,12 @@ MceAlternateContext::createUnknownChildContext(
     const ::com::sun::star::uno::Reference<
         ::com::sun::star::xml::sax::XFastAttributeList >& Attribs )
 {
+    // Only forward if inside the selected branch
     if ( mbInSelectedBranch && mxDelegate.is() )
         return mxDelegate->createUnknownChildContext( Namespace, Name, Attribs );
 
-    // Unknown element outside selected branch: check mc:Ignorable and mc:ProcessContent
-    if ( isIgnorableNamespace( Namespace ) &&
-         !isProcessContentElement( Namespace, Name ) )
-    {
-        return ::com::sun::star::uno::Reference<
-            ::com::sun::star::xml::sax::XFastContextHandler >(); // Skip
-    }
-
-    if ( mxDelegate.is() )
-        return mxDelegate->createUnknownChildContext( Namespace, Name, Attribs );
-
+    // Unknown element outside selected branch: completely suppressed
+    // mc:Ignorable and mc:ProcessContent do NOT override AlternateContent branch selection
     return ::com::sun::star::uno::Reference<
         ::com::sun::star::xml::sax::XFastContextHandler >();
 }
@@ -329,11 +338,12 @@ void MceAlternateContext::implEvaluateChoice(
     {
         if ( maSelection.meResult == MceProcessor::BRANCH_NONE )
         {
-            // First eligible Choice
+            // First eligible Choice - record selection but don't set
+            // mbInSelectedBranch yet; that happens in startFastElement
+            // when we're actually inside the Choice element.
             maSelection.meResult = MceProcessor::BRANCH_CHOICE;
             maSelection.mnChoiceIndex = mnNextChoiceIndex;
             meState = STATE_CHOICE_SELECTED;
-            mbInSelectedBranch = true;
         }
         ++mnNextChoiceIndex;
     }

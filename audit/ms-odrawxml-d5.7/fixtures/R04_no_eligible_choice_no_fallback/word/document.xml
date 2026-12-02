@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+            mc:Ignorable="w14 wp14">
+  <w:body>
+    <mc:AlternateContent>
+      <mc:Choice Requires="w14">
+        <w:p>
+          <w:r>
+            <w:t>INELIGIBLE_CHOICE_CONTENT_SHOULD_NOT_APPEAR</w:t>
+          </w:r>
+        </w:p>
+      </mc:Choice>
+      <mc:Choice Requires="wp14">
+        <w:p>
+          <w:r>
+            <w:t>SECOND_INELIGIBLE_CHOICE_SHOULD_NOT_APPEAR</w:t>
+          </w:r>
+        </w:p>
+      </mc:Choice>
+      <!-- No Fallback -->
+    </mc:AlternateContent>
+  </w:body>
+</w:document>

@@ -102,11 +102,11 @@ public:
 private:
     enum State
     {
-        STATE_INITIAL,        ///< Before any Choice/Fallback seen
-        STATE_CHOICE_SCAN,    ///< Scanning Choice branches
-        STATE_CHOICE_SELECTED,///< An eligible Choice was selected
+        STATE_INITIAL,           ///< Before any Choice/Fallback seen
+        STATE_CHOICE_SCAN,       ///< Scanning Choice branches, none selected yet
+        STATE_CHOICE_SELECTED,   ///< An eligible Choice was selected
         STATE_FALLBACK_SELECTED, ///< Fallback was selected
-        STATE_DONE            ///< AlternateContent ended
+        STATE_DONE               ///< AlternateContent ended
     };
 
     ::com::sun::star::uno::Reference<
@@ -115,8 +115,10 @@ private:
     State               meState;
     MceProcessor::Selection maSelection;
     sal_Int32           mnNextChoiceIndex;   ///< Index of next Choice to evaluate
+    sal_Int32           mnCurrentBranchIndex; ///< Index of current Choice/Fallback branch (0-based)
+    bool                mbInFallback;         ///< Currently inside Fallback element
     bool                mbHasFallback;
-    bool                mbInSelectedBranch;  ///< Currently inside selected branch
+    bool                mbInSelectedBranch;  ///< Currently inside the selected branch
 
     ::rtl::OUString     maMarkupCompatNamespace;
 
