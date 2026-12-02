@@ -109,16 +109,25 @@ private:
         STATE_DONE               ///< AlternateContent ended
     };
 
+    enum WrapperType
+    {
+        WR_NONE,       ///< Not inside a Choice or Fallback wrapper
+        WR_CHOICE,     ///< Inside a Choice element
+        WR_FALLBACK    ///< Inside a Fallback element
+    };
+
     ::com::sun::star::uno::Reference<
         ::com::sun::star::xml::sax::XFastContextHandler > mxDelegate;
 
     State               meState;
     MceProcessor::Selection maSelection;
-    sal_Int32           mnNextChoiceIndex;   ///< Index of next Choice to evaluate
-    sal_Int32           mnCurrentBranchIndex; ///< Index of current Choice/Fallback branch (0-based)
-    bool                mbInFallback;         ///< Currently inside Fallback element
+    sal_Int32           mnNextChoiceIndex;    ///< Index of next Choice to evaluate
+    sal_Int32           mnCurrentChoiceIndex; ///< Index of current Choice (0-based), -1 if not in Choice
+    WrapperType         meCurrentWrapper;     ///< Current wrapper type (Choice, Fallback, or none)
+    bool                mbInFallback;         ///< Currently inside Fallback element (redundant with WR_FALLBACK)
     bool                mbHasFallback;
-    bool                mbInSelectedBranch;  ///< Currently inside the selected branch
+    bool                mbInSelectedBranch;   ///< Currently inside the selected branch (forwarding to delegate)
+    bool                mbSelectionMade;      ///< True once any branch (Choice or Fallback) has been selected
 
     ::rtl::OUString     maMarkupCompatNamespace;
 
