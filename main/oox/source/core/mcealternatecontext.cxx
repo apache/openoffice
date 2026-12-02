@@ -48,10 +48,12 @@ OOX_DLLPUBLIC MceAlternateContext::MceAlternateContext(
     mxDelegate( xDelegate ),
     meState( STATE_INITIAL ),
     mnNextChoiceIndex( 0 ),
-    mnCurrentBranchIndex( -1 ),
+    mnCurrentChoiceIndex( -1 ),
+    meCurrentWrapper( WR_NONE ),
     mbInFallback( false ),
     mbHasFallback( false ),
     mbInSelectedBranch( false ),
+    mbSelectionMade( false ),
     maMarkupCompatNamespace(
         MceProcessor::getMarkupCompatNamespace() )
 {
@@ -68,55 +70,17 @@ void SAL_CALL MceAlternateContext::startFastElement(
     const ::com::sun::star::uno::Reference<
         ::com::sun::star::xml::sax::XFastAttributeList >& Attribs )
 {
-    // Push namespace declarations from this element onto the stack.
-    // This must happen for ALL elements so that namespace resolution works
-    // correctly for nested elements.
-    pushNamespaces( Attribs );
-
     // Process mc:Ignorable attribute if present on this element.
     processIgnorableAttribute( Attribs );
 
     // Process mc:ProcessContent attribute if present on this element.
     processProcessContent( Attribs );
 
-    if ( Element == XML_Choice )
+    // Choice, Fallback, and AlternateContent are handled in createFastChildContext
+    // which returns 'this' for those elements. Their startFastElement is a no-op
+    // for the wrapper element itself (not forwarded to delegate).
+    if ( Element == XML_Choice || Element == XML_Fallback || Element == XML_AlternateContent )
     {
-        // Entering a Choice branch
-        mnCurrentBranchIndex = mnNextChoiceIndex;
-        // Evaluate this Choice's Requires attribute
-        implEvaluateChoice( Attribs );
-        // If this Choice was selected, we are now inside the selected branch
-        if ( maSelection.meResult == MceProcessor::BRANCH_CHOICE &&
-             maSelection.mnChoiceIndex == mnCurrentBranchIndex )
-        {
-            mbInSelectedBranch = true;
-        }
-        // Choice element itself is not forwarded
-        return;
-    }
-    if ( Element == XML_Fallback )
-    {
-        // Entering Fallback branch
-        mbInFallback = true;
-        mnCurrentBranchIndex = -1; // Fallback uses index -1
-        if ( meState == STATE_INITIAL || meState == STATE_CHOICE_SCAN )
-        {
-            mbHasFallback = true;
-            if ( meState == STATE_CHOICE_SCAN && maSelection.meResult == MceProcessor::BRANCH_NONE )
-            {
-                // No eligible Choice found, select Fallback
-                maSelection.meResult = MceProcessor::BRANCH_FALLBACK;
-                maSelection.mnChoiceIndex = -1;
-                meState = STATE_FALLBACK_SELECTED;
-                mbInSelectedBranch = true;
-            }
-        }
-        // Fallback element itself is not forwarded
-        return;
-    }
-    if ( Element == XML_AlternateContent )
-    {
-        // Nested AlternateContent: handled in createFastChildContext
         return;
     }
 
@@ -156,7 +120,8 @@ void SAL_CALL MceAlternateContext::endFastElement( ::sal_Int32 Element )
     {
         meState = STATE_DONE;
         mbInSelectedBranch = false;
-        mnCurrentBranchIndex = -1;
+        mnCurrentChoiceIndex = -1;
+        meCurrentWrapper = WR_NONE;
         mbInFallback = false;
         popNamespaces();
         return;
@@ -164,8 +129,10 @@ void SAL_CALL MceAlternateContext::endFastElement( ::sal_Int32 Element )
     if ( Element == XML_Choice )
     {
         // Leaving a Choice branch
-        mbInSelectedBranch = false;
-        mnCurrentBranchIndex = -1;
+        if ( meCurrentWrapper == WR_CHOICE && mnCurrentChoiceIndex == maSelection.mnChoiceIndex )
+            mbInSelectedBranch = false;
+        meCurrentWrapper = WR_NONE;
+        mnCurrentChoiceIndex = -1;
         popNamespaces();
         return;
     }
@@ -174,7 +141,8 @@ void SAL_CALL MceAlternateContext::endFastElement( ::sal_Int32 Element )
         // Leaving Fallback branch
         mbInSelectedBranch = false;
         mbInFallback = false;
-        mnCurrentBranchIndex = -1;
+        meCurrentWrapper = WR_NONE;
+        mnCurrentChoiceIndex = -1;
         popNamespaces();
         return;
     }
@@ -202,6 +170,13 @@ MceAlternateContext::createFastChildContext(
     const ::com::sun::star::uno::Reference<
         ::com::sun::star::xml::sax::XFastAttributeList >& Attribs )
 {
+    // Push namespace declarations for all elements we handle directly
+    // so that Requires/Ignorable/ProcessContent prefix resolution works.
+    if ( Element == XML_AlternateContent || Element == XML_Choice || Element == XML_Fallback )
+    {
+        pushNamespaces( Attribs );
+    }
+
     if ( Element == XML_AlternateContent )
     {
         // Nested AlternateContent: ONLY create if inside selected branch.
@@ -211,19 +186,21 @@ MceAlternateContext::createFastChildContext(
             return ::com::sun::star::uno::Reference<
                 ::com::sun::star::xml::sax::XFastContextHandler >();
 
-        // Inside selected branch: create a new context.
-        // Namespace declarations have already been pushed in startFastElement.
-        MceAlternateContext* pMceCtx = new MceAlternateContext(
-            mxDelegate );
-        pMceCtx->maNamespaceStack = maNamespaceStack;  // inherit namespace stack
-        pMceCtx->maIgnorableNamespaces = maIgnorableNamespaces;  // inherit ignorable namespaces
-        pMceCtx->maProcessContentElements = maProcessContentElements;  // inherit process content
+        // Inside selected branch: create a new context with fresh selection state
+        // but inherited forwarding state and namespace/ignorable/processContent context.
+        MceAlternateContext* pMceCtx = new MceAlternateContext( mxDelegate );
+        pMceCtx->maNamespaceStack = maNamespaceStack;           // inherit namespace stack
+        pMceCtx->maIgnorableNamespaces = maIgnorableNamespaces; // inherit ignorable namespaces
+        pMceCtx->maProcessContentElements = maProcessContentElements; // inherit process content
+        pMceCtx->mbInSelectedBranch = mbInSelectedBranch;       // inherit forwarding state
+        // FRESH selection state for nested context:
         pMceCtx->meState = STATE_INITIAL;
         pMceCtx->mnNextChoiceIndex = 0;
-        pMceCtx->mnCurrentBranchIndex = -1;
+        pMceCtx->mnCurrentChoiceIndex = -1;
+        pMceCtx->meCurrentWrapper = WR_NONE;
         pMceCtx->mbInFallback = false;
         pMceCtx->mbHasFallback = false;
-        pMceCtx->mbInSelectedBranch = false;
+        pMceCtx->mbSelectionMade = false;
         pMceCtx->maSelection.meResult = MceProcessor::BRANCH_NONE;
         pMceCtx->maSelection.mnChoiceIndex = -1;
 
@@ -232,7 +209,60 @@ MceAlternateContext::createFastChildContext(
                 static_cast< XFastContextHandler* >( pMceCtx ) );
     }
 
-    // Non-MCE element inside selected branch - forward to delegate
+    if ( Element == XML_Choice )
+    {
+        // Entering a Choice branch: track which Choice index this is
+        mnCurrentChoiceIndex = mnNextChoiceIndex;
+        meCurrentWrapper = WR_CHOICE;
+
+        // Evaluate this Choice's Requires attribute
+        implEvaluateChoice( Attribs );
+
+        // Determine if this Choice is the selected one
+        bool selected = ( maSelection.meResult == MceProcessor::BRANCH_CHOICE &&
+                          maSelection.mnChoiceIndex == mnCurrentChoiceIndex );
+        if ( selected )
+        {
+            mbInSelectedBranch = true;
+            mbSelectionMade = true;
+        }
+
+        // Update state machine
+        if ( meState == STATE_INITIAL )
+            meState = STATE_CHOICE_SCAN;
+        if ( selected )
+            meState = STATE_CHOICE_SELECTED;
+
+        // Return THIS context to handle the Choice element and its content
+        return this;
+    }
+
+    if ( Element == XML_Fallback )
+    {
+        // Entering Fallback branch
+        meCurrentWrapper = WR_FALLBACK;
+        mnCurrentChoiceIndex = -1;
+        mbInFallback = true;
+
+        // Select Fallback only if no Choice was eligible
+        if ( !mbSelectionMade )
+        {
+            maSelection.meResult = MceProcessor::BRANCH_FALLBACK;
+            maSelection.mnChoiceIndex = -1;
+            mbInSelectedBranch = true;
+            mbSelectionMade = true;
+            meState = STATE_FALLBACK_SELECTED;
+        }
+        else
+        {
+            mbInSelectedBranch = false;
+        }
+
+        // Return THIS context to handle the Fallback element and its content
+        return this;
+    }
+
+    // Non-MCE element: forward to delegate only if inside selected branch
     if ( mbInSelectedBranch && mxDelegate.is() )
         return mxDelegate->createFastChildContext( Element, Attribs );
 
