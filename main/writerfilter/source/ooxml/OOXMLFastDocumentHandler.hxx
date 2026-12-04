@@ -82,6 +82,13 @@ public:
 
     void setIsSubstream( bool bSubstream );
 
+    // MCE namespace support -----------------------------------------------------
+    void pushNamespaces(
+        const uno::Reference< xml::sax::XFastAttributeList > & rAttribs );
+    void popNamespaces();
+    ::rtl::OUString resolvePrefix( const ::rtl::OUString & rPrefix ) const;
+    std::vector< ::rtl::OUString > getSupportedNamespacesForMCE() const;
+
 private:
     OOXMLFastDocumentHandler(OOXMLFastDocumentHandler &); // not defined
     void operator =(OOXMLFastDocumentHandler &); // not defined
@@ -95,6 +102,9 @@ private:
     OOXMLDocument * mpDocument;
     mutable boost::shared_ptr<OOXMLFastContextHandler> mpContextHandler;
     boost::shared_ptr<OOXMLFastContextHandler> getContextHandler() const;
+
+    // MCE namespace stack
+    std::vector< std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > > > maNamespaceStack;
 };
 }}
 

@@ -28,6 +28,7 @@
 #include <com/sun/star/xml/Attribute.hpp>
 #include <rtl/ustring.hxx>
 #include <vector>
+#include "oox/dllapi.h"
 
 namespace oox {
 namespace core {
@@ -93,8 +94,8 @@ public:
         @param rRequires     Output: value of mc:Requires attribute, or empty
                              if not present
         @return              Prefix-to-URI mapping from xmlns:* declarations
-    */
-    static std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > > extractNamespaceDeclarations(
+     */
+    static OOX_DLLPUBLIC std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > > extractNamespaceDeclarations(
         const ::com::sun::star::uno::Reference< ::com::sun::star::xml::sax::XFastAttributeList >& rAttribs,
         ::rtl::OUString& rRequires );
 

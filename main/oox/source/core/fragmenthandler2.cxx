@@ -151,6 +151,16 @@ void FragmentHandler2::finalizeImport()
 {
 }
 
+std::vector< ::rtl::OUString > FragmentHandler2::getSupportedNamespacesForMCE() const
+{
+    // SpreadsheetML (Calc) namespace
+    std::vector< ::rtl::OUString > aNamespaces;
+    aNamespaces.push_back(
+        ::rtl::OUString::createFromAscii(
+            "http://schemas.openxmlformats.org/spreadsheetml/2006/main" ) );
+    return aNamespaces;
+}
+
 // ============================================================================
 
 } // namespace core

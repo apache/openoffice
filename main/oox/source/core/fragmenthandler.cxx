@@ -153,12 +153,27 @@ FragmentHandler::createFastChildContext(
     {
         MceAlternateContext* pMceCtx = new MceAlternateContext(
             getFastContextHandler() );
+        // Copy current namespace stack so Requires can resolve ancestor prefixes.
+        pMceCtx->initNamespaceStack( maNamespaceStack );
+        // Set import-format-specific supported namespaces.
+        pMceCtx->setSupportedNamespaces( getSupportedNamespacesForMCE() );
+        // Push this AlternateContent's own namespace declarations.
         pMceCtx->pushNamespaces( rAttribs );
         return Reference< XFastContextHandler >(
             static_cast< XFastContextHandler* >( pMceCtx ) );
     }
 
     return 0;
+}
+
+std::vector< ::rtl::OUString > FragmentHandler::getSupportedNamespacesForMCE() const
+{
+    // Default: DrawingML only (conservative, matches original behavior)
+    std::vector< ::rtl::OUString > aNamespaces;
+    aNamespaces.push_back(
+        ::rtl::OUString::createFromAscii(
+            "http://schemas.openxmlformats.org/drawingml/2006/main" ) );
+    return aNamespaces;
 }
 
 ::com::sun::star::uno::Reference<

@@ -99,6 +99,19 @@ public:
     ::rtl::OUString resolvePrefix(
         const ::rtl::OUString& rPrefix ) const;
 
+    /** Initializes the namespace stack from the creator's namespace state.
+        Called by the creator (FragmentHandler, OOXMLFastDocumentHandler, etc.) */
+    void initNamespaceStack(
+        const std::vector< std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > > >& rNamespaceStack );
+
+    /** Sets the supported namespace set for this import format.
+        Called by the creator (FragmentHandler, OOXMLFastDocumentHandler, etc.). */
+    void setSupportedNamespaces(
+        const std::vector< ::rtl::OUString >& rNamespaces );
+
+    /** Checks whether a namespace URI is supported by the active import path. */
+    bool isNamespaceSupported( const ::rtl::OUString& rNamespaceURI ) const;
+
 private:
     enum State
     {
@@ -186,6 +199,9 @@ private:
 
     /** Returns the local name for a fast token, or empty if unknown. */
     ::rtl::OUString getLocalNameForToken( sal_Int32 nToken ) const;
+
+private:
+    std::vector< ::rtl::OUString > maSupportedNamespaces;
 };
 
 } // namespace core

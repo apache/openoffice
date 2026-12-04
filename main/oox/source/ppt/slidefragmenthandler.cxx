@@ -203,16 +203,27 @@ void SAL_CALL SlideFragmentHandler::endDocument(  )
 			if( xNamed.is() )
 				xNamed->setName( maSlideName );
 		}
-	}
-	catch( uno::Exception& )
-	{
+    }
+    catch( uno::Exception& )
+    {
         OSL_ENSURE( false,
-			(rtl::OString("oox::ppt::SlideFragmentHandler::EndElement(), "
-					"exception caught: ") +
-			rtl::OUStringToOString(
-				comphelper::anyToString( cppu::getCaughtException() ),
-				RTL_TEXTENCODING_UTF8 )).getStr() );
-	}
+            (rtl::OString("oox::ppt::SlideFragmentHandler::EndElement(), "
+                    "exception caught: ") +
+            rtl::OUStringToOString(
+                comphelper::anyToString( cppu::getCaughtException() ),
+                RTL_TEXTENCODING_UTF8 )).getStr() );
+    }
+}
+
+std::vector< ::rtl::OUString > SlideFragmentHandler::getSupportedNamespacesForMCE() const
+{
+    // PresentationML (Impress) namespace
+    std::vector< ::rtl::OUString > aNamespaces;
+    aNamespaces.push_back(
+        ::rtl::OUString::createFromAscii(
+            "http://schemas.openxmlformats.org/presentationml/2006/main" ) );
+    return aNamespaces;
 }
 
 } }
+
