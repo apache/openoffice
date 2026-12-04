@@ -87,6 +87,9 @@ public:
 
     virtual void        initializeImport();
     virtual void        finalizeImport();
+
+    // MCE import-specific capabilities ----------------------------------------
+    virtual std::vector< ::rtl::OUString > getSupportedNamespacesForMCE() const;
 };
 
 // ============================================================================

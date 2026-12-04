@@ -66,8 +66,9 @@ OOXMLFastDocumentHandler::OOXMLFastDocumentHandler(
 
 // ::com::sun::star::xml::sax::XFastContextHandler:
 void SAL_CALL OOXMLFastDocumentHandler::startFastElement
-(::sal_Int32 /*Element*/, const uno::Reference< xml::sax::XFastAttributeList > & /*Attribs*/)
+(::sal_Int32 /*Element*/, const uno::Reference< xml::sax::XFastAttributeList > & Attribs)
 {
+    pushNamespaces( Attribs );
 }
 
 void SAL_CALL OOXMLFastDocumentHandler::startUnknownElement
@@ -78,11 +79,51 @@ void SAL_CALL OOXMLFastDocumentHandler::startUnknownElement
 
 void SAL_CALL OOXMLFastDocumentHandler::endFastElement(::sal_Int32 /*Element*/)
 {
+    popNamespaces();
 }
 
 void SAL_CALL OOXMLFastDocumentHandler::endUnknownElement
 (const ::rtl::OUString & /*Namespace*/, const ::rtl::OUString &  /*Name*/)
 {
+}
+
+void OOXMLFastDocumentHandler::pushNamespaces(
+    const uno::Reference< xml::sax::XFastAttributeList > & rAttribs )
+{
+    ::rtl::OUString aRequires;
+    std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > > aMap =
+        oox::core::MceProcessor::extractNamespaceDeclarations( rAttribs, aRequires );
+    maNamespaceStack.push_back( aMap );
+}
+
+void OOXMLFastDocumentHandler::popNamespaces()
+{
+    if ( !maNamespaceStack.empty() )
+        maNamespaceStack.pop_back();
+}
+
+::rtl::OUString OOXMLFastDocumentHandler::resolvePrefix( const ::rtl::OUString & rPrefix ) const
+{
+    // Search from top of stack (most local) to bottom (most global).
+    for ( auto it = maNamespaceStack.rbegin(); it != maNamespaceStack.rend(); ++it )
+    {
+        for ( const auto& rPair : *it )
+        {
+            if ( rPair.first == rPrefix )
+                return rPair.second;
+        }
+    }
+    return ::rtl::OUString(); // Empty = unresolved
+}
+
+std::vector< ::rtl::OUString > OOXMLFastDocumentHandler::getSupportedNamespacesForMCE() const
+{
+    // WordprocessingML (Writer) namespace
+    std::vector< ::rtl::OUString > aNamespaces;
+    aNamespaces.push_back(
+        ::rtl::OUString::createFromAscii(
+            "http://schemas.openxmlformats.org/wordprocessingml/2006/main" ) );
+    return aNamespaces;
 }
 
 OOXMLFastContextHandler::Pointer_t
@@ -123,6 +164,11 @@ OOXMLFastDocumentHandler::createFastChildContext
             uno::Reference< xml::sax::XFastContextHandler > xDelegate(
                 new OOXMLFastContextHandler( *pCtxHandler.get() ) );
             oox::core::MceAlternateContext* pMceCtx = new oox::core::MceAlternateContext( xDelegate );
+            // Copy current namespace stack so Requires can resolve ancestor prefixes.
+            pMceCtx->initNamespaceStack( maNamespaceStack );
+            // Set import-format-specific supported namespaces.
+            pMceCtx->setSupportedNamespaces( getSupportedNamespacesForMCE() );
+            // Push this AlternateContent's own namespace declarations.
             pMceCtx->pushNamespaces( rAttribs );
             return uno::Reference< xml::sax::XFastContextHandler >(
                 pMceCtx );

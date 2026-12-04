@@ -73,7 +73,7 @@ bool MceProcessor::isNamespaceSupported( const ::rtl::OUString& rNamespaceURI )
     return (std::find( rSet.begin(), rSet.end(), rNamespaceURI ) != rSet.end());
 }
 
-std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > > MceProcessor::extractNamespaceDeclarations(
+std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > > OOX_DLLPUBLIC MceProcessor::extractNamespaceDeclarations(
     const ::com::sun::star::uno::Reference< ::com::sun::star::xml::sax::XFastAttributeList >& rAttribs,
     ::rtl::OUString& rRequires )
 {

@@ -23,6 +23,7 @@
 
 #include "oox/core/mcealternatecontext.hxx"
 
+#include <algorithm>
 #include <com/sun/star/xml/sax/XFastAttributeList.hpp>
 #include <rtl/ustring.hxx>
 #include "oox/token/tokens.hxx"
@@ -57,6 +58,10 @@ OOX_DLLPUBLIC MceAlternateContext::MceAlternateContext(
     maMarkupCompatNamespace(
         MceProcessor::getMarkupCompatNamespace() )
 {
+    // Default to DrawingML only (conservative, matches original behavior)
+    maSupportedNamespaces.push_back(
+        ::rtl::OUString::createFromAscii(
+            "http://schemas.openxmlformats.org/drawingml/2006/main" ) );
 }
 
 OOX_DLLPUBLIC MceAlternateContext::~MceAlternateContext()
@@ -192,6 +197,7 @@ MceAlternateContext::createFastChildContext(
         pMceCtx->maNamespaceStack = maNamespaceStack;           // inherit namespace stack
         pMceCtx->maIgnorableNamespaces = maIgnorableNamespaces; // inherit ignorable namespaces
         pMceCtx->maProcessContentElements = maProcessContentElements; // inherit process content
+        pMceCtx->maSupportedNamespaces = maSupportedNamespaces; // inherit supported namespaces
         pMceCtx->mbInSelectedBranch = mbInSelectedBranch;       // inherit forwarding state
         // FRESH selection state for nested context:
         pMceCtx->meState = STATE_INITIAL;
@@ -364,13 +370,56 @@ void MceAlternateContext::implEvaluateChoice(
         }
     }
 
-    if ( MceProcessor::isChoiceEligible( aRequires, aPrefixMap ) )
+    // Evaluate eligibility: all required prefixes must resolve to supported namespaces.
+    bool bEligible = true;
+    if ( aRequires.getLength() > 0 )
+    {
+        // Split by whitespace and resolve each prefix
+        sal_Int32 nPos = 0;
+        sal_Int32 nLen = aRequires.getLength();
+        while ( nPos < nLen && bEligible )
+        {
+            // Skip whitespace
+            while ( nPos < nLen && (aRequires[ nPos ] == ' ' || aRequires[ nPos ] == '\t' ||
+                                    aRequires[ nPos ] == '\r' || aRequires[ nPos ] == '\n') )
+                ++nPos;
+            if ( nPos >= nLen )
+                break;
+
+            // Extract prefix token
+            sal_Int32 nStart = nPos;
+            while ( nPos < nLen && (aRequires[ nPos ] != ' ' && aRequires[ nPos ] != '\t' &&
+                                    aRequires[ nPos ] != '\r' && aRequires[ nPos ] != '\n') )
+                ++nPos;
+            ::rtl::OUString aPrefix = aRequires.copy( nStart, nPos - nStart );
+
+            // Resolve prefix to namespace URI
+            ::rtl::OUString aNamespaceURI;
+            for ( const auto& rPair : aPrefixMap )
+            {
+                if ( rPair.first.equals( aPrefix ) )
+                {
+                    aNamespaceURI = rPair.second;
+                    break;
+                }
+            }
+            if ( aNamespaceURI.getLength() == 0 )
+            {
+                bEligible = false; // Unresolved prefix - not eligible
+            }
+            else if ( !isNamespaceSupported( aNamespaceURI ) )
+            {
+                bEligible = false; // Unsupported namespace - not eligible
+            }
+        }
+    }
+    // Empty Requires means no requirements - always eligible per ECMA-376 §15.2.2
+
+    if ( bEligible )
     {
         if ( maSelection.meResult == MceProcessor::BRANCH_NONE )
         {
-            // First eligible Choice - record selection but don't set
-            // mbInSelectedBranch yet; that happens in startFastElement
-            // when we're actually inside the Choice element.
+            // First eligible Choice - record selection
             maSelection.meResult = MceProcessor::BRANCH_CHOICE;
             maSelection.mnChoiceIndex = mnNextChoiceIndex;
             meState = STATE_CHOICE_SELECTED;
@@ -598,26 +647,36 @@ void MceAlternateContext::processProcessContent(
     }
 }
 
-// ----------------------------------------------------------------------------
+    /** Returns the local name for a fast token, or empty if unknown. */
+    ::rtl::OUString MceAlternateContext::getLocalNameForToken( sal_Int32 nToken ) const
+    {
+        ::oox::core::FastTokenHandler aHandler;
+        return aHandler.getIdentifier( nToken );
+    }
 
-// Helper to get the namespace URI for a fast token.
-::rtl::OUString MceAlternateContext::getNamespaceForToken( sal_Int32 nToken ) const
-{
-    const ::oox::NamespaceMap& rMap = ::oox::StaticNamespaceMap::get();
-    ::oox::NamespaceMap::const_iterator it = rMap.find( nToken );
-    if ( it != rMap.end() )
-        return it->second;
-    return ::rtl::OUString();
-}
+    // ----------------------------------------------------------------------------
 
-// Helper to get the local name for a fast token.
-::rtl::OUString MceAlternateContext::getLocalNameForToken( sal_Int32 nToken ) const
-{
-    ::oox::core::FastTokenHandler aHandler;
-    return aHandler.getIdentifier( nToken );
-}
+    void MceAlternateContext::initNamespaceStack(
+        const std::vector< std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > > >& rNamespaceStack )
+    {
+        maNamespaceStack = rNamespaceStack;
+    }
 
-// ----------------------------------------------------------------------------
+    void MceAlternateContext::setSupportedNamespaces(
+        const std::vector< ::rtl::OUString >& rNamespaces )
+    {
+        maSupportedNamespaces = rNamespaces;
+    }
+
+    bool MceAlternateContext::isNamespaceSupported(
+        const ::rtl::OUString& rNamespaceURI ) const
+    {
+        return (std::find( maSupportedNamespaces.begin(),
+                           maSupportedNamespaces.end(),
+                           rNamespaceURI ) != maSupportedNamespaces.end());
+    }
+
+    // ----------------------------------------------------------------------------
 
 } // namespace core
 } // namespace oox

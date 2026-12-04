@@ -398,9 +398,20 @@ bool PresentationFragmentHandler::importSlide( const FragmentHandlerRef& rxSlide
 		catch( uno::Exception& )
 		{
 		}
-	}
+    }
     pSlidePersistPtr->setPath( rxSlideFragmentHandler->getFragmentPath() );
     return getFilter().importFragment( rxSlideFragmentHandler );
 }
 
+std::vector< ::rtl::OUString > PresentationFragmentHandler::getSupportedNamespacesForMCE() const
+{
+    // PresentationML (Impress) namespace
+    std::vector< ::rtl::OUString > aNamespaces;
+    aNamespaces.push_back(
+        ::rtl::OUString::createFromAscii(
+            "http://schemas.openxmlformats.org/presentationml/2006/main" ) );
+    return aNamespaces;
+}
+
 } }
+

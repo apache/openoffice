@@ -144,6 +144,10 @@ public:
         leaving an element. */
     void popNamespaces();
 
+    /** Supported namespace set for this import format.
+        Called by MceAlternateContext to check namespace eligibility. */
+    virtual std::vector< ::rtl::OUString > getSupportedNamespacesForMCE() const;
+
 protected:
     explicit            FragmentHandler( XmlFilterBase& rFilter, const ::rtl::OUString& rFragmentPath, RelationsRef xRelations );
 };
