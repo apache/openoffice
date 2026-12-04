@@ -46,8 +46,8 @@ all:
 
 # BeanShell 3 is released as a ready-to-use OSGi bundle jar, so there is
 # nothing to unpack or build; the downloaded jar is the bsh.jar we ship.
-BSH_JAR_NAME=bsh-3.0.0RC3.jar
-BSH_JAR_MD5=3623feb40cb7e4fb26e02d8921ef86fa
+BSH_JAR_NAME=bsh-3.0.0.jar
+BSH_JAR_MD5=260e847a657b69fe15ec687c2eb3c38f
 
 # --- Targets ------------------------------------------------------
 
