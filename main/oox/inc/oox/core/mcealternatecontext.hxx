@@ -206,6 +206,10 @@ private:
     static void traceContext(const char* pLabel, MceAlternateContext const* pCtx);
     static void traceNsStack(const char* pLabel, MceAlternateContext const* pCtx);
 
+public:
+    // Public accessor for diagnostics enabled state (used by external handlers)
+    static bool isDiagnosticsEnabledPublic();
+
 private:
     std::vector< ::rtl::OUString > maSupportedNamespaces;
 };

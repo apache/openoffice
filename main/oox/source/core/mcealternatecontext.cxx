@@ -82,6 +82,13 @@ OOX_DLLPUBLIC MceAlternateContext::MceAlternateContext(
     maSupportedNamespaces.push_back(
         ::rtl::OUString::createFromAscii(
             "http://schemas.openxmlformats.org/drawingml/2006/main" ) );
+
+    // Diagnostic: MCE context construction
+    MceAlternateContext::trace("[MCE] CONSTRUCTOR: this=%p, delegate=%p, diagsEnabled=%d, nsStackDepth=%zu",
+        static_cast<void*>(this),
+        mxDelegate.is() ? static_cast<void*>(mxDelegate.get()) : nullptr,
+        MceAlternateContext::isDiagnosticsEnabled() ? 1 : 0,
+        maNamespaceStack.size());
 }
 
 OOX_DLLPUBLIC MceAlternateContext::~MceAlternateContext()
@@ -878,6 +885,11 @@ bool MceAlternateContext::isDiagnosticsEnabled()
     return bEnabled;
 }
 
+bool MceAlternateContext::isDiagnosticsEnabledPublic()
+{
+    return isDiagnosticsEnabled();
+}
+
 void MceAlternateContext::trace(const char* pFormat, ...)
 {
     if (!MceAlternateContext::isDiagnosticsEnabled())
@@ -887,6 +899,7 @@ void MceAlternateContext::trace(const char* pFormat, ...)
     va_start(args, pFormat);
     std::vfprintf(stderr, pFormat, args);
     std::fprintf(stderr, "\n");
+    std::fflush(stderr);
     va_end(args);
 }
 
@@ -902,6 +915,7 @@ void MceAlternateContext::traceContext(const char* pLabel, MceAlternateContext c
         static_cast<int>(pCtx->meCurrentWrapper),
         static_cast<int>(pCtx->mnNextChoiceIndex),
         static_cast<int>(pCtx->mnCurrentChoiceIndex));
+    std::fflush(stderr);
 }
 
 void MceAlternateContext::traceNsStack(const char* pLabel, MceAlternateContext const* pCtx)
@@ -917,6 +931,7 @@ void MceAlternateContext::traceNsStack(const char* pLabel, MceAlternateContext c
                 i, prefix.getStr(), uri.getStr());
         }
     }
+    std::fflush(stderr);
 }
 
 } // namespace core
