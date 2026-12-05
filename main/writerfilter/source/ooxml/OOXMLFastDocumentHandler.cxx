@@ -158,6 +158,16 @@ OOXMLFastDocumentHandler::createFastChildContext
     // for Choice/Fallback selection.
     if ( Element == oox::XML_AlternateContent )
     {
+        // Diagnostic: Writer handler entry point for AlternateContent
+        if (oox::core::MceAlternateContext::isDiagnosticsEnabledPublic())
+        {
+            std::fprintf(stderr, "[MCE-TRACE] Writer handler createFastChildContext(AlternateContent): handler=%p, parentContext=%p, diagsEnabled=%d\n",
+                static_cast<void*>(this),
+                static_cast<void*>(getContextHandler().get()),
+                1);
+            std::fflush(stderr);
+        }
+
         OOXMLFastContextHandler::Pointer_t pCtxHandler = getContextHandler();
         if ( pCtxHandler.get() )
         {
