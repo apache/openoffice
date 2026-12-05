@@ -200,6 +200,12 @@ private:
     /** Returns the local name for a fast token, or empty if unknown. */
     ::rtl::OUString getLocalNameForToken( sal_Int32 nToken ) const;
 
+    // Diagnostic tracing support (enabled via MCE_DIAGNOSTICS env var)
+    static bool isDiagnosticsEnabled();
+    static void trace(const char* pFormat, ...);
+    static void traceContext(const char* pLabel, MceAlternateContext const* pCtx);
+    static void traceNsStack(const char* pLabel, MceAlternateContext const* pCtx);
+
 private:
     std::vector< ::rtl::OUString > maSupportedNamespaces;
 };

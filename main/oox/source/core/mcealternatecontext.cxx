@@ -24,11 +24,31 @@
 #include "oox/core/mcealternatecontext.hxx"
 
 #include <algorithm>
+#include <cstdarg>
 #include <com/sun/star/xml/sax/XFastAttributeList.hpp>
 #include <rtl/ustring.hxx>
 #include "oox/token/tokens.hxx"
 #include "oox/token/namespacemap.hxx"
 #include "oox/core/fasttokenhandler.hxx"
+#include <cstdio>
+#include <cstdlib>
+
+// Forward declaration for diagnostic functions
+namespace oox { namespace core { class MceAlternateContext; } }
+
+// ============================================================================
+// Diagnostic tracing for MCE callback router - forward declarations
+// Enabled by setting environment variable MCE_DIAGNOSTICS=1
+// ============================================================================
+
+namespace mce_diag {
+
+bool isEnabled();
+void trace(const char* pFormat, ...);
+void traceContext(const char* pLabel, oox::core::MceAlternateContext const* pCtx);
+void traceNsStack(const char* pLabel, oox::core::MceAlternateContext const* pCtx);
+
+} // namespace mce_diag
 
 namespace oox {
 namespace core {
@@ -75,6 +95,9 @@ void SAL_CALL MceAlternateContext::startFastElement(
     const ::com::sun::star::uno::Reference<
         ::com::sun::star::xml::sax::XFastAttributeList >& Attribs )
 {
+    MceAlternateContext::trace("[MCE] startFastElement: Element=%d, meCurrentWrapper=%d, mbInSelectedBranch=%d, this=%p",
+        static_cast<int>(Element), static_cast<int>(meCurrentWrapper), mbInSelectedBranch ? 1 : 0, static_cast<void*>(this));
+
     // Process mc:Ignorable attribute if present on this element.
     processIgnorableAttribute( Attribs );
 
@@ -86,12 +109,14 @@ void SAL_CALL MceAlternateContext::startFastElement(
     // for the wrapper element itself (not forwarded to delegate).
     if ( Element == XML_Choice || Element == XML_Fallback || Element == XML_AlternateContent )
     {
+        MceAlternateContext::trace("[MCE] startFastElement: MCE wrapper (Choice/Fallback/AlternateContent) - no delegate forward");
         return;
     }
 
     // Non-MCE element: only forward if inside the selected branch
     if ( mbInSelectedBranch && mxDelegate.is() )
     {
+        MceAlternateContext::trace("[MCE] startFastElement: FORWARDING to delegate, Element=%d", static_cast<int>(Element));
         mxDelegate->startFastElement( Element, Attribs );
         return;
     }
@@ -99,6 +124,7 @@ void SAL_CALL MceAlternateContext::startFastElement(
     // Non-MCE element outside selected branch - discard
     // mc:ProcessContent does NOT override AlternateContent branch selection
     // It only applies to elements in ignorable namespaces within the selected branch
+    MceAlternateContext::trace("[MCE] startFastElement: SUPPRESSED (outside selected branch), Element=%d", static_cast<int>(Element));
 }
 
 void SAL_CALL MceAlternateContext::startUnknownElement(
@@ -107,9 +133,15 @@ void SAL_CALL MceAlternateContext::startUnknownElement(
     const ::com::sun::star::uno::Reference<
         ::com::sun::star::xml::sax::XFastAttributeList >& Attribs )
 {
+    MceAlternateContext::trace("[MCE] startUnknownElement: ns='%s', name='%s', mbInSelectedBranch=%d, this=%p",
+        ::rtl::OUStringToOString(Namespace, RTL_TEXTENCODING_UTF8).getStr(),
+        ::rtl::OUStringToOString(Name, RTL_TEXTENCODING_UTF8).getStr(),
+        mbInSelectedBranch ? 1 : 0, static_cast<void*>(this));
+
     // Only forward if inside the selected branch
     if ( mbInSelectedBranch && mxDelegate.is() )
     {
+        MceAlternateContext::trace("[MCE] startUnknownElement: FORWARDING to delegate");
         mxDelegate->startUnknownElement( Namespace, Name, Attribs );
         return;
     }
@@ -117,53 +149,87 @@ void SAL_CALL MceAlternateContext::startUnknownElement(
     // Element outside selected branch: completely suppressed
     // mc:Ignorable and mc:ProcessContent do NOT override AlternateContent branch selection
     // They only apply within the selected branch
+    MceAlternateContext::trace("[MCE] startUnknownElement: SUPPRESSED (outside selected branch)");
 }
 
 void SAL_CALL MceAlternateContext::endFastElement( ::sal_Int32 Element )
 {
+    MceAlternateContext::trace("[MCE] endFastElement: Element=%d, meCurrentWrapper=%d, mbInSelectedBranch=%d, mbSelectionMade=%d, this=%p",
+        static_cast<int>(Element), static_cast<int>(meCurrentWrapper), mbInSelectedBranch ? 1 : 0, mbSelectionMade ? 1 : 0, static_cast<void*>(this));
+
     if ( Element == XML_AlternateContent )
     {
+        MceAlternateContext::trace("[MCE] endFastElement(AlternateContent): STATE_DONE, clearing forwarding, this=%p", static_cast<void*>(this));
         meState = STATE_DONE;
         mbInSelectedBranch = false;
         mnCurrentChoiceIndex = -1;
         meCurrentWrapper = WR_NONE;
         mbInFallback = false;
         popNamespaces();
+        MceAlternateContext::traceContext("[MCE] endFastElement(AlternateContent) AFTER", this);
         return;
     }
     if ( Element == XML_Choice )
     {
         // Leaving a Choice branch
-        if ( meCurrentWrapper == WR_CHOICE && mnCurrentChoiceIndex == maSelection.mnChoiceIndex )
+        bool wasSelected = ( meCurrentWrapper == WR_CHOICE && mnCurrentChoiceIndex == maSelection.mnChoiceIndex );
+        MceAlternateContext::trace("[MCE] endFastElement(Choice): wasSelected=%d, mnCurrentChoiceIndex=%d, maSelection.mnChoiceIndex=%d, mbInSelectedBranch=%d",
+            wasSelected ? 1 : 0, static_cast<int>(mnCurrentChoiceIndex), static_cast<int>(maSelection.mnChoiceIndex), mbInSelectedBranch ? 1 : 0);
+        if ( wasSelected )
+        {
             mbInSelectedBranch = false;
+            MceAlternateContext::trace("[MCE] endFastElement(Choice): Selected Choice ended -> mbInSelectedBranch=false");
+        }
         meCurrentWrapper = WR_NONE;
         mnCurrentChoiceIndex = -1;
         popNamespaces();
+        MceAlternateContext::traceContext("[MCE] endFastElement(Choice) AFTER", this);
         return;
     }
     if ( Element == XML_Fallback )
     {
         // Leaving Fallback branch
+        MceAlternateContext::trace("[MCE] endFastElement(Fallback): clearing forwarding, mbInSelectedBranch=%d, mbInFallback=%d", mbInSelectedBranch ? 1 : 0, mbInFallback ? 1 : 0);
         mbInSelectedBranch = false;
         mbInFallback = false;
         meCurrentWrapper = WR_NONE;
         mnCurrentChoiceIndex = -1;
         popNamespaces();
+        MceAlternateContext::traceContext("[MCE] endFastElement(Fallback) AFTER", this);
         return;
     }
 
     // Non-MCE element end: only forward if inside selected branch
     if ( mbInSelectedBranch && mxDelegate.is() )
+    {
+        MceAlternateContext::trace("[MCE] endFastElement: FORWARDING to delegate, Element=%d", static_cast<int>(Element));
         mxDelegate->endFastElement( Element );
+    }
+    else
+    {
+        MceAlternateContext::trace("[MCE] endFastElement: SUPPRESSED (outside selected branch), Element=%d", static_cast<int>(Element));
+    }
 }
 
 void SAL_CALL MceAlternateContext::endUnknownElement(
     const ::rtl::OUString& Namespace,
     const ::rtl::OUString& Name )
 {
+    MceAlternateContext::trace("[MCE] endUnknownElement: ns='%s', name='%s', mbInSelectedBranch=%d, this=%p",
+        ::rtl::OUStringToOString(Namespace, RTL_TEXTENCODING_UTF8).getStr(),
+        ::rtl::OUStringToOString(Name, RTL_TEXTENCODING_UTF8).getStr(),
+        mbInSelectedBranch ? 1 : 0, static_cast<void*>(this));
+
     // Only forward if inside the selected branch
     if ( mbInSelectedBranch && mxDelegate.is() )
+    {
+        MceAlternateContext::trace("[MCE] endUnknownElement: FORWARDING to delegate");
         mxDelegate->endUnknownElement( Namespace, Name );
+    }
+    else
+    {
+        MceAlternateContext::trace("[MCE] endUnknownElement: SUPPRESSED (outside selected branch)");
+    }
 }
 
 // ----------------------------------------------------------------------------
@@ -184,12 +250,19 @@ MceAlternateContext::createFastChildContext(
 
     if ( Element == XML_AlternateContent )
     {
+        MceAlternateContext::trace("[MCE] createFastChildContext(AlternateContent): mbInSelectedBranch=%d, this=%p",
+            mbInSelectedBranch ? 1 : 0, static_cast<void*>(this));
+        MceAlternateContext::traceContext("[MCE] createFastChildContext(AlternateContent) parent", this);
+
         // Nested AlternateContent: ONLY create if inside selected branch.
         // A nested AlternateContent in an unselected branch must not
         // independently select content and forward it to the delegate.
         if ( !mbInSelectedBranch )
+        {
+            MceAlternateContext::trace("[MCE] createFastChildContext(AlternateContent): SUPPRESSED (parent not in selected branch)");
             return ::com::sun::star::uno::Reference<
                 ::com::sun::star::xml::sax::XFastContextHandler >();
+        }
 
         // Inside selected branch: create a new context with fresh selection state
         // but inherited forwarding state and namespace/ignorable/processContent context.
@@ -210,6 +283,10 @@ MceAlternateContext::createFastChildContext(
         pMceCtx->maSelection.meResult = MceProcessor::BRANCH_NONE;
         pMceCtx->maSelection.mnChoiceIndex = -1;
 
+        MceAlternateContext::trace("[MCE] createFastChildContext(AlternateContent): NESTED CONTEXT CREATED parent=%p child=%p inheritedInSelBranch=%d",
+            static_cast<void*>(this), static_cast<void*>(pMceCtx), mbInSelectedBranch ? 1 : 0);
+        MceAlternateContext::traceContext("[MCE] createFastChildContext(AlternateContent) nested", pMceCtx);
+
         return ::com::sun::star::uno::Reference<
             ::com::sun::star::xml::sax::XFastContextHandler >(
                 static_cast< XFastContextHandler* >( pMceCtx ) );
@@ -217,6 +294,10 @@ MceAlternateContext::createFastChildContext(
 
     if ( Element == XML_Choice )
     {
+        MceAlternateContext::trace("[MCE] createFastChildContext(Choice): mnNextChoiceIndex=%d, mbSelectionMade=%d, mbInSelectedBranch=%d, this=%p",
+            static_cast<int>(mnNextChoiceIndex), mbSelectionMade ? 1 : 0, mbInSelectedBranch ? 1 : 0, static_cast<void*>(this));
+        MceAlternateContext::traceContext("[MCE] createFastChildContext(Choice) BEFORE", this);
+
         // Entering a Choice branch: track which Choice index this is
         mnCurrentChoiceIndex = mnNextChoiceIndex;
         meCurrentWrapper = WR_CHOICE;
@@ -231,6 +312,14 @@ MceAlternateContext::createFastChildContext(
         {
             mbInSelectedBranch = true;
             mbSelectionMade = true;
+            MceAlternateContext::trace("[MCE] createFastChildContext(Choice): Choice index=%d SELECTED -> mbInSelectedBranch=true, mbSelectionMade=true",
+                static_cast<int>(mnCurrentChoiceIndex));
+        }
+        else
+        {
+            MceAlternateContext::trace("[MCE] createFastChildContext(Choice): Choice index=%d NOT SELECTED (selected=%d, maSelection=(%d,%d))",
+                static_cast<int>(mnCurrentChoiceIndex), selected ? 1 : 0,
+                static_cast<int>(maSelection.meResult), static_cast<int>(maSelection.mnChoiceIndex));
         }
 
         // Update state machine
@@ -240,11 +329,17 @@ MceAlternateContext::createFastChildContext(
             meState = STATE_CHOICE_SELECTED;
 
         // Return THIS context to handle the Choice element and its content
+        MceAlternateContext::traceContext("[MCE] createFastChildContext(Choice) AFTER", this);
+        MceAlternateContext::trace("[MCE] createFastChildContext(Choice): RETURNING this=%p", static_cast<void*>(this));
         return this;
     }
 
     if ( Element == XML_Fallback )
     {
+        MceAlternateContext::trace("[MCE] createFastChildContext(Fallback): mbSelectionMade=%d, mbInSelectedBranch=%d, this=%p",
+            mbSelectionMade ? 1 : 0, mbInSelectedBranch ? 1 : 0, static_cast<void*>(this));
+        MceAlternateContext::traceContext("[MCE] createFastChildContext(Fallback) BEFORE", this);
+
         // Entering Fallback branch
         meCurrentWrapper = WR_FALLBACK;
         mnCurrentChoiceIndex = -1;
@@ -258,22 +353,35 @@ MceAlternateContext::createFastChildContext(
             mbInSelectedBranch = true;
             mbSelectionMade = true;
             meState = STATE_FALLBACK_SELECTED;
+            MceAlternateContext::trace("[MCE] createFastChildContext(Fallback): FALLBACK SELECTED (no prior eligible Choice)");
         }
         else
         {
             mbInSelectedBranch = false;
+            MceAlternateContext::trace("[MCE] createFastChildContext(Fallback): FALLBACK REJECTED (mbSelectionMade=true)");
         }
 
         // Return THIS context to handle the Fallback element and its content
+        MceAlternateContext::traceContext("[MCE] createFastChildContext(Fallback) AFTER", this);
+        MceAlternateContext::trace("[MCE] createFastChildContext(Fallback): RETURNING this=%p", static_cast<void*>(this));
         return this;
     }
 
     // Non-MCE element: forward to delegate only if inside selected branch
     if ( mbInSelectedBranch && mxDelegate.is() )
-        return mxDelegate->createFastChildContext( Element, Attribs );
+    {
+        MceAlternateContext::trace("[MCE] createFastChildContext(non-MCE): FORWARDING to delegate, Element token=%d, this=%p",
+            static_cast<int>(Element), static_cast<void*>(this));
+        Reference< XFastContextHandler > xChild = mxDelegate->createFastChildContext( Element, Attribs );
+        MceAlternateContext::trace("[MCE] createFastChildContext(non-MCE): Delegate returned child=%p",
+            xChild.is() ? static_cast<void*>(xChild.get()) : nullptr);
+        return xChild;
+    }
 
     // Non-MCE element outside selected branch - suppress
     // mc:ProcessContent does NOT override AlternateContent branch selection
+    MceAlternateContext::trace("[MCE] createFastChildContext(non-MCE): SUPPRESSED (mbInSelectedBranch=%d, delegate=%p)",
+        mbInSelectedBranch ? 1 : 0, mxDelegate.is() ? static_cast<void*>(mxDelegate.get()) : nullptr);
     return ::com::sun::star::uno::Reference<
         ::com::sun::star::xml::sax::XFastContextHandler >();
 }
@@ -288,20 +396,43 @@ MceAlternateContext::createUnknownChildContext(
     const ::com::sun::star::uno::Reference<
         ::com::sun::star::xml::sax::XFastAttributeList >& Attribs )
 {
+    MceAlternateContext::trace("[MCE] createUnknownChildContext: ns='%s', name='%s', mbInSelectedBranch=%d, this=%p",
+        ::rtl::OUStringToOString(Namespace, RTL_TEXTENCODING_UTF8).getStr(),
+        ::rtl::OUStringToOString(Name, RTL_TEXTENCODING_UTF8).getStr(),
+        mbInSelectedBranch ? 1 : 0, static_cast<void*>(this));
+
     // Only forward if inside the selected branch
     if ( mbInSelectedBranch && mxDelegate.is() )
-        return mxDelegate->createUnknownChildContext( Namespace, Name, Attribs );
+    {
+        MceAlternateContext::trace("[MCE] createUnknownChildContext: FORWARDING to delegate");
+        Reference< XFastContextHandler > xChild = mxDelegate->createUnknownChildContext( Namespace, Name, Attribs );
+        MceAlternateContext::trace("[MCE] createUnknownChildContext: Delegate returned child=%p",
+            xChild.is() ? static_cast<void*>(xChild.get()) : nullptr);
+        return xChild;
+    }
 
     // Unknown element outside selected branch: completely suppressed
     // mc:Ignorable and mc:ProcessContent do NOT override AlternateContent branch selection
+    MceAlternateContext::trace("[MCE] createUnknownChildContext: SUPPRESSED (outside selected branch)");
     return ::com::sun::star::uno::Reference<
         ::com::sun::star::xml::sax::XFastContextHandler >();
 }
 
 void SAL_CALL MceAlternateContext::characters( const ::rtl::OUString& aChars )
 {
+    MceAlternateContext::trace("[MCE] characters: len=%d, mbInSelectedBranch=%d, this=%p",
+        static_cast<int>(aChars.getLength()), mbInSelectedBranch ? 1 : 0, static_cast<void*>(this));
+
     if ( mbInSelectedBranch && mxDelegate.is() )
+    {
+    MceAlternateContext::trace("[MCE] characters: FORWARDING to delegate, text='%s'",
+        ::rtl::OUStringToOString(aChars, RTL_TEXTENCODING_UTF8).getStr());
         mxDelegate->characters( aChars );
+    }
+    else
+    {
+        MceAlternateContext::trace("[MCE] characters: SUPPRESSED (outside selected branch)");
+    }
 }
 
 // ----------------------------------------------------------------------------
@@ -343,11 +474,24 @@ void MceAlternateContext::implEvaluateChoice(
     const ::com::sun::star::uno::Reference<
         ::com::sun::star::xml::sax::XFastAttributeList >& rAttribs )
 {
+    MceAlternateContext::traceContext("[MCE] implEvaluateChoice ENTER", this);
+    MceAlternateContext::traceNsStack("[MCE] implEvaluateChoice nsStack", this);
+
     // Build prefix map from this Choice element's attributes, wrapped with
     // ancestor namespace declarations from the stack.
     ::rtl::OUString aRequires;
     std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > > aPrefixMap =
         MceProcessor::extractNamespaceDeclarations( rAttribs, aRequires );
+
+    MceAlternateContext::trace("[MCE] implEvaluateChoice: Requires='%s'", ::rtl::OUStringToOString(aRequires, RTL_TEXTENCODING_UTF8).getStr());
+    MceAlternateContext::trace("[MCE] implEvaluateChoice: Choice element's own xmlns declarations=%zu",
+        aPrefixMap.size());
+    for (const auto& rPair : aPrefixMap) {
+        ::rtl::OString prefix = ::rtl::OUStringToOString(rPair.first, RTL_TEXTENCODING_UTF8);
+        ::rtl::OString uri = ::rtl::OUStringToOString(rPair.second, RTL_TEXTENCODING_UTF8);
+        MceAlternateContext::trace("  own xmlns: prefix='%s' uri='%s'",
+            prefix.getStr(), uri.getStr());
+    }
 
     // Add ancestor namespace declarations (current element's declarations
     // override ancestor declarations for the same prefix).
@@ -368,6 +512,15 @@ void MceAlternateContext::implEvaluateChoice(
             if ( !bFound )
                 aPrefixMap.push_back( rPair );
         }
+    }
+
+    MceAlternateContext::trace("[MCE] implEvaluateChoice: Full prefix map after adding ancestors=%zu entries",
+        aPrefixMap.size());
+    for (const auto& rPair : aPrefixMap) {
+        ::rtl::OString prefix = ::rtl::OUStringToOString(rPair.first, RTL_TEXTENCODING_UTF8);
+        ::rtl::OString uri = ::rtl::OUStringToOString(rPair.second, RTL_TEXTENCODING_UTF8);
+        MceAlternateContext::trace("  prefix='%s' uri='%s'",
+            prefix.getStr(), uri.getStr());
     }
 
     // Evaluate eligibility: all required prefixes must resolve to supported namespaces.
@@ -393,7 +546,6 @@ void MceAlternateContext::implEvaluateChoice(
                 ++nPos;
             ::rtl::OUString aPrefix = aRequires.copy( nStart, nPos - nStart );
 
-            // Resolve prefix to namespace URI
             ::rtl::OUString aNamespaceURI;
             for ( const auto& rPair : aPrefixMap )
             {
@@ -403,17 +555,38 @@ void MceAlternateContext::implEvaluateChoice(
                     break;
                 }
             }
+            ::rtl::OString prefix = ::rtl::OUStringToOString(aPrefix, RTL_TEXTENCODING_UTF8);
+            ::rtl::OString uri = ::rtl::OUStringToOString(aNamespaceURI, RTL_TEXTENCODING_UTF8);
+            MceAlternateContext::trace("[MCE] implEvaluateChoice: Requires prefix='%s' resolved to uri='%s'",
+                prefix.getStr(), uri.getStr());
+
             if ( aNamespaceURI.getLength() == 0 )
             {
+                MceAlternateContext::trace("[MCE] implEvaluateChoice: Prefix '%s' UNRESOLVED -> ineligible",
+                    prefix.getStr());
                 bEligible = false; // Unresolved prefix - not eligible
             }
             else if ( !isNamespaceSupported( aNamespaceURI ) )
             {
+                MceAlternateContext::trace("[MCE] implEvaluateChoice: Namespace '%s' UNSUPPORTED -> ineligible",
+                    uri.getStr());
                 bEligible = false; // Unsupported namespace - not eligible
+            }
+            else
+            {
+                MceAlternateContext::trace("[MCE] implEvaluateChoice: Namespace '%s' SUPPORTED",
+                    uri.getStr());
             }
         }
     }
     // Empty Requires means no requirements - always eligible per ECMA-376 §15.2.2
+
+    MceAlternateContext::trace("[MCE] implEvaluateChoice: bEligible=%d, mnNextChoiceIndex=%d, maSelection=(%d,%d), mbSelectionMade=%d",
+        bEligible ? 1 : 0,
+        static_cast<int>(mnNextChoiceIndex),
+        static_cast<int>(maSelection.meResult),
+        static_cast<int>(maSelection.mnChoiceIndex),
+        mbSelectionMade ? 1 : 0);
 
     if ( bEligible )
     {
@@ -423,13 +596,24 @@ void MceAlternateContext::implEvaluateChoice(
             maSelection.meResult = MceProcessor::BRANCH_CHOICE;
             maSelection.mnChoiceIndex = mnNextChoiceIndex;
             meState = STATE_CHOICE_SELECTED;
+            MceAlternateContext::trace("[MCE] implEvaluateChoice: FIRST ELIGIBLE Choice selected at index=%d",
+                static_cast<int>(mnNextChoiceIndex));
+        }
+        else
+        {
+            MceAlternateContext::trace("[MCE] implEvaluateChoice: Eligible Choice at index=%d IGNORED (already selected index=%d)",
+                static_cast<int>(mnNextChoiceIndex), static_cast<int>(maSelection.mnChoiceIndex));
         }
         ++mnNextChoiceIndex;
     }
     else
     {
+        MceAlternateContext::trace("[MCE] implEvaluateChoice: Choice at index=%d INELIGIBLE",
+            static_cast<int>(mnNextChoiceIndex));
         ++mnNextChoiceIndex;
     }
+
+    MceAlternateContext::traceContext("[MCE] implEvaluateChoice EXIT", this);
 }
 
 // ----------------------------------------------------------------------------
@@ -677,6 +861,63 @@ void MceAlternateContext::processProcessContent(
     }
 
     // ----------------------------------------------------------------------------
+
+} // namespace core
+} // namespace oox
+
+// ============================================================================
+// Diagnostic tracing implementations (static member functions)
+// ============================================================================
+
+namespace oox {
+namespace core {
+
+bool MceAlternateContext::isDiagnosticsEnabled()
+{
+    static bool const bEnabled = (std::getenv("MCE_DIAGNOSTICS") != nullptr);
+    return bEnabled;
+}
+
+void MceAlternateContext::trace(const char* pFormat, ...)
+{
+    if (!MceAlternateContext::isDiagnosticsEnabled())
+        return;
+
+    va_list args;
+    va_start(args, pFormat);
+    std::vfprintf(stderr, pFormat, args);
+    std::fprintf(stderr, "\n");
+    va_end(args);
+}
+
+void MceAlternateContext::traceContext(const char* pLabel, MceAlternateContext const* pCtx)
+{
+    if (!MceAlternateContext::isDiagnosticsEnabled())
+        return;
+    std::fprintf(stderr, "[MCE-TRACE] %s: this=%p state=%d selMade=%d inSelBranch=%d wrapper=%d nextIdx=%d curIdx=%d\n",
+        pLabel, static_cast<void const*>(pCtx),
+        static_cast<int>(pCtx->meState),
+        pCtx->mbSelectionMade ? 1 : 0,
+        pCtx->mbInSelectedBranch ? 1 : 0,
+        static_cast<int>(pCtx->meCurrentWrapper),
+        static_cast<int>(pCtx->mnNextChoiceIndex),
+        static_cast<int>(pCtx->mnCurrentChoiceIndex));
+}
+
+void MceAlternateContext::traceNsStack(const char* pLabel, MceAlternateContext const* pCtx)
+{
+    if (!MceAlternateContext::isDiagnosticsEnabled())
+        return;
+    std::fprintf(stderr, "[MCE-TRACE] %s: nsStackDepth=%zu\n", pLabel, pCtx->maNamespaceStack.size());
+    for (size_t i = 0; i < pCtx->maNamespaceStack.size(); ++i) {
+        for (const auto& rPair : pCtx->maNamespaceStack[i]) {
+            ::rtl::OString prefix = ::rtl::OUStringToOString(rPair.first, RTL_TEXTENCODING_UTF8);
+            ::rtl::OString uri = ::rtl::OUStringToOString(rPair.second, RTL_TEXTENCODING_UTF8);
+            std::fprintf(stderr, "  [%zu] prefix='%s' uri='%s'\n",
+                i, prefix.getStr(), uri.getStr());
+        }
+    }
+}
 
 } // namespace core
 } // namespace oox
