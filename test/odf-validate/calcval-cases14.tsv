@@ -482,3 +482,19 @@ ODDF.roundtrip.f4.b4.long	=ODDFYIELD(DATE(2026;9;6);DATE(2057;4;1);DATE(2026;1;1
 ODDFPRICE.order.settle.eq.first	=ODDFPRICE(DATE(2009;3;1);DATE(2021;3;1);DATE(2008;10;15);DATE(2009;3;1);0.0785;0.0625;100;2;1)	cell	#ERR	Dates must satisfy issue < settlement < first coupon < maturity; not run in Excel
 ODDFPRICE.order.first.eq.maturity	=ODDFPRICE(DATE(2008;11;11);DATE(2021;3;1);DATE(2008;10;15);DATE(2021;3;1);0.0785;0.0625;100;2;1)	cell	#ERR	Dates must satisfy issue < settlement < first coupon < maturity; not run in Excel
 ODDFPRICE.order.issue.after.settle	=ODDFPRICE(DATE(2008;11;11);DATE(2021;3;1);DATE(2008;12;1);DATE(2009;3;1);0.0785;0.0625;100;2;1)	cell	#ERR	Dates must satisfy issue < settlement < first coupon < maturity; not run in Excel
+# CEILING and FLOOR with Significance omitted or empty (6.17.1 CEILING, 6.17.3 FLOOR).
+CEILING.nosig.pos	=CEILING(4.2)	cell	5	6.17.1 Significance omitted: +1 for a non-negative N
+CEILING.nosig.neg	=CEILING(-4.2)	cell	-4	6.17.1 Significance omitted: -1 for a negative N; Mode 0 rounds toward positive infinity
+CEILING.nosig.int	=CEILING(-4)	cell	-4	6.17.1 a multiple of Significance stays
+CEILING.nosig.zero	=CEILING(0)	cell	0	6.17.1 N = 0 gives 0
+CEILING.empty.mode1.neg	=CEILING(-4.2;;1)	cell	-5	6.17.1 empty Significance (;;) is the default; Mode 1 rounds away from zero
+CEILING.empty.mode0.neg	=CEILING(-4.2;;0)	cell	-4	6.17.1 empty Significance with Mode 0
+CEILING.empty.mode1.pos	=CEILING(4.2;;1)	cell	5	6.17.1 empty Significance with Mode 1
+CEILING.sig.signs	=CEILING(4.2;-1)	cell	#ERR	6.17.1 constraint: N and Significance have the same sign if not 0
+CEILING.trailing.empty	=CEILING(4.2;)	cell	#ERR	AOO behavior, not from 6.17.1: a trailing empty parameter is refused; the spec describes an empty Significance only as ;;
+FLOOR.nosig.pos	=FLOOR(4.2)	cell	4	6.17.3 Significance omitted: +1 for a non-negative N
+FLOOR.nosig.neg	=FLOOR(-4.2)	cell	-5	6.17.3 Significance omitted: -1 for a negative N; Mode 0 rounds toward negative infinity
+FLOOR.nosig.zero	=FLOOR(0)	cell	0	6.17.3 N = 0 gives 0
+FLOOR.empty.mode1.neg	=FLOOR(-4.2;;1)	cell	-4	6.17.3 empty Significance (;;) is the default; Mode 1 rounds toward zero
+FLOOR.empty.mode0.neg	=FLOOR(-4.2;;0)	cell	-5	6.17.3 empty Significance with Mode 0
+FLOOR.sig.signs	=FLOOR(-4.2;1)	cell	#ERR	6.17.3 constraint: N and Significance have the same sign
