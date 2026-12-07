@@ -627,21 +627,48 @@ void ScInterpreter::ScCeil()
 {
     RTL_LOGFILE_CONTEXT_AUTHOR( aLogger, "sc", "er", "ScInterpreter::ScCeil" );
     sal_uInt8 nParamCount = GetByte();
-    if ( MustHaveParamCount( nParamCount, 2, 3 ) )
+    if ( MustHaveParamCount( nParamCount, 1, 3 ) )
     {
-        sal_Bool bAbs = ( nParamCount == 3 ? GetBool() : sal_False );
-        double fDec = GetDouble();
-        double fVal = GetDouble();
+        sal_Bool bAbs = sal_False;
+        double fDec = 0.0;
+        double fVal = 0.0;
+        bool bHasExplicitSignificance = false;
+
+        if ( nParamCount == 3 )
+        {
+            bAbs = GetBool();
+        }
+
+        if ( nParamCount >= 2 )
+        {
+            if ( GetRawStackType() == svMissing )
+            {
+                Pop();
+            }
+            else
+            {
+                fDec = GetDouble();
+                bHasExplicitSignificance = true;
+            }
+        }
+
+        fVal = GetDouble();
+
+        if ( !bHasExplicitSignificance )
+        {
+            fDec = ( fVal >= 0.0 ) ? 1.0 : -1.0;
+        }
+
         if ( fDec == 0.0 )
-            PushInt(0);
-        else if (fVal*fDec < 0.0)
+            PushInt( 0 );
+        else if ( fVal * fDec < 0.0 )
             PushIllegalArgument();
         else
         {
             if ( !bAbs && fVal < 0.0 )
-                PushDouble(::rtl::math::approxFloor(fVal/fDec) * fDec);
+                PushDouble( ::rtl::math::approxFloor( fVal / fDec ) * fDec );
             else
-                PushDouble(::rtl::math::approxCeil(fVal/fDec) * fDec);
+                PushDouble( ::rtl::math::approxCeil( fVal / fDec ) * fDec );
         }
     }
 }
@@ -650,21 +677,48 @@ void ScInterpreter::ScFloor()
 {
     RTL_LOGFILE_CONTEXT_AUTHOR( aLogger, "sc", "er", "ScInterpreter::ScFloor" );
     sal_uInt8 nParamCount = GetByte();
-    if ( MustHaveParamCount( nParamCount, 2, 3 ) )
+    if ( MustHaveParamCount( nParamCount, 1, 3 ) )
     {
-        sal_Bool bAbs = ( nParamCount == 3 ? GetBool() : sal_False );
-        double fDec = GetDouble();
-        double fVal = GetDouble();
+        sal_Bool bAbs = sal_False;
+        double fDec = 0.0;
+        double fVal = 0.0;
+        bool bHasExplicitSignificance = false;
+
+        if ( nParamCount == 3 )
+        {
+            bAbs = GetBool();
+        }
+
+        if ( nParamCount >= 2 )
+        {
+            if ( GetRawStackType() == svMissing )
+            {
+                Pop();
+            }
+            else
+            {
+                fDec = GetDouble();
+                bHasExplicitSignificance = true;
+            }
+        }
+
+        fVal = GetDouble();
+
+        if ( !bHasExplicitSignificance )
+        {
+            fDec = ( fVal >= 0.0 ) ? 1.0 : -1.0;
+        }
+
         if ( fDec == 0.0 )
-            PushInt(0);
-        else if (fVal*fDec < 0.0)
+            PushInt( 0 );
+        else if ( fVal * fDec < 0.0 )
             PushIllegalArgument();
         else
         {
             if ( !bAbs && fVal < 0.0 )
-                PushDouble(::rtl::math::approxCeil(fVal/fDec) * fDec);
+                PushDouble( ::rtl::math::approxCeil( fVal / fDec ) * fDec );
             else
-                PushDouble(::rtl::math::approxFloor(fVal/fDec) * fDec);
+                PushDouble( ::rtl::math::approxFloor( fVal / fDec ) * fDec );
         }
     }
 }
