@@ -68,6 +68,7 @@ OOX_DLLPUBLIC MceAlternateContext::MceAlternateContext(
         ::com::sun::star::xml::sax::XFastContextHandler >& xDelegate ) :
     mxDelegate( xDelegate ),
     meState( STATE_INITIAL ),
+    maSelection{ MceProcessor::BRANCH_NONE, -1 },
     mnNextChoiceIndex( 0 ),
     mnCurrentChoiceIndex( -1 ),
     meCurrentWrapper( WR_NONE ),
@@ -278,7 +279,6 @@ MceAlternateContext::createFastChildContext(
         pMceCtx->maIgnorableNamespaces = maIgnorableNamespaces; // inherit ignorable namespaces
         pMceCtx->maProcessContentElements = maProcessContentElements; // inherit process content
         pMceCtx->maSupportedNamespaces = maSupportedNamespaces; // inherit supported namespaces
-        pMceCtx->mbInSelectedBranch = mbInSelectedBranch;       // inherit forwarding state
         // FRESH selection state for nested context:
         pMceCtx->meState = STATE_INITIAL;
         pMceCtx->mnNextChoiceIndex = 0;
@@ -286,6 +286,7 @@ MceAlternateContext::createFastChildContext(
         pMceCtx->meCurrentWrapper = WR_NONE;
         pMceCtx->mbInFallback = false;
         pMceCtx->mbHasFallback = false;
+        pMceCtx->mbInSelectedBranch = false;
         pMceCtx->mbSelectionMade = false;
         pMceCtx->maSelection.meResult = MceProcessor::BRANCH_NONE;
         pMceCtx->maSelection.mnChoiceIndex = -1;
