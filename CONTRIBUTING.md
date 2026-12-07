@@ -36,11 +36,11 @@ Thank you for your interest in contributing to Apache OpenOffice. As an Apache S
 
 1. Fork the repository and keep your fork's `trunk` aligned with `upstream/trunk`:
 
-```bash
-git remote add upstream https://github.com/apache/openoffice.git
-git fetch upstream --prune
-git checkout -b feat/your-change upstream/trunk
-```
+   ```bash
+   git remote add upstream https://github.com/apache/openoffice.git
+   git fetch upstream --prune
+   git checkout -b feat/your-change upstream/trunk
+   ```
 
 2. Keep commits small, focused, and descriptive. Where practical, follow Conventional Commit prefixes (`feat:`, `fix:`, `docs:`, `ci:`, `refactor:`, `test:`, `chore:`).
 3. Include the ASF Apache-2.0 license header in every new source, workflow, or documentation file (see `.github/workflows/license-templates/LICENSE.txt`).
