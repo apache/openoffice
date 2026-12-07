@@ -86,6 +86,10 @@ public:
     /** Checks whether a namespace URI is in the Phase 1 supported set. */
     static bool isNamespaceSupported( const ::rtl::OUString& rNamespaceURI );
 
+    /** Sets the supported namespace set for testing purposes.
+        Not thread-safe; intended for test setup only. */
+    static OOX_DLLPUBLIC void setSupportedNamespaces( const std::vector< ::rtl::OUString >& rNamespaces );
+
     /** Extracts namespace declarations (xmlns:prefix="uri") from an attribute
         list and returns them as a prefix-to-URI mapping. Also extracts the
         mc:Requires value if present.
@@ -111,7 +115,7 @@ public:
 
         @return  true if all required namespaces are supported, false otherwise
     */
-    static bool isChoiceEligible(
+    static OOX_DLLPUBLIC bool isChoiceEligible(
         const ::rtl::OUString& rRequires,
         const std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > >& rPrefixMap );
 
@@ -127,7 +131,7 @@ public:
 
         @return  Selection result
     */
-    static Selection selectBranch(
+    static OOX_DLLPUBLIC Selection selectBranch(
         const std::vector< bool >& rChoiceEligible,
         bool bHasFallback );
 

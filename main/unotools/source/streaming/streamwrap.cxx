@@ -198,6 +198,18 @@ OSeekableInputStreamWrapper::OSeekableInputStreamWrapper(SvStream* _pStream, sal
 }
 
 //------------------------------------------------------------------------------
+void SAL_CALL OSeekableInputStreamWrapper::acquire(  ) throw ()
+{
+    OInputStreamWrapper::acquire();
+}
+
+//------------------------------------------------------------------------------
+void SAL_CALL OSeekableInputStreamWrapper::release(  ) throw ()
+{
+    OInputStreamWrapper::release();
+}
+
+//------------------------------------------------------------------------------
 void SAL_CALL OSeekableInputStreamWrapper::seek( sal_Int64 _nLocation )
 {
 	::osl::MutexGuard aGuard( m_aMutex );

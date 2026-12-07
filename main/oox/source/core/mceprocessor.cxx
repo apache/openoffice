@@ -67,6 +67,11 @@ const std::vector< ::rtl::OUString >& MceProcessor::getSupportedNamespaceSet()
     return maSupportedNamespaces;
 }
 
+void OOX_DLLPUBLIC MceProcessor::setSupportedNamespaces( const std::vector< ::rtl::OUString >& rNamespaces )
+{
+    maSupportedNamespaces = rNamespaces;
+}
+
 bool MceProcessor::isNamespaceSupported( const ::rtl::OUString& rNamespaceURI )
 {
     const std::vector< ::rtl::OUString >& rSet = getSupportedNamespaceSet();
@@ -119,7 +124,7 @@ std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > > OOX_DLLPUBLIC McePr
     return aMap;
 }
 
-bool MceProcessor::isChoiceEligible(
+OOX_DLLPUBLIC bool MceProcessor::isChoiceEligible(
     const ::rtl::OUString& rRequires,
     const std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > >& rPrefixMap )
 {
@@ -159,7 +164,7 @@ bool MceProcessor::isChoiceEligible(
     return true;
 }
 
-MceProcessor::Selection MceProcessor::selectBranch(
+OOX_DLLPUBLIC MceProcessor::Selection MceProcessor::selectBranch(
     const std::vector< bool >& rChoiceEligible,
     bool bHasFallback )
 {

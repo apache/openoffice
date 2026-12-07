@@ -159,8 +159,10 @@ FragmentHandler::createFastChildContext(
         pMceCtx->setSupportedNamespaces( getSupportedNamespacesForMCE() );
         // Push this AlternateContent's own namespace declarations.
         pMceCtx->pushNamespaces( rAttribs );
-        return Reference< XFastContextHandler >(
-            static_cast< XFastContextHandler* >( pMceCtx ) );
+        // Use UNO_QUERY from XInterface (first base of WeakImplHelper1 is OWeakObject)
+        // to properly initialize the XFastContextHandler reference
+        Reference< XInterface > xInt( static_cast< ::cppu::OWeakObject* >( pMceCtx ), UNO_SET_THROW );
+        return Reference< XFastContextHandler >( xInt, UNO_QUERY );
     }
 
     return 0;

@@ -84,7 +84,7 @@ protected:
 //= OSeekableInputStreamWrapper
 //==================================================================
 typedef ::cppu::ImplHelper1	<	::com::sun::star::io::XSeekable
-							>	OSeekableInputStreamWrapper_Base;
+						>	OSeekableInputStreamWrapper_Base;
 /** helper class for wrapping an SvStream into an <type scope="com.sun.star.io">XInputStream</type>
 	which is seekable (i.e. supports the <type scope="com.sun.star.io">XSeekable</type> interface).
 */
@@ -95,6 +95,10 @@ protected:
 public:
 	OSeekableInputStreamWrapper(SvStream& _rStream);
 	OSeekableInputStreamWrapper(SvStream* _pStream, sal_Bool _bOwner = sal_False);
+
+	// disambiguate XInterface
+    virtual void SAL_CALL acquire(  ) throw ();
+    virtual void SAL_CALL release(  ) throw ();
 
 	// XSeekable
     virtual void SAL_CALL seek( sal_Int64 _nLocation );

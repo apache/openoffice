@@ -59,30 +59,30 @@ public:
     virtual void SAL_CALL startFastElement(
         ::sal_Int32 Element,
         const ::com::sun::star::uno::Reference<
-            ::com::sun::star::xml::sax::XFastAttributeList >& Attribs );
+            ::com::sun::star::xml::sax::XFastAttributeList >& Attribs ) override;
     virtual void SAL_CALL startUnknownElement(
         const ::rtl::OUString& Namespace,
         const ::rtl::OUString& Name,
         const ::com::sun::star::uno::Reference<
-            ::com::sun::star::xml::sax::XFastAttributeList >& Attribs );
-    virtual void SAL_CALL endFastElement( ::sal_Int32 Element );
+            ::com::sun::star::xml::sax::XFastAttributeList >& Attribs ) override;
+    virtual void SAL_CALL endFastElement( ::sal_Int32 Element ) override;
     virtual void SAL_CALL endUnknownElement(
         const ::rtl::OUString& Namespace,
-        const ::rtl::OUString& Name );
+        const ::rtl::OUString& Name ) override;
     virtual ::com::sun::star::uno::Reference<
         ::com::sun::star::xml::sax::XFastContextHandler > SAL_CALL
         createFastChildContext(
         ::sal_Int32 Element,
         const ::com::sun::star::uno::Reference<
-            ::com::sun::star::xml::sax::XFastAttributeList >& Attribs );
+            ::com::sun::star::xml::sax::XFastAttributeList >& Attribs ) override;
     virtual ::com::sun::star::uno::Reference<
         ::com::sun::star::xml::sax::XFastContextHandler > SAL_CALL
         createUnknownChildContext(
         const ::rtl::OUString& Namespace,
         const ::rtl::OUString& Name,
         const ::com::sun::star::uno::Reference<
-            ::com::sun::star::xml::sax::XFastAttributeList >& Attribs );
-    virtual void SAL_CALL characters( const ::rtl::OUString& aChars );
+            ::com::sun::star::xml::sax::XFastAttributeList >& Attribs ) override;
+    virtual void SAL_CALL characters( const ::rtl::OUString& aChars ) override;
 
     /** Pushes namespace declarations from an element's attributes onto
         the namespace stack. Called when entering an element. */
