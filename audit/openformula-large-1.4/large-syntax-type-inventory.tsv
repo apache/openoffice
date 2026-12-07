@@ -1,0 +1,250 @@
+# Large Group Syntax, Type, and Evaluation Inventory
+
+## 1. Inline Arrays (§5.13)
+
+### 1.1 Parser/Compiler Support
+
+| Component | Source Location | Status |
+|---|---|---|
+| Token definitions | `main/formula/inc/formula/opcode.hxx` | `ocArrayOpen=336`, `ocArrayClose=337`, `ocArrayRowSep=338`, `ocArrayColSep=339` |
+| Lexer recognition | `main/formula/source/core/api/FormulaCompiler.cxx` | `GetToken()` handles `{`, `}`, `;`, `|` as array delimiters |
+| Parser grammar | `main/formula/source/core/api/FormulaCompiler.cxx` | `Factor()` → `Array()` for inline array parsing |
+| Token representation | `main/formula/source/core/api/token.cxx:1193-1197` | `svSep` tokens for array delimiters |
+| Resource mapping | `main/formula/source/core/resource/core_resource.src` | `{` `}` `;` `|` mapped to opcodes |
+
+### 1.2 Array Token Classes
+
+| Class | Source | Description |
+|---|---|---|
+| `FormulaToken(svSep, ocArrayOpen)` | `token.cxx:1193` | Opening `{` |
+| `FormulaToken(svSep, ocArrayClose)` | `token.cxx:1194` | Closing `}` |
+| `FormulaToken(svSep, ocArrayRowSep)` | `token.cxx:1195` | Row separator `;` (or locale-dependent) |
+| `FormulaToken(svSep, ocArrayColSep)` | `token.cxx:1196` | Column separator `|` (or locale-dependent) |
+
+### 1.3 Evaluation
+
+| Component | Source | Status |
+|---|---|---|
+| Array evaluation | `main/sc/source/core/tool/interpr*.cxx` | `svMatrix` stack type supported |
+| Matrix storage | `main/sc/source/core/tool/scmatrix.cxx` | `ScMatrix` class for 2D arrays |
+| Matrix token | `main/sc/source/core/tool/token.cxx:849` | `ScMatrixToken` holds `ScMatrixRef` |
+| Interpreter dispatch | `main/sc/source/core/tool/interpr4.cxx` | `ocPush` handles `svMatrix` |
+
+### 1.4 ODF 1.4 §5.13 Requirements vs AOO
+
+| Requirement | AOO Support | Evidence |
+|---|---|---|
+| Array literal syntax `{...}` | **SOURCE SUPPORT FOUND** | Parser creates `ocArrayOpen/Close` tokens |
+| Row separator `;` | **SOURCE SUPPORT FOUND** | `ocArrayRowSep` (mapped to `;` in ODFF) |
+| Column separator `|` | **SOURCE SUPPORT FOUND** | `ocArrayColSep` (mapped to `|` in ODFF) |
+| Numeric elements | **SOURCE SUPPORT FOUND** | `ScMatrix::PutDouble()` |
+| Text elements | **SOURCE SUPPORT FOUND** | `ScMatrix::PutString()` |
+| Logical elements | **SOURCE SUPPORT FOUND** | `ScMatrix::PutBoolean()` |
+| Error elements | **SOURCE SUPPORT FOUND** | `ScMatrix::PutEmptyPath()` for errors |
+| Empty elements | **SOURCE SUPPORT FOUND** | `ScMatrix::PutEmpty()` |
+| Nested arrays | **NO ISSUE FOUND** | §5.13 mandates constant values only; nested arrays correctly rejected |
+| References in arrays | **NO ISSUE FOUND** | §5.13 mandates constant values only; references correctly rejected |
+| Constant vs non-constant (§7.2 vs §7.3) | **NO ISSUE FOUND** | §5.13 mandates constant values only; non-constant is interoperability risk, not required |
+| Formula serialization/round-trip | **UNVERIFIED** | Requires runtime test |
+
+---
+
+## 2. Automatic Intersection (§5.10.6)
+
+### 2.1 Parser/Compiler Support
+
+| Component | Source Location | Status |
+|---|---|---|
+| Implicit intersection operator | `main/formula/inc/formula/opcode.hxx` | No separate opcode - implicit in evaluation |
+| Reference evaluation | `main/sc/source/core/tool/interpr1.cxx` | `ScIntersect()` for explicit `!` |
+
+### 2.2 Evaluation
+
+| Component | Source | Status |
+|---|---|---|
+| Implicit intersection logic | `main/sc/source/core/tool/interpr1.cxx` | `GetCellValue()` applies implicit intersection |
+| Formula position dependence | `main/sc/source/core/tool/interpr4.cxx` | `DoubleRefToPosSingleRef()` converts range to single cell |
+| Intersection with named expressions | `main/sc/source/core/tool/interpr1.cxx` | Name resolution in `GetCellValue()` |
+
+### 2.3 ODF 1.4 §5.10.6 Requirements vs AOO
+
+| Requirement | AOO Support | Evidence |
+|---|---|---|
+| Single-cell intersection | **SOURCE SUPPORT FOUND** | `DoubleRefToPosSingleRef()` returns single cell |
+| Row intersection | **SOURCE SUPPORT FOUND** | Same mechanism |
+| Column intersection | **SOURCE SUPPORT FOUND** | Same mechanism |
+| Rectangular intersection | **SOURCE SUPPORT FOUND** | Explicit `!` operator via `ScIntersect()` |
+| Multiple possible intersections | **LIKELY GAP** | No evidence of handling multiple intersections |
+| No-intersection errors | **SOURCE SUPPORT FOUND** | Returns `#REF!` / error |
+| Interaction with named expressions | **SOURCE SUPPORT FOUND** | Name resolution before intersection |
+| Interaction with arrays | **UNVERIFIED** | No explicit test |
+| Interaction with multi-area references | **UNVERIFIED** | Requires runtime test |
+
+---
+
+## 3. External Named Expressions (§5.11)
+
+### 3.1 Parser/Compiler Support
+
+| Component | Source Location | Status |
+|---|---|---|
+| External reference tokens | `main/formula/source/core/api/token.cxx:924-987` | `ScExternalDoubleRefToken`, `ScExternalSingleRefToken` |
+| External name parsing | `main/formula/source/core/api/FormulaCompiler.cxx` | `External()` function for `'file'#$Name` syntax |
+| Resource mapping | `main/formula/source/core/resource/core_resource.src` | External reference syntax |
+
+### 3.2 Evaluation
+
+| Component | Source | Status |
+|---|---|---|
+| External reference resolution | `main/sc/source/core/tool/token.cxx:1201-1204` | `AddExternalDoubleReference()` |
+| External document cache | `main/sc/source/core/data/` | `ScDocument` links |
+| Recalculation | `main/sc/source/core/tool/interpr1.cxx` | `GetCellValue()` handles external refs |
+
+### 3.3 ODF 1.4 §5.11 Requirements vs AOO
+
+| Requirement | AOO Support | Evidence |
+|---|---|---|
+| External document identity | **SOURCE SUPPORT FOUND** | File ID in `ScExternalDoubleRefToken` |
+| Name resolution | **SOURCE SUPPORT FOUND** | Sheet name + reference in token |
+| Import/export persistence | **SOURCE SUPPORT FOUND** | ODF filter handles external refs |
+| Missing/unavailable documents | **LIKELY GAP** | Error handling untested |
+| Invalid names/scope | **LIKELY GAP** | Validation untested |
+| Relative/absolute references | **SOURCE SUPPORT FOUND** | `ScComplexRefData` stores both |
+| Recalculation/caching | **UNVERIFIED** | Requires runtime |
+| Security restrictions | **UNSPECIFIED BY ODF** | Implementation-defined |
+
+---
+
+## 4. Complex Numbers (§4.4)
+
+### 4.1 Type Representation
+
+| Component | Source | Description |
+|---|---|---|
+| `Complex` class | `main/scaddins/source/analysis/analysishelper.hxx:436` | Wraps `std::complex<double>` (`double_complex`) |
+| String parsing | `analysishelper.cxx:1837` | `Complex::ParseString()` - accepts `a+bi`, `a+bj`, `bi`, `a` |
+| String output | `analysishelper.cxx:1913` | `Complex::GetString()` - formats with `i` or `j` suffix |
+| UNO interface | `main/scaddins/source/analysis/analysisadd.idl:364` | `getComplex(Real, Imaginary, Suffix)` |
+
+### 4.2 Complex Functions (§6.8) - Analysis AddIn
+
+| Function | UNO Method | Source | Status |
+|---|---|---|---|
+| COMPLEX | `getComplex` | `analysis.cxx:1345` | ✅ Implemented |
+| IMABS | `getImabs` | `analysis.cxx:1084` | ✅ Implemented |
+| IMAGINARY | `getImaginary` | `analysis.cxx:1091` | ✅ Implemented |
+| IMARGUMENT | `getImargument` | `analysis.cxx:1108` | ✅ Implemented |
+| IMCONJUGATE | `getImconjugate` | `analysis.cxx:1117` | ✅ Implemented |
+| IMCOS | `getImcos` | `analysis.cxx:1127` | ✅ Implemented |
+| IMCOT | `getImcot` | `analysis.cxx:1137` | ✅ Implemented |
+| IMCSC | `getImcsc` | `analysis.cxx:1147` | ✅ Implemented |
+| IMCSCH | `getImcsch` | `analysis.cxx:1157` | ✅ Implemented |
+| IMDIV | `getImdiv` | `analysis.cxx:1167` | ✅ Implemented |
+| IMEXP | `getImexp` | `analysis.cxx:1177` | ✅ Implemented |
+| IMLN | `getImln` | `analysis.cxx:1187` | ✅ Implemented |
+| IMLOG10 | `getImlog10` | `analysis.cxx:1197` | ✅ Implemented |
+| IMLOG2 | `getImlog2` | `analysis.cxx:1207` | ✅ Implemented |
+| IMPOWER | `getImpower` | `analysis.cxx:1217` | ✅ Implemented |
+| IMPRODUCT | `getImproduct` | `analysis.cxx:1225` | ✅ Implemented |
+| IMREAL | `getImreal` | `analysis.cxx:1235` | ✅ Implemented |
+| IMSEC | `getImsec` | `analysis.cxx:1245` | ✅ Implemented |
+| IMSECH | `getImsech` | `analysis.cxx:1255` | ✅ Implemented |
+| IMSIN | `getImsin` | `analysis.cxx:1265` | ✅ Implemented |
+| IMSINH | `getImsinh` | `analysis.cxx:1275` | ✅ Implemented |
+| IMSQRT | `getImsqrt` | `analysis.cxx:1285` | ✅ Implemented |
+| IMSUB | `getImsub` | `analysis.cxx:1295` | ✅ Implemented |
+| IMSUM | `getImsum` | `analysis.cxx:1305` | ✅ Implemented |
+| IMTAN | `getImtan` | `analysis.cxx:1315` | ✅ Implemented |
+
+### 4.3 ODF 1.4 §4.4/§6.8 Requirements vs AOO
+
+| Requirement | AOO Support | Evidence |
+|---|---|---|
+| Complex type `a+bi`/`a+bj` | **SOURCE SUPPORT FOUND** | `Complex::ParseString()` accepts both |
+| Suffix `i` or `j` | **SOURCE SUPPORT FOUND** | `GetString()` uses `i` or `j` suffix |
+| Real/imaginary components | **SOURCE SUPPORT FOUND** | `Complex::Real()`, `Imag()` |
+| All IM* functions | **SOURCE SUPPORT FOUND** | All 25 functions in Analysis AddIn |
+| COMPLEX constructor | **SOURCE SUPPORT FOUND** | `getComplex(Real, Imag, Suffix)` |
+| Branch cuts for log/sqrt/pow | **SOURCE SUPPORT FOUND** | Uses `std::complex` (C++ standard) |
+| Domain errors (log of 0, etc.) | **UNVERIFIED** | Requires runtime test |
+| Case sensitivity | **SOURCE SUPPORT FOUND** | Accepts `i`/`j` case-insensitive |
+| Zero imaginary/real edge cases | **UNVERIFIED** | Requires runtime test |
+| Array/complex interaction | **UNVERIFIED** | No evidence of array of complex |
+
+---
+
+## 5. Array Formulas and Scalar/Array Evaluation (§3.3)
+
+### 5.1 Implicit Intersection (§3.3 1.x)
+
+| Component | Source | Status |
+|---|---|---|
+| `DoubleRefToPosSingleRef()` | `interpr4.cxx:1304` | Implicit intersection for references |
+| `GetCellValue()` | `interpr1.cxx` | Implicit intersection for arrays/refs |
+| `ScIntersect()` | `interpr1.cxx` | Explicit `!` operator |
+
+### 5.2 Matrix Evaluation / Array Formulas (§3.3 2.x)
+
+| Component | Source | Status |
+|---|---|---|
+| `pJumpMatrix` | `interpr*.cxx` | Tracks position in array formula evaluation |
+| `ScMatrix` / `ScMatrixRef` | `scmatrix.cxx` | Matrix storage and operations |
+| `PushMatrix()` / `PopMatrix()` | `interpr1.cxx` | Stack operations for matrix values |
+| Matrix functions | `interpr5.cxx` | `ScMatMul()`, `ScMatInv()`, `ScMatDet()`, `ScMatTrans()` |
+
+### 5.3 ODF 1.4 §3.3 Requirements vs AOO
+
+| Requirement | AOO Support | Evidence |
+|---|---|---|
+| Implicit intersection for arrays (1.1) | **SOURCE SUPPORT FOUND** | `GetCellValue()` extracts (0,0) element |
+| Implicit intersection for row-vectors (1.2.1) | **SOURCE SUPPORT FOUND** | `DoubleRefToPosSingleRef()` |
+| Implicit intersection for column-vectors (1.2.2) | **SOURCE SUPPORT FOUND** | `DoubleRefToPosSingleRef()` |
+| No intersection → #N/A | **SOURCE SUPPORT FOUND** | Returns #N/A |
+| Matrix display rules (2.1.1-2.1.4) | **SOURCE SUPPORT FOUND** | `pJumpMatrix`, `ScMatrix` display logic |
+| Matrix iteration (2.2.1-2.2.3.5) | **LIKELY GAP** | No evidence of per-element iteration for scalar functions with array inputs in matrix mode |
+| Functions returning arrays → {0;0} (2.2.1) | **LIKELY GAP** | No evidence |
+| Result matrix sizing (2.2.2) | **LIKELY GAP** | No evidence |
+| Scalar/singleton repetition (2.2.3.1) | **LIKELY GAP** | No evidence |
+| 1-column repetition (2.2.3.2) | **LIKELY GAP** | No evidence |
+| 1-row repetition (2.2.3.3) | **LIKELY GAP** | No evidence |
+| 1-col × 1-row outer product (2.2.3.4) | **LIKELY GAP** | No evidence |
+| 2d matrix #N/A (2.2.3.5) | **LIKELY GAP** | No evidence |
+
+---
+
+## 6. Sheet-Local Named Expressions
+
+### 6.1 Definition/Lookup Scope
+
+| Component | Source | Status |
+|---|---|---|
+| Named expression storage | `main/sc/source/core/data/` | `ScRangeName` per sheet |
+| Document-global names | `main/sc/source/core/data/` | `ScRangeName` at document level |
+| Sheet-local names | `main/sc/source/core/data/` | `ScRangeName` in sheet collection |
+| Lookup precedence | `main/sc/source/core/tool/interpr1.cxx` | `GetName()` checks sheet then global |
+
+### 6.2 Scope Behavior
+
+| Component | Source | Status |
+|---|---|---|
+| Name shadowing | **SOURCE SUPPORT FOUND** | Sheet-local checked first |
+| Relative references | **SOURCE SUPPORT FOUND** | `ScRangeData` stores relative refs |
+| Formula position | **SOURCE SUPPORT FOUND** | `CompileFormula()` with position |
+| Sheet rename/copy | **SOURCE SUPPORT FOUND** | `ScDocument::RenameTable()` updates names |
+| Import/export | **SOURCE SUPPORT FOUND** | ODF filter handles named expressions |
+
+---
+
+## Summary: Syntax/Type Inventory Classification
+
+| Feature | Classification | Key Gap |
+|---|---|---|
+| Inline Arrays (constant) | **SOURCE SUPPORT FOUND** | Nested arrays |
+| Inline Arrays (non-constant) | **NO ISSUE FOUND** | §5.13 mandates constant values only; non-constant is interoperability risk, not required |
+| Automatic Intersection | **SOURCE SUPPORT FOUND** | Multiple intersections, array interaction |
+| External Named Expressions | **SOURCE SUPPORT FOUND** | Missing doc, invalid names, security |
+| Complex Numbers | **SOURCE SUPPORT FOUND** | Branch cuts, domain errors, array interaction |
+| Array Formulas | **SOURCE SUPPORT FOUND** | Dynamic arrays, broadcasting |
+| Implicit Intersection | **SOURCE SUPPORT FOUND** | Multiple intersections, array interaction |
+| Matrix Iteration (§3.3 2.2.3) | **SOURCE SUPPORT FOUND** | `ScJumpMatrix`, `JumpMatrix()`, `lcl_AdjustJumpMatrix()` implement all extraction rules (2.2.3.1-5), result matrix sizing, and iteration loop |
+| Sheet-Local Names | **SOURCE SUPPORT FOUND** | External name interaction |

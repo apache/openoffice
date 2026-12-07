@@ -1,0 +1,141 @@
+# Matrix Mode Runtime Verification Test Plan
+
+## Objective
+
+Verify that AOO's matrix iteration implementation (§3.3 2.2.3) behaves correctly at runtime. All source-level evidence confirms the machinery exists; this plan tests actual behavior.
+
+## Test Environment Requirements
+
+- AOO build with `sc` and `scaddins` modules (GCC 15.2 ABI blocker must be resolved)
+- `calcval.py` or UNO-based test runner
+- Test over correctly sized output ranges (matrix formulas)
+
+## Test Categories
+
+### 1. Scalar Function with Matrix Argument (Singleton Repetition) — §3.3 2.2.3.1
+
+| Test ID | Formula (Matrix Mode) | Expected Result | Description |
+|---|---|---|---|
+| MM-001 | `=1 + {1;2;3|4;5;6}` | `{2;3;4|5;6;7}` | Scalar + 2×3 matrix |
+| MM-002 | `=ABS({-3;-4|-5;-6})` | `{3;4|5;6}` | Scalar function (ABS) with matrix |
+| MM-003 | `=SQRT({4;9|16;25})` | `{2;3|4;5}` | Scalar function (SQRT) with matrix |
+| MM-004 | `=1 + {5}` | `{6}` | Scalar + singleton |
+| MM-005 | `={1} + 2` | `{3}` | Singleton + scalar |
+
+### 2. One-Column Expansion — §3.3 2.2.3.2
+
+| Test ID | Formula (Matrix Mode) | Expected Result | Description |
+|---|---|---|---|
+| MM-010 | `={1|2} + {10;20|30;40}` | `{11;21|32;42}` | 1-col × 2-col → repeat col across |
+| MM-011 | `={1|2|3} + {10;20;30;40}` | `{11;21|32;42|53;63}` | 1-col × 4-col |
+| MM-012 | `=A1:A3 + {10;20|30;40}` | Col A + matrix | Reference (col-vector) + matrix |
+
+### 3. One-Row Expansion — §3.3 2.2.3.3
+
+| Test ID | Formula (Matrix Mode) | Expected Result | Description |
+|---|---|---|---|
+| MM-020 | `={1;2} + {10;20|30;40}` | `{11;22|31;42}` | 1-row × 2-row → repeat row across |
+| MM-021 | `={1;2;3} + {10;20|30;40}` | Error (dim mismatch) | 1×3 + 2×2 → #N/A |
+| MM-022 | `=A1:C1 + {10;20|30;40}` | Row ref + matrix | Reference (row-vector) + matrix |
+
+### 4. Outer Product (1-Col × 1-Row) — §3.3 2.2.3.4
+
+| Test ID | Formula (Matrix Mode) | Expected Result | Description |
+|---|---|---|---|
+| MM-030 | `={1;2} + {10|20}` | `{11;12|21;22}` | Col-vector + row-vector = outer sum |
+| MM-031 | `={1;2;3} * {10|20|30}` | 3×3 matrix | Col-vector × row-vector = outer product |
+| MM-032 | `={1;2} + {10}` | `{11;12}` | Col-vector + scalar |
+
+### 5. 2D Matrix with Out-of-Bounds — §3.3 2.2.3.5
+
+| Test ID | Formula (Matrix Mode) | Expected Result | Description |
+|---|---|---|---|
+| MM-040 | `={1;2|3;4} + {10;20|30;40|50;60}` | 2×2 + 3×2 → 3×2 with #N/A | Smaller + larger → #N/A for extra rows |
+| MM-041 | `={10;20|30;40|50;60} + {1;2|3;4}` | 3×2 + 2×2 → 3×2 with #N/A | Larger + smaller → #N/A for extra rows |
+| MM-042 | `={1;2|3;4} + {10|20|30}` | 2×2 + 1×3 → 2×3 with #N/A | 2D + 1-row → #N/A for extra cols |
+| MM-043 | `=MID("abcd";{1;2};{1;2;3})` | `{"a";"bc";#N/A}` | MID with out-of-bounds start/len |
+
+### 6. Array-Returning Functions in Matrix Mode — §3.3 2.2.1
+
+| Test ID | Formula (Matrix Mode) | Expected Result | Description |
+|---|---|---|---|
+| MM-050 | `=MMULT({1;2};{3;4})` in 1×1 range | 11 (scalar) | MMULT returns 1×1 → used directly |
+| MM-051 | `=MMULT({1;2};{3;4})` in 2×2 range | 11 in top-left, rest #N/A? | MMULT in larger range → {0;0} used |
+| MM-052 | `=TRANSPOSE({1;2|3;4})` | `{1;3|2;4}` | TRANSPOSE returns array |
+| MM-053 | `=MINVERSE({4;3|3;2})` | `{-2;3|3;-4}` | MINVERSE returns array |
+| MM-054 | `=LINEST(Y1:Y4;X1:X4;1;1)` in 5×2 range | Regression stats | Array-returning function |
+
+### 7. Matrix Display Rules (§3.3 2.1)
+
+| Test ID | Formula | Expected Display | Description |
+|---|---|---|---|
+| MM-060 | `={1;2|3;4}` in A1:B2 | Full matrix | Exact fit |
+| MM-061 | `={1;2|3;4|5;6}` in A1:B2 | Top-left 2×2 | Larger result → truncated |
+| MM-062 | `={1|3|5}` in A1:B2 | `{1|3|5|1|3|5}` (Rule 2.1.2) | 1-col → repeat across cols |
+| MM-063 | `={1;2}` in A1:B2 | `{1;2|1;2}` (Rule 2.1.3) | 1-row → repeat across rows |
+| MM-064 | `=5` in A1:B2 | `{5;5|5;5}` (Rule 2.1.2/2.1.3) | Scalar → repeat both dimensions |
+| MM-065 | `={1;2|3;4|5;6}` in A1:B3 | B2=4, C2=#N/A (Rule 2.1.4) | Out of bounds → #N/A |
+
+### 8. Operators in Matrix Mode
+
+| Test ID | Formula (Matrix Mode) | Expected Result | Description |
+|---|---|---|---|
+| MM-070 | `={1;2|3;4} * 2` | `{2;4|6;8}` | Scalar multiplication |
+| MM-071 | `={1;2|3;4} + {5;6|7;8}` | `{6;8|10;12}` | Matrix addition |
+| MM-072 | `={1;2|3;4} * {1;2|3;4}` | `{1;4|9;16}` | Element-wise multiplication |
+| MM-073 | `={1;2|3;4} / 0` | `{#DIV/0!}` | Division by zero |
+
+### 9. Error Propagation
+
+| Test ID | Formula (Matrix Mode) | Expected Result | Description |
+|---|---|---|---|
+| MM-080 | `=1/0 + {1;2}` | `{#DIV/0!;#DIV/0!}` | Error in scalar propagates |
+| MM-081 | `={1;#N/A|3;4} + 1` | `{2;#N/A|4;5}` | Error in matrix element |
+| MM-082 | `=SQRT({-1;4|9;-16})` | `{#NUM!;2|3;#NUM!}` | Domain errors per element |
+
+## Test Execution Protocol
+
+### Matrix Formula Entry
+1. Select output range of appropriate size
+2. Enter formula with `Ctrl+Shift+Enter` (or equivalent matrix formula entry)
+3. Verify result matrix matches expected
+
+### Test Runner Integration
+```bash
+python3 audit/openformula-large-1.4/run_verification.py \
+    --calcval /path/to/calcval.py \
+    --matrix-mode \
+    --output matrix-verification-results.tsv
+```
+
+### Test Data Format (TSV)
+```
+test_id	group	formula	expected	odf_section	test_type	dependencies	priority	evidence_status	notes
+MM-001	Scalar+Matrix	{1+{1;2;3|4;5;6}}	{2;3;4|5;6;7}	§3.3 2.2.3.1	Positive	None	1	SOURCE SUPPORT FOUND	Scalar + 2x3 matrix
+```
+
+## Test Execution Order
+
+1. **Priority 1** — Core iteration rules (MM-001, MM-010, MM-020, MM-030, MM-040)
+2. **Priority 2** — Display rules (MM-060 through MM-065)
+3. **Priority 3** — Array functions in matrix mode (MM-050 through MM-054)
+4. **Priority 3** — Operators and error propagation (MM-070 through MM-082)
+
+## Dependencies
+
+- GCC 15.2 C++ ABI build blocker must be resolved first
+- Requires AOO build with `sc` module
+- `calcval.py` must support matrix formula entry over output ranges
+
+## Success Criteria
+
+- All Priority 1 tests produce exact expected matrices
+- Display rules match §3.3 2.1 specifications
+- Array-returning functions use {0;0} element in matrix mode (MM-050, MM-051)
+- Errors propagate per-element in matrix context
+
+## Notes
+
+- Tests must be entered as **matrix formulas** (Ctrl+Shift+Enter), not single-cell formulas
+- Output range size determines result matrix dimensions
+- Testing as single-cell formulas tests implicit intersection (§3.3 1), not matrix iteration (§3.3 2.2)

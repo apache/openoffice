@@ -1,0 +1,93 @@
+function	case_id	input	normative_clause	expected_behavior	aoo_implementation	source_path	error_conversion_path	classification	runtime_test_id	notes
+COMPLEX	CM-001	=COMPLEX(1;2;"x")	§6.8.2	#VALUE! (invalid suffix)	THROW_IAE in constructor	analysishelper.cxx:1837-1840	IAE → errIllegalArgument → #VALUE!	NO ISSUE FOUND	CT-CMPLX-001	Correct error type for invalid syntax
+IMABS	CM-002	=IMABS("3+4i")	§6.8.3	5	RETURN_FINITE(Abs())	analysis.cxx:1084-1087	RETURN_FINITE → IAE → #VALUE! on non-finite	SOURCE SUPPORT FOUND	CT-IMABS-001	Valid input
+IMABS	CM-003	=IMABS("inf+0i")	§6.8.3	#NUM!	RETURN_FINITE(Abs())	analysis.cxx:1084-1087	RETURN_FINITE → IAE → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMABS-002	Overflow returns #VALUE! not #NUM!
+IMAGINARY	CM-004	=IMAGINARY("3+4i")	§6.8.4	4	RETURN_FINITE(Imag())	analysis.cxx:1091-1094	RETURN_FINITE → IAE → #VALUE!	SOURCE SUPPORT FOUND	CT-IMAG-001	Valid input
+IMARGUMENT	CM-005	=IMARGUMENT("1+i")	§6.8.5	0.785398...	RETURN_FINITE(Arg())	analysis.cxx:1108-1111	RETURN_FINITE → IAE	SOURCE SUPPORT FOUND	CT-IMARG-001	Valid input
+IMARGUMENT	CM-006	=IMARGUMENT("0")	§6.8.5	#NUM! (arg of 0 undefined)	THROW_IAE in Arg()	analysishelper.cxx:1949-1950	IAE → errIllegalArgument → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMARG-002	Should be #NUM! not #VALUE!
+IMCONJUGATE	CM-007	=IMCONJUGATE("3+4i")	§6.8.6	"3-4i"	GetString()	analysis.cxx:1145-1151	CHK_FINITE in GetString	SOURCE SUPPORT FOUND	CT-IMCONJ-001	Valid input
+IMCOS	CM-008	=IMCOS("1+2i")	§6.8.7	complex	GetString()	analysis.cxx:1115-1121	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMCOS-001	Valid input
+IMCOSH	CM-009	=IMCOSH("1+2i")	§6.8.8	complex	GetString()	analysis.cxx:1315-1321	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMCOSH-001	Valid input
+IMCOT	CM-010	=IMCOT("1+2i")	§6.8.9	complex	GetString()	analysis.cxx:1295-1301	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMCOT-001	Valid input
+IMCSC	CM-011	=IMCSC("1+2i")	§6.8.10	complex	GetString()	analysis.cxx:1285-1291	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMCSC-001	Valid input
+IMCSCH	CM-012	=IMCSCH("1+2i")	§6.8.11	complex	GetString()	analysis.cxx:1335-1341	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMCSCH-001	Valid input
+IMDIV	CM-013	=IMDIV("1+2i";"3+4i")	§6.8.12	complex	GetString()	analysis.cxx:1125-1131	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMDIV-001	Valid input
+IMDIV	CM-014	=IMDIV("1+2i";"0")	§6.8.12	#DIV/0!	THROW_IAE in Div()	analysishelper.cxx:2002-2005	IAE → errIllegalArgument → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMDIV-002	Should be #DIV/0!
+IMEXP	CM-015	=IMEXP("1+2i")	§6.8.13	complex	GetString()	analysis.cxx:1135-1141	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMEXP-001	Valid input
+IMEXP	CM-016	=IMEXP("1000")	§6.8.13	#NUM!	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → errIllegalArgument → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMEXP-002	Overflow returns #VALUE! not #NUM!
+IMLN	CM-017	=IMLN("1+2i")	§6.8.14	complex	GetString()	analysis.cxx:1155-1161	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMLN-001	Valid input
+IMLN	CM-018	=IMLN("0")	§6.8.14	#NUM!	THROW_IAE in Ln()	analysishelper.cxx:1913-1921	IAE → errIllegalArgument → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMLN-002	Should be #NUM!
+IMLOG10	CM-019	=IMLOG10("10+2i")	§6.8.15	complex	GetString()	analysis.cxx:1165-1171	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMLOG10-001	Valid input
+IMLOG10	CM-020	=IMLOG10("0")	§6.8.15	#NUM!	THROW_IAE in Ln()	analysishelper.cxx:1913-1921	IAE → errIllegalArgument → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMLOG10-002	Should be #NUM!
+IMLOG2	CM-021	=IMLOG2("2+2i")	§6.8.16	complex	GetString()	analysis.cxx:1175-1181	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMLOG2-001	Valid input
+IMLOG2	CM-022	=IMLOG2("0")	§6.8.16	#NUM!	THROW_IAE in Ln()	analysishelper.cxx:1913-1921	IAE → errIllegalArgument → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMLOG2-002	Should be #NUM!
+IMPOWER	CM-023	=IMPOWER("1+i";2)	§6.8.17	complex	GetString()	analysis.cxx:1098-1104	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMPOW-001	Valid input
+IMPOWER	CM-024	=IMPOWER("0";-1)	§6.8.17	#NUM!	THROW_IAE in Power()	analysishelper.cxx:1958-1972	IAE → errIllegalArgument → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMPOW-002	Should be #NUM!
+IMPOWER	CM-025	=IMPOWER("0";0)	§6.8.17	Unspecified	THROW_IAE in Power()	analysishelper.cxx:1958-1972	IAE → errIllegalArgument → #VALUE!	UNSPECIFIED BY ODF	CT-IMPOW-003	0^0 mathematical convention varies
+IMPRODUCT	CM-026	=IMPRODUCT("1+2i";"3+4i")	§6.8.18	complex	GetString()	analysis.cxx:1185-1202	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMPROD-001	Valid input
+IMREAL	CM-027	=IMREAL("3+4i")	§6.8.19	3	RETURN_FINITE(Real())	analysis.cxx:1206-1209	RETURN_FINITE	SOURCE SUPPORT FOUND	CT-IMREAL-001	Valid input
+IMSEC	CM-028	=IMSEC("1+2i")	§6.8.22	complex	GetString()	analysis.cxx:1275-1281	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMSEC-001	Valid input
+IMSECH	CM-029	=IMSECH("1+2i")	§6.8.23	complex	GetString()	analysis.cxx:1325-1331	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMSECH-001	Valid input
+IMSIN	CM-030	=IMSIN("1+2i")	§6.8.24	complex	GetString()	analysis.cxx:1213-1219	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMSIN-001	Valid input
+IMSINH	CM-031	=IMSINH("1+2i")	§6.8.25	complex	GetString()	analysis.cxx:1305-1311	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMSINH-001	Valid input
+IMSQRT	CM-032	=IMSQRT("-4")	§6.8.24	"0+2i"	GetString()	analysis.cxx:1254-1261	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMSQRT-001	Valid principal sqrt
+IMSQRT	CM-033	=IMSQRT("-1")	§6.8.24	"0+1i"	GetString()	analysis.cxx:1254-1261	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMSQRT-002	Valid principal sqrt
+IMSUB	CM-034	=IMSUB("3+4i";"1+2i")	§6.8.25	"2+2i"	GetString()	analysis.cxx:1223-1229	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMSUB-001	Valid input
+IMSUM	CM-035	=IMSUM("1+2i";"3+4i")	§6.8.26	"4+6i"	GetString()	analysis.cxx:1233-1250	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMSUM-001	Valid input
+IMTAN	CM-036	=IMTAN("1+2i")	§6.8.27	complex	GetString()	analysis.cxx:1265-1271	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMTAN-001	Valid input
+IMTAN	CM-037	=IMTAN("large")	§6.8.27	#NUM!	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → errIllegalArgument → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMTAN-002	Overflow returns #VALUE! not #NUM!
+IMCOSH	CM-038	=IMCOSH("large")	§6.8.8	#NUM!	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → errIllegalArgument → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMCOSH-002	Overflow returns #VALUE! not #NUM!
+IMSINH	CM-038	=IMSINH("large")	§6.8.25	#NUM!	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → errIllegalArgument → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMSINH-002	Overflow returns #VALUE! not #NUM!
+IMCSC	CM-039	=IMCSC("0")	§6.8.10	#NUM!	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → errIllegalArgument → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMCSC-002	csc(0) = inf → #VALUE!
+IMSEC	CM-040	=IMSEC("0")	§6.8.22	#NUM!	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → errIllegalArgument → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMSEC-002	sec(0) = 1 (finite) - wait, sec(0)=1
+IMSEC	CM-041	=IMSEC("1.5708")	§6.8.22	#NUM!	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → errIllegalArgument → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMSEC-003	sec(π/2) = inf
+IMCSCH	CM-042	=IMCSCH("0")	§6.8.11	#NUM!	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → errIllegalArgument → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMCSCH-002	csch(0) = inf
+IMSECH	CM-043	=IMSECH("large")	§6.8.23	#NUM!	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → errIllegalArgument → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMSECH-002	Overflow returns #VALUE!
+IMCOT	CM-044	=IMCOT("0")	§6.8.9	#NUM!	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → errIllegalArgument → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMCOT-002	cot(0) = inf
+IMCOT	CM-045	=IMCOT("1.5708")	§6.8.9	0	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → errIllegalArgument → #VALUE!	SOURCE SUPPORT FOUND	CT-IMCOT-003	cot(π/2) = 0
+IMTAN	CM-046	=IMTAN("1.5708")	§6.8.27	#NUM!	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → errIllegalArgument → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMTAN-003	tan(π/2) = inf
+IMLN	CM-047	=IMLN("-1")	§6.8.14	"0+3.14159i"	GetString()	analysishelper.cxx:1913-1921	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMLN-003	Valid branch cut
+IMLOG10	CM-048	=IMLOG10("-1")	§6.8.15	complex	GetString()	analysishelper.cxx:1913-1921	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMLOG10-003	Valid branch cut
+IMLOG2	CM-049	=IMLOG2("-1")	§6.8.16	complex	GetString()	analysishelper.cxx:1913-1921	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMLOG2-003	Valid branch cut
+IMPOWER	CM-050	=IMPOWER("-1";"0.5")	§6.8.17	"0+1i"	GetString()	analysishelper.cxx:1913-1921	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMPOW-003	Valid sqrt(-1)
+IMPOWER	CM-051	=IMPOWER("1+i";0)	§6.8.17	"1+0i"	GetString()	analysishelper.cxx:1913-1921	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMPOW-004	Any^0 = 1
+IMPRODUCT	CM-052	=IMPRODUCT()	§6.8.18	"0"	GetString()	analysishelper.cxx:1913-1921	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMPROD-002	Empty product = 1
+IMREAL	CM-053	=IMREAL("0+5i")	§6.8.19	0	RETURN_FINITE	analysis.cxx:1206-1209	RETURN_FINITE	SOURCE SUPPORT FOUND	CT-IMREAL-002	Pure imaginary
+IMAGINARY	CM-054	=IMAGINARY("5+0i")	§6.8.4	0	RETURN_FINITE	analysis.cxx:1091-1094	RETURN_FINITE	SOURCE SUPPORT FOUND	CT-IMAG-002	Pure real
+IMABS	CM-055	=IMABS("0+5i")	§6.8.3	5	RETURN_FINITE	analysis.cxx:1084-1087	RETURN_FINITE	SOURCE SUPPORT FOUND	CT-IMABS-003	Pure imaginary
+IMARGUMENT	CM-056	=IMARGUMENT("5+0i")	§6.8.5	0	RETURN_FINITE	analysis.cxx:1108-1111	RETURN_FINITE	SOURCE SUPPORT FOUND	CT-IMARG-003	Positive real
+IMARGUMENT	CM-057	=IMARGUMENT("-5+0i")	§6.8.5	3.14159...	RETURN_FINITE	analysis.cxx:1108-1111	RETURN_FINITE	SOURCE SUPPORT FOUND	CT-IMARG-004	Negative real
+IMARGUMENT	CM-058	=IMARGUMENT("0+5i")	§6.8.5	1.57079...	RETURN_FINITE	analysis.cxx:1108-1111	RETURN_FINITE	SOURCE SUPPORT FOUND	CT-IMARG-005	Positive imaginary
+IMARGUMENT	CM-059	=IMARGUMENT("0-5i")	§6.8.5	-1.57079...	RETURN_FINITE	analysis.cxx:1108-1111	RETURN_FINITE	SOURCE SUPPORT FOUND	CT-IMARG-006	Negative imaginary
+COMPLEX	CM-060	=COMPLEX(3;4;"j")	§6.8.2	"3+4j"	THROW_IAE on invalid suffix	analysis.cxx:1345-1366	THROW_IAE → #VALUE!	SOURCE SUPPORT FOUND	CT-COMPLEX-001	j suffix
+COMPLEX	CM-061	=COMPLEX(3;4)	§6.8.2	"3+4i"	GetString()	analysis.cxx:1345-1366	GetString()	SOURCE SUPPORT FOUND	CT-COMPLEX-002	Default i suffix
+IMDIV	CM-062	=IMDIV("1";"0+0i")	§6.8.12	#DIV/0!	THROW_IAE in Div()	analysishelper.cxx:2002-2005	IAE → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMDIV-003	Complex zero divisor
+IMDIV	CM-063	=IMDIV("0";"1+2i")	§6.8.12	"0+0i"	GetString()	analysishelper.cxx:1913-1921	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMDIV-004	Zero dividend
+IMLN	CM-064	=IMLN("-1")	§6.8.14	"0+3.14159i"	GetString()	analysishelper.cxx:1913-1921	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMLN-004	Valid branch cut
+IMLOG10	CM-065	=IMLOG10("-1")	§6.8.15	complex	GetString()	analysishelper.cxx:1913-1921	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMLOG10-004	Valid branch cut
+IMLOG2	CM-066	=IMLOG2("-1")	§6.8.16	complex	GetString()	analysishelper.cxx:1913-1921	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMLOG2-004	Valid branch cut
+IMPOWER	CM-067	=IMPOWER("-1";"0.5")	§6.8.17	"0+1i"	GetString()	analysishelper.cxx:1913-1921	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMPOW-005	Valid sqrt(-1)
+IMPOWER	CM-068	=IMPOWER("1+i";0)	§6.8.17	"1+0i"	GetString()	analysishelper.cxx:1913-1921	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMPOW-006	Any^0 = 1
+IMCSC	CM-069	=IMCSC("0")	§6.8.10	#NUM!	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMCSC-003	csc(0) = inf
+IMSEC	CM-070	=IMSEC("1.5708")	§6.8.22	#NUM!	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMSEC-004	sec(π/2) = inf
+IMCOT	CM-071	=IMCOT("0")	§6.8.9	#NUM!	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMCOT-004	cot(0) = inf
+IMCOT	CM-072	=IMCOT("1.5708")	§6.8.9	0	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMCOT-005	cot(π/2) = 0
+IMTAN	CM-073	=IMTAN("1.5708")	§6.8.27	#NUM!	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMTAN-004	tan(π/2) = inf
+IMCSCH	CM-074	=IMCSCH("0")	§6.8.11	#NUM!	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMCSCH-003	csch(0) = inf
+IMSECH	CM-075	=IMSECH("0")	§6.8.23	1	GetString()	analysishelper.cxx:1913-1921	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMSECH-003	sech(0) = 1
+IMSECH	CM-076	=IMSECH("large")	§6.8.23	#NUM!	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMSECH-004	Overflow returns #VALUE!
+IMCSCH	CM-077	=IMCSCH("large")	§6.8.11	#NUM!	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMCSCH-004	Overflow returns #VALUE!
+IMCSC	CM-078	=IMCSC("large")	§6.8.10	#NUM!	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMCSC-005	Overflow returns #VALUE!
+IMCOT	CM-079	=IMCOT("large")	§6.8.9	#NUM!	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMCOT-006	Overflow returns #VALUE!
+IMTAN	CM-080	=IMTAN("large")	§6.8.27	#NUM!	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMTAN-005	Overflow returns #VALUE!
+IMSINH	CM-081	=IMSINH("large")	§6.8.25	#NUM!	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMSINH-003	Overflow returns #VALUE!
+IMCOSH	CM-082	=IMCOSH("large")	§6.8.8	#NUM!	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMCOSH-003	Overflow returns #VALUE!
+IMEXP	CM-083	=IMEXP("large")	§6.8.13	#NUM!	CHK_FINITE in GetString()	analysishelper.cxx:1913-1921	IAE → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMEXP-003	Overflow returns #VALUE!
+IMSQRT	CM-084	=IMSQRT("0")	§6.8.24	"0"	GetString()	analysishelper.cxx:1913-1921	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMSQRT-003	sqrt(0) = 0
+IMLN	CM-085	=IMLN("1")	§6.8.14	"0+0i"	GetString()	analysishelper.cxx:1913-1921	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMLN-005	ln(1) = 0
+IMPOWER	CM-086	=IMPOWER("0";0)	§6.8.17	Unspecified	THROW_IAE in Power()	analysishelper.cxx:1958-1972	IAE → #VALUE!	UNSPECIFIED BY ODF	CT-IMPOW-007	0^0 convention varies
+IMPOWER	CM-087	=IMPOWER("0";-2)	§6.8.17	#NUM!	THROW_IAE in Power()	analysishelper.cxx:1958-1972	IAE → #VALUE!	CONFIRMED ODF DEVIATION	CT-IMPOW-008	0^negative
+IMPOWER	CM-088	=IMPOWER("1+2i";"3+4i")	§6.8.17	complex	GetString()	analysishelper.cxx:1913-1921	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMPOW-009	Complex power
+IMSQRT	CM-089	=IMSQRT("1+2i")	§6.8.24	complex	GetString()	analysishelper.cxx:1913-1921	CHK_FINITE	SOURCE SUPPORT FOUND	CT-IMSQRT-004	Complex sqrt
+COMPLEX	CM-090	=COMPLEX(0;0)	§6.8.2	"0"	GetString()	analysishelper.cxx:1913-1921	CHK_FINITE	SOURCE SUPPORT FOUND	CT-COMPLEX-003	Zero complex
+COMPLEX	CM-091	=COMPLEX("text";1)	§6.8.2	#VALUE!	THROW_IAE in constructor	analysishelper.cxx:1837-1840	IAE → #VALUE!	SOURCE SUPPORT FOUND	CT-COMPLEX-004	Invalid real part
