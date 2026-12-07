@@ -1,13 +1,32 @@
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one
+ or more contributor license agreements.  See the NOTICE file
+ distributed with this work for additional information
+ regarding copyright ownership.  The ASF licenses this file
+ to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance
+ with the License.  You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing,
+ software distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ KIND, either express or implied.  See the License for the
+ specific language governing permissions and limitations
+ under the License.
+-->
+
 # Medium Group Semantic Audit — Initial Findings (Phase 2)
 
-## A. CEILING (§6.17.2)
+## A. CEILING (§6.17.1)
 
-### A.1 Normative Requirement (ODF 1.4 §6.17.2)
+### A.1 Normative Requirement (ODF 1.4 §6.17.1)
 
-**CEILING(Number; Significance; Mode)**
+#### CEILING(Number; Significance; Mode)
 
 - Rounds Number up to the nearest multiple of Significance.
-- **Significance is optional.** If omitted or empty, default is +1 for positive Number, -1 for negative Number (i.e., default Significance has the same sign as Number).
+- **Significance is optional.** If Significance is omitted or an empty parameter (two consecutive `;;` semicolons) it is assumed to be -1 if N is negative and +1 if N is non-negative (i.e., default Significance has the same sign as Number).
 - **Mode is optional.** If given and non-zero, affects negative Number with negative Significance.
 - If Significance = 0, result is 0.
 - If Number and Significance have different signs and Mode is not given or zero, return Error.
@@ -42,7 +61,7 @@ else
 | Scenario | ODF 1.4 Normative | AOO Behavior | Match? |
 |---|---|---|---|
 | `CEILING(4.2)` | Significance defaults to +1 → 5 | **Requires 2 args** — error if only 1 arg | **DEVIATION** |
-| `CEILING(4.2;)` | Empty significance → default +1 → 5 | **Requires 2 args** — error | **DEVIATION** |
+| `CEILING(4.2;)` | Not specified (the spec describes an empty Significance only as `;;`) | Err:511, refused by the compiler | Not a deviation |
 | `CEILING(-4.2)` | Significance defaults to -1 → -4 | **Requires 2 args** — error | **DEVIATION** |
 | `CEILING(4.2; 0)` | Significance 0 → 0 | Returns 0 | Yes |
 | `CEILING(-4.2; 2)` | Different signs, no Mode → Error | PushIllegalArgument | Yes |
@@ -54,8 +73,9 @@ else
 ### A.5 Conformance Classification
 
 **CONFIRMED ODF DEVIATION** — AOO requires Significance parameter (2 or 3 args), but ODF 1.4 makes it optional with a sign-dependent default. Missing:
+
 - Omitted significance handling
-- Empty significance (`CEILING(4.2;)`) handling
+- Empty significance (`;;`, as in `CEILING(-4.2;;1)`) handling
 - Default significance = sign(Number) ? 1 : -1
 
 ### A.6 Minimal Reproducible Formula
@@ -63,12 +83,12 @@ else
 ```
 CEILING(4.2)          → ODF: 5, AOO: #ERR (missing parameter)
 CEILING(-4.2)         → ODF: -4, AOO: #ERR (missing parameter)
-CEILING(4.2;)         → ODF: 5, AOO: #ERR (empty parameter not handled)
 ```
 
 ### A.7 Implementation Fix Required
 
 In `ScCeil()`:
+
 1. Change `MustHaveParamCount(nParamCount, 2, 3)` to `MustHaveParamCountMin(nParamCount, 1)` (1 to 3 args)
 2. Handle nParamCount == 1: default significance = (fVal >= 0) ? 1.0 : -1.0
 3. Handle nParamCount >= 2 with empty significance (svMissing): same default
@@ -80,10 +100,10 @@ In `ScCeil()`:
 
 ### B.1 Normative Requirement (ODF 1.4 §6.17.3)
 
-**FLOOR(Number; Significance; Mode)**
+#### FLOOR(Number; Significance; Mode)
 
 - Rounds Number down to the nearest multiple of Significance.
-- **Significance is optional.** If omitted or empty, default is +1 for positive Number, -1 for negative Number.
+- **Significance is optional.** If omitted or empty (`;;`), default is +1 for non-negative Number, -1 for negative Number.
 - **Mode is optional.** If given and non-zero, affects negative Number with negative Significance.
 - If Significance = 0, result is 0.
 - If Number and Significance have different signs and Mode is not given or zero, return Error.
@@ -118,7 +138,7 @@ else
 | Scenario | ODF 1.4 Normative | AOO Behavior | Match? |
 |---|---|---|---|
 | `FLOOR(4.2)` | Significance defaults to +1 → 4 | **Requires 2 args** — error | **DEVIATION** |
-| `FLOOR(4.2;)` | Empty significance → default +1 → 4 | **Requires 2 args** — error | **DEVIATION** |
+| `FLOOR(4.2;)` | Not specified (the spec describes an empty Significance only as `;;`) | Err:511, refused by the compiler | Not a deviation |
 | `FLOOR(-4.2)` | Significance defaults to -1 → -5 | **Requires 2 args** — error | **DEVIATION** |
 | `FLOOR(4.2; 0)` | Significance 0 → 0 | Returns 0 | Yes |
 | `FLOOR(-4.2; 2)` | Different signs, no Mode → Error | PushIllegalArgument | Yes |
@@ -136,12 +156,12 @@ else
 ```
 FLOOR(4.2)          → ODF: 4, AOO: #ERR
 FLOOR(-4.2)         → ODF: -5, AOO: #ERR
-FLOOR(4.2;)         → ODF: 4, AOO: #ERR
 ```
 
 ### B.7 Implementation Fix Required
 
 In `ScFloor()`:
+
 1. Change `MustHaveParamCount(nParamCount, 2, 3)` to `MustHaveParamCountMin(nParamCount, 1)`
 2. Handle nParamCount == 1: default significance = (fVal >= 0) ? 1.0 : -1.0
 3. Handle nParamCount >= 2 with empty significance (svMissing): same default
@@ -153,7 +173,7 @@ In `ScFloor()`:
 
 ### C.1 Normative Requirement (ODF 1.4 §6.17.4)
 
-**MROUND(Number; Multiple)**
+#### MROUND(Number; Multiple)
 
 - Rounds Number to the nearest multiple of Multiple.
 - **Tie-breaking rule:** "If the remainder of Number/Multiple is exactly 0.5, the result is the multiple of Multiple that is farther from zero."
@@ -195,6 +215,7 @@ case rtl_math_RoundingMode_Corrected:
 `nKorrVal[15] = 9e-15` (for values in [1, 10))
 
 **Behavior for Exact Halfway Cases:**
+
 | Input | nExp | nIndex | nKorrVal | floor(x + 0.5 + ε) | Result |
 |---|---|---|---|---|---|
 | 2.5 | 0 | 15 | 9e-15 | floor(3.000...) | **3** |

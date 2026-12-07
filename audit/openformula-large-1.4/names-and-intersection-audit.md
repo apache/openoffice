@@ -1,3 +1,22 @@
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one
+ or more contributor license agreements.  See the NOTICE file
+ distributed with this work for additional information
+ regarding copyright ownership.  The ASF licenses this file
+ to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance
+ with the License.  You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing,
+ software distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ KIND, either express or implied.  See the License for the
+ specific language governing permissions and limitations
+ under the License.
+-->
+
 # Names and Intersection Audit — Large Group
 
 ## 1. Automatic Intersection (§5.10.6)
@@ -7,6 +26,7 @@
 > "Automatic intersection is the intersection of two references that are not explicitly intersected by the intersection operator `!`. It is performed when a reference is used in a context that expects a single cell reference."
 
 **Key behaviors:**
+
 - Two ranges that overlap in exactly one cell → that cell
 - Row range ∩ Column range → single cell at intersection
 - No overlap → `#NULL!` error
@@ -41,6 +61,7 @@ void ScInterpreter::DoubleRefToPosSingleRef( const ScRange& rRange, ScAddress& r
 ```
 
 **Mechanism:**
+
 1. When a double reference (range) is used where a single value expected
 2. `GetDouble()` → `GetCellValue()` → `DoubleRefToPosSingleRef()`
 3. Formula cell position (`aFormulaPos`) determines intersection
@@ -55,8 +76,8 @@ void ScInterpreter::DoubleRefToPosSingleRef( const ScRange& rRange, ScAddress& r
 | `A1:A10 B5:B15` (col ∩ col) | Single column B5:B10 | Returns cell at formula row in B5:B10 | **SOURCE SUPPORT FOUND** |
 | `A1:J1 E1:E5` (row ∩ row) | Single row E1 | Returns cell at formula column in E1 | **SOURCE SUPPORT FOUND** |
 | `A1:C3 D4:F6` (no overlap) | `#NULL!` | Returns `#NULL!` | ✅ |
-| Formula in overlap area | That cell | ✅ |
-| Formula outside both ranges | First cell of first range? | **UNVERIFIED** |
+| Formula in overlap area | | That cell | ✅ |
+| Formula outside both ranges | | First cell of first range? | **UNVERIFIED** |
 | Multiple possible intersections | Implementation-defined | First match? | **UNVERIFIED** |
 
 ### 1.4 Interaction with Named Expressions
@@ -92,6 +113,7 @@ OpCode FormulaCompiler::External()
 ```
 
 **Tokens:** `main/formula/source/core/api/token.cxx:924-987`
+
 - `ScExternalSingleRefToken` — `'file'#$Sheet.A1`
 - `ScExternalDoubleRefToken` — `'file'#$Sheet.A1:B2`
 
@@ -108,6 +130,7 @@ FormulaToken* ScTokenArray::AddExternalDoubleReference( sal_uInt16 nFileId, cons
 - `rRef` — Reference in that sheet
 
 **External Document Cache:**
+
 - `main/sc/source/core/data/` — `ScDocument` maintains list of linked documents
 - `ScExternalRefManager` — Manages external references
 - `ScDocument::GetExternalRefManager()` → cache

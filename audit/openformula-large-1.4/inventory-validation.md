@@ -1,3 +1,22 @@
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one
+ or more contributor license agreements.  See the NOTICE file
+ distributed with this work for additional information
+ regarding copyright ownership.  The ASF licenses this file
+ to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance
+ with the License.  You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing,
+ software distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ KIND, either express or implied.  See the License for the
+ specific language governing permissions and limitations
+ under the License.
+-->
+
 # Inventory Validation — Large Group Audit
 
 ## Summary
@@ -15,16 +34,19 @@
 ## Detailed Validation by Group
 
 ### Small Group (103 functions)
+
 All 103 functions validated against ODF 1.4 §2.3.2. The 7 missing from expected 110 are operators/constants: AND, OR, NOT, XOR, TRUE, FALSE, PI (plus parentheses which are not functions).
 
 **Validated:** ✅
 
 ### Medium Group (132 functions)
+
 All 132 functions validated against ODF 1.4 §2.3.3 additional requirements beyond Small.
 
 **Validated:** ✅
 
 ### Large-Only Functions (46 functions)
+
 All 46 functions individually validated against ODF 1.4 §2.3.4 normative list. Each maps to a specific §6 section.
 
 | Function | ODF § | Validated |
@@ -79,12 +101,14 @@ All 46 functions individually validated against ODF 1.4 §2.3.4 normative list. 
 **All 46 validated:** ✅
 
 ### CELL and DOLLAR Check
+
 - **CELL** (6.13.3): Classified as Medium — **CORRECT** (Medium Group per spec)
 - **DOLLAR** (6.16.29): Classified as Medium — **CORRECT** (Medium Group per spec)
 
 Neither is Large Group. ✅
 
 ### Alias Handling
+
 - **B** (6.18.9): Listed as Large with note "AOO writes legacy B" — Correctly identified as BINOM.DIST.RANGE alias
 - **MULTIRANGE** (6.14.8): Listed as Large with legacy union note — Correctly flagged
 - **RRI** (6.12.44): Listed as Large with ZGZ mapping — Correctly flagged

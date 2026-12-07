@@ -1,8 +1,27 @@
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one
+ or more contributor license agreements.  See the NOTICE file
+ distributed with this work for additional information
+ regarding copyright ownership.  The ASF licenses this file
+ to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance
+ with the License.  You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing,
+ software distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ KIND, either express or implied.  See the License for the
+ specific language governing permissions and limitations
+ under the License.
+-->
+
 # Workstream A: Complex Function Error Semantics — Evidence Report
 
 ## Baseline
 
-- **Repository:** https://github.com/apache/openoffice
+- **Repository:** <https://github.com/apache/openoffice>
 - **Branch:** `openformula`
 - **HEAD:** `54855ef73184fb6173004c3b730cd372e16fff91`
 - **Date:** 2026-12-07
@@ -65,10 +84,12 @@
 ## End-to-End Error Propagation Path
 
 ### 1. AddIn Function Execution
+
 - Complex function throws `THROW_IAE` (→ `CSS::lang::IllegalArgumentException`)
 - Or `CHK_FINITE`/`RETURN_FINITE` throws `IllegalArgumentException` on non-finite results
 
 ### 2. AddIn Invocation Wrapper (addincol.cxx:1562-1591)
+
 ```cpp
 try { aAny = xFunction->invoke(...); }
 catch(lang::IllegalArgumentException&) { nErrCode = errIllegalArgument; }
@@ -84,6 +105,7 @@ catch(uno::Exception&) { nErrCode = errNoValue; }
 **Critical:** ALL `IllegalArgumentException` → `errIllegalArgument`
 
 ### 3. Error Code to Formula Result Mapping (xltools.cxx:214-237)
+
 ```cpp
 case errIllegalArgument:        return EXC_ERR_VALUE;  // → #VALUE!
 case errIllegalFPOperation:     return EXC_ERR_NUM;    // → #NUM!
@@ -91,6 +113,7 @@ case errDivisionByZero:         return EXC_ERR_DIV0;   // → #DIV/0!
 ```
 
 ### 4. ODF Formula Error Display (global.cxx:395-430)
+
 - `errIllegalArgument` → falls to default case (generic error display)
 - `errIllegalFPOperation` → `STR_NUM_ERROR` (#NUM!)
 - `errDivisionByZero` → `STR_DIV_ZERO` (#DIV/0!)
@@ -151,11 +174,13 @@ case errDivisionByZero:         return EXC_ERR_DIV0;   // → #DIV/0!
 | IMTAN | 6.8.27 | None specified |
 
 **General ODF 1.4 Error Semantics (§2.3.1, §4.6):**
+
 - `#NUM!` — "numeric overflow, domain error, or result too large"
 - `#DIV/0!` — "division by zero"
 - `#VALUE!` — "wrong type of argument, or wrong number of arguments"
 
 **Key Distinction:**
+
 - Division by zero → `#DIV/0!`
 - Domain error (log of zero, sqrt of negative with wrong branch, 0^negative) → `#NUM!`
 - Invalid argument type/count → `#VALUE!`
@@ -209,6 +234,7 @@ case errDivisionByZero:         return EXC_ERR_DIV0;   // → #DIV/0!
 ## Candidate Case Analysis
 
 ### Case 1: Complex Division by Zero — `IMDIV("1+2i";"0")`
+
 - **Operation:** `Div(0)` throws explicit `THROW_IAE` at line 2005
 - **ODF 1.4 §6.8.12:** "If Divisor = 0, Error"
 - **Expected:** `#DIV/0!` (division by zero)
@@ -216,6 +242,7 @@ case errDivisionByZero:         return EXC_ERR_DIV0;   // → #DIV/0!
 - **Classification:** **CONFIRMED ODF DEVIATION**
 
 ### Case 2: Logarithm of Zero — `IMLN("0")`
+
 - **Operation:** Explicit check `if (r==0 && i==0) THROW_IAE` at line 2023, then `std::log`
 - **ODF 1.4 §6.8.14:** "If Number = 0, Error"
 - **Expected:** `#NUM!` (domain error - log of zero is undefined)
@@ -223,6 +250,7 @@ case errDivisionByZero:         return EXC_ERR_DIV0;   // → #DIV/0!
 - **Classification:** **CONFIRMED ODF DEVIATION**
 
 ### Case 3: `IMLOG10("0")` / `IMLOG2("0")`
+
 - **Operation:** Calls `Ln()` → throws at line 2023, then multiplies
 - **ODF 1.4 §6.8.15/16:** Implied by log domain
 - **Expected:** `#NUM!`
@@ -230,6 +258,7 @@ case errDivisionByZero:         return EXC_ERR_DIV0;   // → #DIV/0!
 - **Classification:** **CONFIRMED ODF DEVIATION**
 
 ### Case 4: Complex Power Domain — `IMPOWER("0";-1)`
+
 - **Operation:** Explicit check `if (Num==0 && power≤0) THROW_IAE` at line 1968
 - **ODF 1.4 §6.8.17:** "If Number = 0 and Power ≤ 0, Error"
 - **Expected:** `#NUM!` (0^negative is undefined)
@@ -237,6 +266,7 @@ case errDivisionByZero:         return EXC_ERR_DIV0;   // → #DIV/0!
 - **Classification:** **CONFIRMED ODF DEVIATION**
 
 ### Case 5: `IMPOWER("0";0)` (0^0)
+
 - **Operation:** Explicit check at line 1961-1968: if power > 0 returns 0; else throws
 - **Mathematical convention:** 0^0 = 1 (often) or undefined
 - **ODF 1.4:** Not explicitly specified
@@ -244,35 +274,41 @@ case errDivisionByZero:         return EXC_ERR_DIV0;   // → #DIV/0!
 - **Classification:** **UNSPECIFIED BY ODF** — but if error, should be `#NUM!`
 
 ### Case 6: Division by Zero in Real Context — `IMDIV("1";"0")`
+
 - **Operation:** Same as Case 1 — divisor (0,0) throws explicit IAE
 - **Expected:** `#DIV/0!`
 - **AOO:** `#VALUE!`
 - **Classification:** **CONFIRMED ODF DEVIATION**
 
 ### Case 7: Overflow — `IMEXP("1000")` or `IMSIN("large imaginary")`
+
 - **Operation:** `std::exp`/`std::sin` produces `inf` → `GetString()` `CHK_FINITE` throws IAE
 - **ODF 1.4:** Overflow → `#NUM!`
 - **AOO:** `#VALUE!`
 - **Classification:** **CONFIRMED ODF DEVIATION**
 
 ### Case 8: Logarithm Branch Cut — `IMLN("-1")`
+
 - **Operation:** `std::log(-1)` = 0 + πi (principal branch)
 - **ODF 1.4:** No explicit branch cut specification
 - **AOO:** Returns "0+3.14159i" (correct principal value)
 - **Classification:** **NO ISSUE FOUND** — mathematically correct
 
 ### Case 8b: `IMLOG10("-1")` / `IMLOG2("-1")`
+
 - **Operation:** `Ln(-1)` = 0+πi, then multiply by log10(e) or log2(e)
 - **AOO:** Returns correct complex result
 - **Classification:** **NO ISSUE FOUND**
 
 ### Case 9: Square Root of Negative Real — `IMSQRT("-4")`
+
 - **Operation:** `std::sqrt(-4)` = 0+2i (principal branch)
 - **ODF 1.4 §6.8.24:** "Principal square root"
 - **AOO:** Returns "0+2i" (correct)
 - **Classification:** **NO ISSUE FOUND**
 
 ### Case 10: `IMARGUMENT("0")`
+
 - **Operation:** Explicit check `if (r==0 && i==0) THROW_IAE` at line 1950
 - **ODF 1.4 §6.8.5:** "If Number = 0, Error"
 - **Expected:** `#NUM!` (argument of zero is undefined)
@@ -280,6 +316,7 @@ case errDivisionByZero:         return EXC_ERR_DIV0;   // → #DIV/0!
 - **Classification:** **CONFIRMED ODF DEVIATION**
 
 ### Case 11: Invalid Input Text — `IMDIV("abc";"1")`
+
 - **Operation:** `Complex("abc")` constructor → `ParseString` fails → `THROW_IAE`
 - **ODF 1.4:** Invalid argument type → `#VALUE!`
 - **AOO:** `#VALUE!`
@@ -312,6 +349,7 @@ case errDivisionByZero:         return EXC_ERR_DIV0;   // → #DIV/0!
 **Proposed Changes:**
 
 1. **New error classification enum** in `analysishelper.hxx`:
+
 ```cpp
 enum ComplexErrorType {
     ComplexError_None = 0,
@@ -321,12 +359,13 @@ enum ComplexErrorType {
 };
 ```
 
-2. **Modify `Complex` class** to track error type:
+1. **Modify `Complex` class** to track error type:
+
 ```cpp
 class Complex {
     // ... existing members ...
     ComplexErrorType meLastError;
-    
+
     void SetDomainError() { meLastError = ComplexError_DomainError; }
     void SetDivByZeroError() { meLastError = ComplexError_DivisionByZero; }
     void SetInvalidArgError() { meLastError = ComplexError_InvalidArgument; }
@@ -335,7 +374,8 @@ class Complex {
 };
 ```
 
-3. **Replace explicit `THROW_IAE` with error-type-setting:**
+1. **Replace explicit `THROW_IAE` with error-type-setting:**
+
 ```cpp
 // In Arg()
 if (Num.real() == 0.0 && Num.imag() == 0.0) {
@@ -362,7 +402,8 @@ if (Num.real() == 0.0 && Num.imag() == 0.0) {
 }
 ```
 
-4. **Modify `GetString()` to throw typed exception:**
+1. **Modify `GetString()` to throw typed exception:**
+
 ```cpp
 STRING Complex::GetString() const
 {
@@ -371,9 +412,10 @@ STRING Complex::GetString() const
     // ... existing formatting ...
 }
 ```
+
 Change `CHK_FINITE` to check error type and throw appropriately, OR modify the AddIn layer to inspect error type.
 
-**Better Approach: Modify AddIn Layer**
+#### Better Approach: Modify AddIn Layer
 
 Since the AddIn methods are the boundary, modify the UNO method implementations to catch the error type and throw the correct UNO exception.
 
@@ -407,18 +449,19 @@ STRING SAL_CALL AnalysisAddIn::getImdiv( const STRING& aDivid, const STRING& aDi
 ```
 
 **UNO Exception Mapping:**
+
 - `lang::ArithmeticException` → maps to `errIllegalFPOperation`? Need to check.
 - Actually, looking at addincol.cxx, only `IllegalArgumentException`, `NoConvergenceException`, and generic `Exception` are caught.
 
-**Simpler Approach: Return Error via String**
+#### Simpler Approach: Return Error via String
 
 Since the AddIn returns strings for complex results, we could return error strings that the interpreter recognizes. But this breaks the type system.
 
-**Best Minimal Approach: Exception Translation in AddIn Layer**
+#### Best Minimal Approach: Exception Translation in AddIn Layer
 
 Modify `addincol.cxx` to distinguish complex function exceptions. But this requires identifying which function threw.
 
-**Even Simpler: Per-Function Error Mapping in AddIn**
+#### Even Simpler: Per-Function Error Mapping in AddIn
 
 Each AddIn method catches `IllegalArgumentException` and re-throws the correct UNO exception based on the function's known error cases. But this is repetitive.
 
@@ -475,6 +518,7 @@ Given the constraints (no production changes), the **remediation proposal** will
 See `complex-error-tests.tsv` for complete test matrix.
 
 **Test Categories:**
+
 1. **Confirmed Deviations (8 cases)** — Division by zero, log of zero, 0^negative, arg(0), overflow
 2. **Valid Complex Math (10 cases)** — Branch cut, sqrt negative, trig, hyperbolic
 3. **Invalid Syntax (2 cases)** — Malformed complex string

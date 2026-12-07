@@ -1,3 +1,22 @@
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one
+ or more contributor license agreements.  See the NOTICE file
+ distributed with this work for additional information
+ regarding copyright ownership.  The ASF licenses this file
+ to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance
+ with the License.  You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing,
+ software distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ KIND, either express or implied.  See the License for the
+ specific language governing permissions and limitations
+ under the License.
+-->
+
 # Medium Group Semantic Audit — Coverage Summary
 
 ## Function Family Coverage
@@ -31,8 +50,8 @@ Based on `openformula-functions.tsv` (326 functions) and Small Group audit (110 
 
 | Function | Test Cases | Status |
 |---|---|---|
-| CEILING | 0 | **MISSING** |
-| FLOOR | 0 | **MISSING** |
+| CEILING | 9 (`CEILING.*` rows) | Covered; run on 2026-12-07 on a Linux arm64 build |
+| FLOOR | 6 (`FLOOR.*` rows) | Covered; run on 2026-12-07 on a Linux arm64 build |
 | MROUND | 0 | **MISSING** |
 | CONVERT | 30+ | Partial |
 | SKEWP | 0 | **MISSING** |
@@ -54,6 +73,7 @@ Based on `openformula-functions.tsv` (326 functions) and Small Group audit (110 
 ### Missing Boundary Cases (Per Function)
 
 For each of the 162 additional Medium functions, at minimum need:
+
 - Normal case (typical inputs)
 - Edge case (zero, negative, boundary values)
 - Error case (invalid args, wrong types, domain errors)
@@ -67,7 +87,7 @@ For each of the 162 additional Medium functions, at minimum need:
 
 | Area | Missing Evidence |
 |---|---|
-| **CEILING/FLOOR** | Optional significance default behavior, empty significance, Mode parameter |
+| **CEILING/FLOOR** | Covered by the `CEILING.*` and `FLOOR.*` rows of `calcval-cases14.tsv` and `test/odf-validate/ceiling_rt.py`, run on 2026-12-07 on a Linux arm64 build |
 | **MROUND** | Tie-breaking at halfway points (positive/negative), zero multiple, sign combinations |
 | **Statistical distributions** | Tail behavior, inverse accuracy, large parameter handling, domain boundaries |
 | **Financial** | Day-count conventions, odd periods, yield convergence, date boundaries |

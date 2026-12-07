@@ -1,3 +1,22 @@
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one
+ or more contributor license agreements.  See the NOTICE file
+ distributed with this work for additional information
+ regarding copyright ownership.  The ASF licenses this file
+ to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance
+ with the License.  You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing,
+ software distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ KIND, either express or implied.  See the License for the
+ specific language governing permissions and limitations
+ under the License.
+-->
+
 # Complex Number Audit — Large Group (ODF 1.4 §4.4, §6.8)
 
 ## 1. Type Representation
@@ -42,6 +61,7 @@ Complex::Complex( const STRING& rStr )
 ```
 
 **ParseString Logic (cxx:1849):**
+
 1. Empty string → `(0,0)`
 2. Suffix `i` or `j` (case-insensitive) → imaginary unit
 3. Pure imaginary: `i`, `-i`, `+i`, `3i`, `-3.5j`
@@ -74,7 +94,7 @@ All 25 functions implemented in `main/scaddins/source/analysis/analysis.cxx`:
 | Function | UNO Method | Source Line | Formula |
 |---|---|---|---|
 | COMPLEX | `getComplex` | 1345 | `COMPLEX(real, imag, suffix)` |
-| IMABS | `getImabs` | 1084 | `|z| = sqrt(re² + im²)` |
+| IMABS | `getImabs` | 1084 | `\|z\| = sqrt(re² + im²)` |
 | IMAGINARY | `getImaginary` | 1091 | `im(z)` |
 | IMARGUMENT | `getImargument` | 1108 | `arg(z) = atan2(im, re)` |
 | IMCONJUGATE | `getImconjugate` | 1117 | `conj(z)` |
@@ -117,6 +137,7 @@ All 25 functions implemented in `main/scaddins/source/analysis/analysis.cxx`:
 ### 3.2 Branch Cuts and Domain
 
 Uses `std::complex` (C++11 standard library):
+
 - `std::log`: branch cut along negative real axis
 - `std::sqrt`: branch cut along negative real axis
 - `std::pow`: uses `log` and `exp`

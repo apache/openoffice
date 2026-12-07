@@ -1,6 +1,26 @@
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one
+ or more contributor license agreements.  See the NOTICE file
+ distributed with this work for additional information
+ regarding copyright ownership.  The ASF licenses this file
+ to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance
+ with the License.  You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing,
+ software distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ KIND, either express or implied.  See the License for the
+ specific language governing permissions and limitations
+ under the License.
+-->
+
 # OpenFormula 1.4 Medium Group Semantic Audit — Final Report
 
 ## Baseline
+
 - **Branch:** `openformula`
 - **Baseline Commit:** `6a2f74207300e1eb0c86da8d2294d74c5e8a77cb`
 - **Current HEAD:** `8a34e1c650c7323fa5ff73ff0442ca2df1ef8d92` (69 commits ahead)
@@ -24,19 +44,22 @@
 
 ## Confirmed ODF Deviations (Phase 2 & 3 — Verified)
 
-### 1. CEILING (§6.17.2) — **FIXED** (was CONFIRMED ODF DEVIATION)
+### 1. CEILING (§6.17.1) — **FIXED** (was CONFIRMED ODF DEVIATION)
+
 - **Source:** `main/sc/source/core/tool/interpr2.cxx:626` (`ScCeil`)
 - **Deviation:** Required 2-3 arguments; ODF 1.4 makes Significance optional with default = sign(Number) ? 1 : -1
 - **Formulas:** `CEILING(4.2)` → ODF: 5, AOO: #ERR; `CEILING(-4.2)` → ODF: -4, AOO: #ERR
 - **Fix Applied:** `MustHaveParamCountMin(1)`, detect `svMissing`, apply sign-dependent default
 
 ### 2. FLOOR (§6.17.3) — **FIXED** (was CONFIRMED ODF DEVIATION)
+
 - **Source:** `main/sc/source/core/tool/interpr2.cxx:676` (`ScFloor`)
 - **Deviation:** Same as CEILING — requires Significance parameter
 - **Formulas:** `FLOOR(4.2)` → ODF: 4, AOO: #ERR; `FLOOR(-4.2)` → ODF: -5, AOO: #ERR
 - **Fix Applied:** Same as CEILING
 
 ### 3. MROUND (§6.17.4) — **COMPLIANT** (Corrected Finding)
+
 - **Source:** `main/scaddins/source/analysis/analysis.cxx:792` (`getMround`)
 - **Analysis:** Uses `::rtl::math::round()` with default `RoundingMode_Corrected`
 - **RoundingMode_Corrected behavior** (`main/sal/rtl/source/math.cxx:982-995`): Implements round-half-up (away from zero at exact halfway) via tiny positive epsilon (`nKorrVal[15] = 9e-15`)
@@ -67,6 +90,7 @@
 ## Source Support Found — Semantics Not Yet Verified (Majority)
 
 All 162 additional Medium Group functions have:
+
 - ✅ Opcode defined in `compiler.hrc` / `opcode.hxx`
 - ✅ Implementation in `interpr*.cxx` or Analysis AddIn (`analysis.cxx`)
 - ✅ Dispatch in `interpr4.cxx`
@@ -75,6 +99,7 @@ All 162 additional Medium Group functions have:
 - ❌ **Runtime semantic verification against ODF 1.4 expected results**
 
 Key function families needing verification:
+
 - **Array/Matrix:** MMULT, MDETERM, MINVERSE, TRANSPOSE, MUNIT, SUMPRODUCT, LINEST, LOGEST, TREND, GROWTH, FREQUENCY
 - **Statistical:** AVEDEV, STDEVA, STDEVPA, VARA, VARPA, GEOMEAN, HARMEAN, TRIMMEAN, SKEW, SKEWP, KURT, LARGE, SMALL, PERCENTILE, PERCENTRANK, QUARTILE, RANK, CONFIDENCE, FTEST, CORREL, COVAR, PEARSON, RSQ, STEYX, SLOPE, INTERCEPT, FORECAST, ZTEST, TTEST, CHISQDIST, CHISQINV, etc.
 - **Financial:** MIRR, ISPMT, IPMT, PPMT, CUMIPMT, CUMPRINC, EFFECT, NOMINAL, PDURATION, RRI, XIRR, XNPV, YIELD, PRICE, ODDFPRICE, ODDFYIELD, ACCRINT, COUP*, DURATION, etc.
@@ -117,40 +142,45 @@ Key function families needing verification:
 ## Recommended Next Steps (Post-Fix)
 
 ### Commit 1 — Interpreter Fix (This Patch)
+
 - **File:** `main/sc/source/core/tool/interpr2.cxx`
 - **Scope:** CEILING/FLOOR optional significance with sign-dependent default
-- **Status:** Source-level applied, runtime verification pending
-- **Limitation:** Explicit empty argument (`CEILING(4.2;)`) requires compiler support
+- **Status:** Source-level applied; runtime verification was run on 2026-12-07 on a Linux arm64 build and is covered by the `CEILING.*` and `FLOOR.*` rows of `test/odf-validate/calcval-cases14.tsv` and by `test/odf-validate/ceiling_rt.py`
+- **Trailing empty argument:** `CEILING(4.2;)` and `FLOOR(-4.2;)` are refused by the compiler with Err:511. The spec describes an empty Significance only as `;;` (as in `CEILING(-4.2;;1)`), so this is not a gap
+- **xls export:** a 1-argument CEILING/FLOOR used to be saved to .xls as `=NA()`. It is now saved with Significance 1. An empty Significance (`;;`) is still saved as an empty argument and reloads unchanged (`CEILING(-4.2;;1)` reloads as `CEILING(-4.2;;1)` = -5). On reloading the xls in AOO, the xls import adds Mode 1 to the 1-argument form, so a negative Number gives Err:502
 
 ### Commit 2 — Audit Artifacts (Optional, Separate)
+
 - **Files:** `audit/openformula-medium-1.4/`
 - **Scope:** Complete audit documentation (12 files)
 
-### Commit 3 (Future) — Compiler Missing-Argument Enhancement
-- **Scope:** Insert `FormulaMissingToken` for empty trailing arguments in CEILING/FLOOR and other functions with optional trailing parameters
-- **Investigation needed:**
-  - How compiler represents omitted arguments in different positions
-  - Which functions receive `FormulaMissingToken` (IF/IFNA/IFERROR, specific statistical functions)
-  - Whether token can be inserted selectively based on function metadata
-  - Whether existing mechanism preserves argument positions and stack integrity
-- **Test cases:** `CEILING(4.2;)`, `CEILING(4.2;;0)`, `FLOOR(4.2;)`, `FLOOR(4.2;;0)`
+### Commit 3 — Compiler Missing-Argument Enhancement (not needed for CEILING/FLOOR)
 
-### Priority 1 — Runtime Verification (When Build Available)
+- **Scope:** None. The compiler already inserts a missing-argument token for `;;`; a trailing empty parameter is refused with Err:511 and the spec does not require it to work
+- **Results (2026-12-07):** `CEILING(-4.2;;1)` = -5, `CEILING(-4.2;;0)` = -4, `FLOOR(-4.2;;1)` = -4, `FLOOR(-4.2;;0)` = -5, `CEILING(4.2;;1)` = 5
+
+### Priority 1 — Runtime Verification of CEILING/FLOOR (run on 2026-12-07 on a Linux arm64 build)
+
 1. **Build `sc` module** — Verify CEILING/FLOOR fixes with verification cases
 2. **Run 32 verification cases** from `audit/openformula-medium-1.4/verification-cases.tsv`
 
+The CEILING/FLOOR runtime results are covered by the `CEILING.*` and `FLOOR.*` rows of `test/odf-validate/calcval-cases14.tsv` and by `test/odf-validate/ceiling_rt.py`.
+
 ### Priority 2 — High-Impact Runtime Verification Needed
-3. **Statistical distributions** — Verify tail/inverse accuracy against ODF 1.4 reference values
-4. **Financial day-count** — Verify against Excel for remaining edge cases
-5. **Reference union (`~`)** — Verify all semantic cases (overlap, cross-sheet, INDEX AreaNumber)
+
+1. **Statistical distributions** — Verify tail/inverse accuracy against ODF 1.4 reference values
+2. **Financial day-count** — Verify against Excel for remaining edge cases
+3. **Reference union (`~`)** — Verify all semantic cases (overlap, cross-sheet, INDEX AreaNumber)
 
 ### Priority 3 — Implementation-Defined Documentation
-6. Document all implementation-defined choices per ODF 1.4 §2.4
-7. Add ODS interchange tests for `_xlfn.` / `_xlfnodf.` function names
+
+1. Document all implementation-defined choices per ODF 1.4 §2.4
+2. Add ODS interchange tests for `_xlfn.` / `_xlfnodf.` function names
 
 ### Priority 4 — Test Infrastructure
-8. Resolve build environment (GCC 15.2 C++ ABI) to enable runtime testing
-9. Expand `calcval-cases14.tsv` with Medium Group boundary cases
+
+1. Resolve build environment (GCC 15.2 C++ ABI) to enable runtime testing
+2. Expand `calcval-cases14.tsv` with Medium Group boundary cases
 
 ---
 

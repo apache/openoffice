@@ -1,8 +1,27 @@
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one
+ or more contributor license agreements.  See the NOTICE file
+ distributed with this work for additional information
+ regarding copyright ownership.  The ASF licenses this file
+ to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance
+ with the License.  You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing,
+ software distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ KIND, either express or implied.  See the License for the
+ specific language governing permissions and limitations
+ under the License.
+-->
+
 # Evidence Validation Review — Large Group Audit
 
 ## Baseline
 
-- **Repository:** https://github.com/apache/openoffice
+- **Repository:** <https://github.com/apache/openoffice>
 - **Branch:** `openformula`
 - **HEAD:** `54855ef73184fb6173004c3b730cd372e16fff91`
 - **HEAD Date:** 2026-12-06 22:39:33 -0500
@@ -52,6 +71,7 @@ From §6.18 Statistical: AVERAGEA, AVERAGEIFS, BINOM.DIST.RANGE, CHISQDIST, CHIS
 From §6.19 Number Representation: ARABIC, BASE, BIN2DEC, BIN2HEX, BIN2OCT, DEC2BIN, DEC2HEX, DEC2OCT, DECIMAL, HEX2BIN, HEX2DEC, HEX2OCT, OCT2BIN, OCT2DEC, OCT2HEX
 
 **Plus syntax/type requirements:**
+
 - §5.13 Inline Arrays
 - §5.10.6 Automatic Intersection
 - §5.11 Named Expressions (including external)
@@ -160,6 +180,7 @@ Neither is Large Group. ✅
 **Critical Gap:** The parser creates separator tokens but there is **no evidence** of expression evaluation within array elements. The `Array()` function in `FormulaCompiler.cxx` appears to parse constants only. The `svSep` tokens are treated as structural, not as expression boundaries that would be evaluated.
 
 **Minimal Test Cases:**
+
 ```ods
 ={1+2,3;4,5}          # Expression in element — §7.3 requires support
 ={A1,A2;B1,B2}        # References in elements — §7.3 requires support  
@@ -190,11 +211,13 @@ Neither is Large Group. ✅
 **Key Finding:** AOO has **no general broadcasting logic**. Matrix operations require matching dimensions (error on mismatch). Implicit intersection goes the opposite direction (array → scalar). Array formulas use `pJumpMatrix` for position-dependent evaluation, not broadcasting.
 
 **ODF 1.4 §3.3 Requires:**
+
 - Scalar + Array → Array (broadcast)
 - Array + Scalar → Array (broadcast)
 - 1×N + M×1 → M×N (outer product style)
 
 **AOO Behavior (Inferred from Source):**
+
 - Scalar + Array → Error or scalar (no broadcast)
 - Array + Scalar → Error or scalar (no broadcast)
 - Dimension mismatch → Error
@@ -209,6 +232,7 @@ Neither is Large Group. ✅
 
 **Normative Requirement (§6.8):**
 Each complex function specifies its domain. For example:
+
 - `IMLN`: "If Number is 0, Error is returned"
 - `IMDIV`: "If Divisor is 0, Error is returned"
 - `IMSQRT`: principal square root
@@ -228,6 +252,7 @@ Each complex function specifies its domain. For example:
 All use `std::complex<double>` (C++ standard library). The `Complex` class in `analysishelper.hxx:436` wraps `std::complex<double>`.
 
 **Behavior on Domain Errors:**
+
 - `log(0)` → `-inf` (not ODF Error)
 - `div/0` → `inf`/`nan` (not ODF Error)
 - `sqrt(-1)` → `(0,1)` (correct principal root)
@@ -237,6 +262,7 @@ All use `std::complex<double>` (C++ standard library). The `Complex` class in `a
 **AOO Returns:** IEEE 754 special values (`inf`, `nan`, `-inf`) as string representations.
 
 **Test Cases:**
+
 | Formula | ODF Expected | AOO Inferred |
 |---|---|---|
 | `=IMLN("0")` | `#NUM!` | `"-inf"` or similar |
@@ -286,7 +312,7 @@ All use `std::complex<double>` (C++ standard library). The `Complex` class in `a
 | Basic Limits (1024 chars, 30 params, etc.) | Small | **UNVERIFIED** — Source limits exist, runtime untested | ✅ Source: `compiler.cxx` |
 | Criteria syntax (database) | Small/Medium | **UNVERIFIED** — RegExp vs wildcard behavior | ✅ Source: `queryparam.cxx` |
 | CEILING/FLOOR optional significance | Medium | **FIXED** — Commit 1ec16759c1, `MustHaveParamCount(1,3)` | ✅ Source: `interpr2.cxx:626,676` |
-| Explicit empty trailing args (`CEILING(4.2;)`) | Medium | **COMPILER GAP** — No `FormulaMissingToken` inserted | ✅ Source: `FormulaCompiler.cxx` |
+| Trailing empty arg (`CEILING(4.2;)`) | Medium | **NOT A GAP** — refused by the compiler (Err:511); ODF 1.4 §6.17.1 describes an empty Significance only as `;;` | ✅ Checked 2026-12-07 on a Linux arm64 build |
 | MROUND rounding | Medium | **COMPLIANT** — `RoundingMode_Corrected` = round-half-up | ✅ Source: `math.cxx:982` |
 | Reference union (`~`) | Medium | **SOURCE SUPPORT FOUND** — `ScUnionFunc()`, `svRefList` | ✅ Source: `interpr1.cxx` |
 | Multi-area reference eval | Medium | **SOURCE SUPPORT FOUND** — `svRefList`, `ScMultiArea()` | ✅ Source: `interpr1.cxx` |
@@ -294,6 +320,7 @@ All use `std::complex<double>` (C++ standard library). The `Complex` class in `a
 ### 3.1 CEILING/FLOOR Deep Validation (Post-Fix)
 
 **Current Source (`interpr2.cxx:626,676`):**
+
 ```cpp
 MustHaveParamCount(1, 3)  // Was (2,3), now (1,3)
 GetRawStackType() == svMissing  // Detects omitted significance
@@ -305,14 +332,14 @@ GetRawStackType() == svMissing  // Detects omitted significance
 |---|---|---|---|---|
 | `CEILING(4.2)` | 1 | [4.2] | 5 (default +1) | ✅ Fixed |
 | `CEILING(-4.2)` | 1 | [-4.2] | -4 (default -1) | ✅ Fixed |
-| `CEILING(4.2;)` | 2 | [4.2] | **5 (compiler gap)** | ❌ No `svMissing` token |
+| `CEILING(4.2;)` | - | - | **Err:511 (refused by the compiler; not required by the spec)** | ✅ Not a gap |
 | `CEILING(4.2;0)` | 2 | [4.2, 0] | 0 | ✅ Explicit 0 |
 | `CEILING(4.2;A1)` (A1 empty) | 2 | [4.2, svEmptyCell] | 0 | ✅ `svEmptyCell`→0 |
 | `CEILING(4.2;"")` | 2 | [4.2, svString] | Error | ✅ String conversion error |
 | `CEILING(4.2;2;1)` | 3 | [4.2, 2, 1] | Mode=1 | ✅ 3 args work |
 | `CEILING(4.2;2;3;4)` | 4 | — | Error (max 3) | ✅ `MustHaveParamCount(1,3)` |
 
-**Status:** Omitted significance (1 arg) **FIXED**. Explicit empty trailing arg (`;`) **COMPILER GAP** (no `FormulaMissingToken` inserted for CEILING/FLOOR).
+**Status:** Omitted significance (1 arg) **FIXED**. A trailing empty arg (`CEILING(4.2;)`) is refused by the compiler with Err:511; the spec describes an empty Significance only as `;;`, so this is not a gap. Runtime results were checked on 2026-12-07 on a Linux arm64 build (`CEILING.*` and `FLOOR.*` rows of `test/odf-validate/calcval-cases14.tsv`, `test/odf-validate/ceiling_rt.py`).
 
 ---
 
@@ -350,7 +377,7 @@ GetRawStackType() == svMissing  // Detects omitted significance
 | Basic Limits | **SOURCE SUPPORT FOUND** (inherited) | Source: limits in compiler, runtime untested |
 | Criteria syntax | **SOURCE SUPPORT FOUND** (inherited) | Source: RegExp/wildcard logic |
 | CEILING/FLOOR 1-arg | **FIXED** (Medium) | Source: `MustHaveParamCount(1,3)` |
-| CEILING/FLOOR empty trailing | **COMPILER GAP** (Medium) | Source: no `FormulaMissingToken` |
+| CEILING/FLOOR trailing empty arg | **NOT A GAP** (Medium) | Refused with Err:511; spec describes empty only as `;;` |
 | MROUND | **COMPLIANT** (Medium) | Source: `RoundingMode_Corrected` = round-half-up |
 | Reference union | **SOURCE SUPPORT FOUND** (Medium) | Source: `ScUnionFunc()`, `svRefList` |
 
@@ -361,13 +388,16 @@ GetRawStackType() == svMissing  // Detects omitted significance
 See `runtime-verification-plan.tsv` for full plan.
 
 **Priority 1 (Unblock Runtime):**
+
 - Resolve GCC 15.2 C++ ABI build blocker
 
 **Priority 2 (Verify Fixes):**
-- CEILING/FLOOR 32 verification cases
+
+- CEILING/FLOOR 32 verification cases (not run; the fix itself was checked on 2026-12-07 with the `CEILING.*`/`FLOOR.*` calcval rows and `ceiling_rt.py`)
 - MROUND 12 cases
 
 **Priority 3 (Large Deviations):**
+
 - Inline arrays: 16 cases (constant, non-constant, nested, refs)
 - Broadcasting: 8 cases (scalar+array, array+scalar, dim mismatch)
 - Complex: 30 cases (domain errors, branch cuts, zero parts)
@@ -375,6 +405,7 @@ See `runtime-verification-plan.tsv` for full plan.
 - 46 Large-only functions × 3 cases each
 
 **Priority 4 (Inherited):**
+
 - INDEX row-vector
 - COUNTA/COUNTBLANK
 - Basic Limits
@@ -400,7 +431,7 @@ See `runtime-verification-plan.tsv` for full plan.
 **Likely Deviations:** 2 (Non-constant arrays, Broadcasting)
 **Source Support Only:** 8+ (External names, inherited items)
 **Fixed:** 1 (CEILING/FLOOR 1-arg)
-**Compiler Gap:** 1 (CEILING/FLOOR empty trailing)
+**Compiler Gap:** 0 (the CEILING/FLOOR trailing empty arg is refused with Err:511 and is not required by the spec)
 **Compliant:** 1 (MROUND)
 
 **Total Inventory Corrections:** 0 (all 46 Large-only functions validated)

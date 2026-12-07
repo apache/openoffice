@@ -1,3 +1,22 @@
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one
+ or more contributor license agreements.  See the NOTICE file
+ distributed with this work for additional information
+ regarding copyright ownership.  The ASF licenses this file
+ to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance
+ with the License.  You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing,
+ software distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ KIND, either express or implied.  See the License for the
+ specific language governing permissions and limitations
+ under the License.
+-->
+
 # Large Group Conformance — Coverage Summary
 
 ## Baseline
@@ -19,6 +38,7 @@
 ## Large-Only Function Coverage by Category
 
 ### Mathematical / Trigonometric (17)
+
 | Function | Status | ODF Section | Implementation |
 |---|---|---|---|
 | ACOSH | IMPLEMENTED_UNREVIEWED | §6.16.3 | `interpr1.cxx:ScArcCosHyp` |
@@ -40,6 +60,7 @@
 | COMBINA | IMPLEMENTED_UNREVIEWED | §6.16.17 | `interpr1.cxx:ScCombA` |
 
 ### Statistical (11)
+
 | Function | Status | ODF Section | Implementation |
 |---|---|---|---|
 | B | IMPLEMENTED_UNREVIEWED | §6.18.10 | `interpr3.cxx:ScBDist` |
@@ -56,6 +77,7 @@
 | VARPA | IMPLEMENTED_UNREVIEWED | §6.18.65 | `interpr3.cxx` |
 
 ### Financial (15)
+
 | Function | Status | ODF Section | Implementation |
 |---|---|---|---|
 | CUMIPMT | IMPLEMENTED_UNREVIEWED | §6.12.12 | `interpr2.cxx:ScCumIPmt` |
@@ -75,6 +97,7 @@
 | AMORLINC | IMPLEMENTED_UNREVIEWED | §6.12.4 | `interpr2.cxx:ScAmorlinc` |
 
 ### Information / Reference (8)
+
 | Function | Status | ODF Section | Implementation |
 |---|---|---|---|
 | FORMULA | IMPLEMENTED_UNREVIEWED | §6.13.12 | `interpr1.cxx:ScFormula` |
@@ -87,6 +110,7 @@
 | SUBTOTAL | IMPLEMENTED_UNREVIEWED | §6.16.57 | `interpr1.cxx:ScSubTotal` |
 
 ### Logical / Other (4)
+
 | Function | Status | ODF Section | Implementation |
 |---|---|---|---|
 | MULTIPLE.OPERATIONS | IMPLEMENTED_UNREVIEWED | §6.11.5 | `interpr1.cxx:ScTableOp` |
@@ -95,6 +119,7 @@
 | XOR | IMPLEMENTED_UNREVIEWED | §6.15.10 | `interpr1.cxx:ScXor` |
 
 ### Engineering / DDE (2)
+
 | Function | Status | ODF Section | Implementation |
 |---|---|---|---|
 | DDE | IMPLEMENTED_UNREVIEWED | §6.11.2 | `interpr2.cxx:ScDde` |
@@ -150,7 +175,7 @@
 
 | Issue | Origin | Impact on Large |
 |---|---|---|
-| CEILING/FLOOR optional Significance | Medium (FIXED in commit 1ec16759c1) | ✅ Fixed |
+| CEILING/FLOOR optional Significance | Medium (FIXED in commit 1ec16759c1; runtime verified on 2026-12-07 on a Linux arm64 build) | ✅ Fixed |
 | MROUND rounding | Medium (COMPLIANT) | ✅ Verified |
 | INDEX row-vector | Small | Affects array INDEX, multi-area |
 | COUNTA/COUNTBLANK empty string | Small | Affects statistical functions |
@@ -159,7 +184,7 @@
 | DATE pre-1583 | Small/Medium | Affects financial date calc |
 | Statistical distribution accuracy | Medium | Affects Large-only stats (FDIST, FINV, etc.) |
 | Financial day-count conventions | Medium | Affects Large-only financial |
-| Compiler empty trailing args | Medium | Affects CEILING(4.2;) etc. |
+| Trailing empty arg (`CEILING(4.2;)`) | Medium | Not a gap: refused with Err:511; the spec describes an empty Significance only as `;;` |
 
 ---
 

@@ -1,3 +1,22 @@
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one
+ or more contributor license agreements.  See the NOTICE file
+ distributed with this work for additional information
+ regarding copyright ownership.  The ASF licenses this file
+ to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance
+ with the License.  You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing,
+ software distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ KIND, either express or implied.  See the License for the
+ specific language governing permissions and limitations
+ under the License.
+-->
+
 # Large Group Audit — Final Status Summary
 
 ## Baseline
@@ -16,7 +35,7 @@
 | **§3.3 2.2.1 Array Functions** | **RUNTIME VERIFICATION PENDING** | Need to verify {0;0} element behavior in matrix mode |
 | **External Named Expressions** | **SOURCE SUPPORT FOUND** | Parser/tokens exist; missing doc/invalid name/recalc unverified |
 | **INDEX Row-Vector** | **INHERITED DEVIATION** | Small Group: `bRowArray` shortcut |
-| **CEILING/FLOOR Trailing Empty Arg** | **COMPILER GAP** | No `FormulaMissingToken` inserted for trailing empty args |
+| **CEILING/FLOOR Trailing Empty Arg** | **NOT A GAP** | The compiler refuses a trailing empty arg (Err:511); ODF 1.4 §6.17.1 describes an empty Significance only as `;;`, which works |
 
 ## Deliverables Created
 
@@ -62,8 +81,8 @@
 
 1. **Resolve GCC 15.2 ABI blocker** → Enable runtime testing
 2. **Execute Matrix Mode Runtime Verification** — Verify all 50+ test cases
-2. **Verify §3.3 2.2.1** — Array-returning functions in matrix mode
-3. **External Named Expressions Workstream** — Next audit phase
+3. **Verify §3.3 2.2.1** — Array-returning functions in matrix mode
+4. **External Named Expressions Workstream** — Next audit phase
 
 ## Production Changes Status
 
@@ -76,6 +95,7 @@
 ## Conformance Assessment
 
 **Large Group: SOURCE-LEVEL COMPLIANT** — All normative requirements have source-level implementation evidence. Runtime verification pending for:
+
 - Matrix mode edge cases (§3.3 2.2.1, 2.2.3.5)
 - External named expressions error handling
 - Inherited Small/Medium blockers

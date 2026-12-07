@@ -1,3 +1,22 @@
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one
+ or more contributor license agreements.  See the NOTICE file
+ distributed with this work for additional information
+ regarding copyright ownership.  The ASF licenses this file
+ to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance
+ with the License.  You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing,
+ software distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ KIND, either express or implied.  See the License for the
+ specific language governing permissions and limitations
+ under the License.
+-->
+
 # Complex Function Error Semantics — Normative Reclassification Review
 
 ## Baseline
@@ -24,6 +43,7 @@
 | `#VALUE!` | Parameter is wrong type. ERROR.TYPE of 3. | 3 |
 
 **Key Permissive Clauses:**
+
 - "Evaluators **may** implement other Errors."
 - "An unknown Error name **shall** be mapped into an Error supported by the evaluator when read... **for Errors other than #N/A evaluators may write a different Error for a formula than they did when reading it**."
 - "It is **desirable** to preserve the original specific Error name when writing an Error back out, where possible, but for Errors other than #N/A evaluators **may** write a different Error for a formula than they did when reading it."
@@ -31,7 +51,7 @@
 ### §6.2 Common Template
 
 > "If a constraint is not met, the function/operator **shall return an Error** unless otherwise noted."
-
+>
 > "If a parameter is a pseudotype, but the provided value fails to meet the requirements for that type, the behavior is **implementation-defined**."
 
 ## Individual Function Normative Requirements
@@ -129,18 +149,23 @@ std::complex operation → inf/nan OR explicit THROW_IAE for domain checks
 ## Answers to Required Questions
 
 ### Does AOO return an Error when ODF requires one?
+
 **YES** — For all cases where ODF mandates an error (IMDIV div/0, IMLN/IMLOG10/IMLOG2/IMPOWER X=0), AOO returns `#VALUE!`, which IS an Error.
 
 ### Does ODF mandate the particular error name?
+
 **NO** — ODF 1.4 §5.12 and §6.2 consistently use "an Error" or "shall return an Error" without mandating specific error types (except #N/A). §5.12 explicitly permits substitution: "evaluators **may** write a different Error."
 
 ### Is `#VALUE!` permitted for the relevant case?
+
 **YES** — §5.12 explicitly states: "for Errors other than #N/A evaluators **may** write a different Error for a formula than they did when reading it." AOO's `#VALUE!` is a valid Error substitution.
 
 ### Is there any remaining demonstrable deviation?
+
 **NO CONFIRMED DEVIATIONS** — All previously claimed deviations are reclassified as **NO ISSUE FOUND** or **IMPLEMENTATION-DEFINED** based on normative text.
 
 ### Does the proposed three-file fix remain justified?
+
 **NO** — The proposed fix addresses a non-deviation. AOO's behavior is **permitted by ODF 1.4**. The fix would constrain implementation freedom that ODF explicitly permits.
 
 ## Classification Summary
@@ -154,9 +179,10 @@ std::complex operation → inf/nan OR explicit THROW_IAE for domain checks
 
 ## Recommendation
 
-**ABANDON THE PROPOSED PATCH.** 
+**ABANDON THE PROPOSED PATCH.**
 
 The original deviation claim was based on a misunderstanding of ODF 1.4's error semantics. The specification:
+
 1. Does not mandate specific error types (except #N/A)
 2. Explicitly permits error substitution (§5.12)
 3. Explicitly makes IMARGUMENT(0) implementation-defined
@@ -167,6 +193,7 @@ AOO's uniform `#VALUE!` for complex function errors is **ODF 1.4 conformant**. T
 ## Files to Preserve / Archive
 
 The following workstream files remain as evidence but their deviation classifications are superseded by this review:
+
 - `complex-error-semantics.md` — Superseded
 - `complex-error-matrix.tsv` — Superseded (deviation columns incorrect)
 - `complex-remediation-proposal.md` — Not needed

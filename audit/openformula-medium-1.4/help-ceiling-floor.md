@@ -1,3 +1,22 @@
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one
+ or more contributor license agreements.  See the NOTICE file
+ distributed with this work for additional information
+ regarding copyright ownership.  The ASF licenses this file
+ to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance
+ with the License.  You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing,
+ software distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ KIND, either express or implied.  See the License for the
+ specific language governing permissions and limitations
+ under the License.
+-->
+
 # CEILING/FLOOR Help Documentation Update Report
 
 ## Baseline Commit
@@ -22,74 +41,86 @@
 ### CEILING
 
 **Before:**
+
 ```
 CEILING(Number; Significance; Mode)
 ```
+
 - `Significance` — "is the number to whose multiple the value is to be rounded up." (implied required)
 - `Mode` — "is an optional value..."
 
 **After:**
+
 ```
 CEILING(Number [; Significance [; Mode]])
 ```
-- `Significance` (optional) — "is the number to whose multiple the value is to be rounded up. If omitted or empty, the default is +1 for non-negative numbers and -1 for negative numbers."
-- `Mode` (optional) — unchanged, still described as optional
+
+- `Significance` (optional) — "is the number to whose multiple the value is to be rounded up. It is optional: if it is omitted, or left empty as in CEILING(-4.2;;1), it is -1 for a negative Number and 1 otherwise. An omitted Significance is saved as 1 when exporting to MS Excel."
+- `Mode` (optional) — unchanged from the original text
 
 ### FLOOR
 
 **Before:**
+
 ```
 FLOOR(Number; Significance; Mode)
 ```
+
 - `Significance` — "is the value to whose multiple the number is to be rounded down." (implied required)
 - `Mode` — "is an optional value..."
 
 **After:**
+
 ```
 FLOOR(Number [; Significance [; Mode]])
 ```
-- `Significance` (optional) — "is the value to whose multiple the number is to be rounded down. If omitted or empty, the default is +1 for non-negative numbers and -1 for negative numbers."
-- `Mode` (optional) — unchanged, still described as optional
+
+- `Significance` (optional) — "is the value to whose multiple the number is to be rounded down. It is optional: if it is omitted, or left empty as in FLOOR(-4.2;;1), it is -1 for a negative Number and 1 otherwise. An omitted Significance is saved as 1 when exporting to MS Excel."
+- `Mode` (optional) — unchanged from the original text
 
 ## Normative References
 
-- **ODF 1.4 Part 4 §6.17.2** — CEILING
+- **ODF 1.4 Part 4 §6.17.1** — CEILING
   - Number: required
-  - Significance: optional; default +1 for Number ≥ 0, -1 for Number < 0
+  - Significance: optional; omitted or empty (`;;`), it is +1 for Number ≥ 0 and -1 for Number < 0
   - Mode: optional
 
 - **ODF 1.4 Part 4 §6.17.3** — FLOOR
   - Number: required
-  - Significance: optional; default +1 for Number ≥ 0, -1 for Number < 0
+  - Significance: optional; omitted or empty (`;;`), it is +1 for Number ≥ 0 and -1 for Number < 0
   - Mode: optional
 
 ## Examples Added/Corrected
 
-### CEILING
+The original examples keep their original paragraph ids (`par_id3145710`, `par_id3145725`, `par_id3145740` for CEILING; `par_id3163945`, `par_id3163966`, `par_id3163988` for FLOOR) because translations are keyed by paragraph id. The new examples have new ids (`par_id3145741` to `par_id3145744` for CEILING, `par_id3163989` to `par_id3163992` for FLOOR) and `l10n="NEW"`.
 
-| Formula | Expected Result | Description |
-|---|---:|---|
-| `=CEILING(4.2)` | 5 | Default Significance +1 for non-negative |
-| `=CEILING(-4.2)` | -4 | Default Significance -1 for negative |
-| `=CEILING(4.2;2)` | 6 | Explicit Significance |
-| `=CEILING(4.2;)` | 5 | Explicit empty Significance uses default +1 |
-| `=CEILING(-11;-2)` | -10 | Legacy example (preserved) |
-| `=CEILING(-11;-2;0)` | -10 | Legacy example (preserved) |
-| `=CEILING(-11;-2;1)` | -12 | Legacy example (preserved) |
+### CEILING examples
 
-### FLOOR
+| Formula | Result | Paragraph id | Description |
+|---|---:|---|---|
+| `=CEILING(4.2)` | 5 | `par_id3145741` (new) | Omitted Significance, +1 for non-negative |
+| `=CEILING(-4.2)` | -4 | `par_id3145742` (new) | Omitted Significance, -1 for negative |
+| `=CEILING(-4.2;;1)` | -5 | `par_id3145743` (new) | Empty Significance (`;;`) with Mode 1 |
+| `=CEILING(4.2;2)` | 6 | `par_id3145744` (new) | Explicit Significance |
+| `=CEILING(-11;-2)` | -10 | `par_id3145710` | Original example |
+| `=CEILING(-11;-2;0)` | -10 | `par_id3145725` | Original example |
+| `=CEILING(-11;-2;1)` | -12 | `par_id3145740` | Original example |
 
-| Formula | Expected Result | Description |
-|---|---:|---|
-| `=FLOOR(4.2)` | 4 | Default Significance +1 for non-negative |
-| `=FLOOR(-4.2)` | -5 | Default Significance -1 for negative |
-| `=FLOOR(4.2;2)` | 4 | Explicit Significance |
-| `=FLOOR(-4.2;)` | -5 | Explicit empty Significance uses default -1 |
-| `=FLOOR(-11;-2)` | -12 | Legacy example (preserved) |
-| `=FLOOR(-11;-2;0)` | -12 | Legacy example (preserved) |
-| `=FLOOR(-11;-2;1)` | -10 | Legacy example (preserved) |
+### FLOOR examples
 
-All examples verified against ODF 1.4 normative definitions and implementation behavior (commit `1ec16759c1`).
+| Formula | Result | Paragraph id | Description |
+|---|---:|---|---|
+| `=FLOOR(4.2)` | 4 | `par_id3163989` (new) | Omitted Significance, +1 for non-negative |
+| `=FLOOR(-4.2)` | -5 | `par_id3163990` (new) | Omitted Significance, -1 for negative |
+| `=FLOOR(-4.2;;1)` | -4 | `par_id3163991` (new) | Empty Significance (`;;`) with Mode 1 |
+| `=FLOOR(4.2;2)` | 4 | `par_id3163992` (new) | Explicit Significance |
+| `=FLOOR( -11;-2)` | -12 | `par_id3163945` | Original example |
+| `=FLOOR( -11;-2;0)` | -12 | `par_id3163966` | Original example |
+| `=FLOOR( -11;-2;1)` | -10 | `par_id3163988` | Original example |
+
+The help does not use the trailing empty form (`CEILING(4.2;)`, `FLOOR(-4.2;)`): the compiler refuses it with Err:511, and ODF 1.4 §6.17.1 describes an empty Significance only as `;;`.
+
+Runtime results of the CEILING/FLOOR change were checked on 2026-12-07 on a Linux arm64 build; they are covered by the `CEILING.*` and `FLOOR.*` rows of `test/odf-validate/calcval-cases14.tsv` and by `test/odf-validate/ceiling_rt.py`.
 
 ## Compatibility Notes
 
@@ -98,6 +129,7 @@ Preserved existing Excel compatibility warnings unchanged:
 - **CEILING/FLOOR both retain:** Warning that when both Number and Significance are negative and Mode is 0 or omitted, results differ between Calc and Excel after export.
 - **Recommendation:** Use `Mode=1` for Excel compatibility.
 - **Note:** Excel does not support the third `Mode` parameter (ignored on export).
+- **xls export of the new behavior:** a 1-argument CEILING/FLOOR used to be saved to .xls as `=NA()`. It is now saved with Significance 1. An empty Significance (`;;`) is still saved as an empty argument and reloads unchanged (`CEILING(-4.2;;1)` reloads as `CEILING(-4.2;;1)` = -5). On reloading the xls in AOO, the xls import adds Mode 1 to the 1-argument form, so a negative Number gives Err:502.
 
 No legacy compatibility explanations removed. No claims of identical behavior across applications added.
 
@@ -110,7 +142,7 @@ No legacy compatibility explanations removed. No claims of identical behavior ac
 | Link and cross-reference validity | ✅ PASS (internal `see also` references preserved) |
 | XHP syntax and structural consistency | ✅ PASS (follows existing AOO Help conventions) |
 | Diff whitespace validation | ✅ PASS (`git diff --check` shows no issues) |
-| Examples agree with implementation and ODF 1.4 | ✅ PASS (verified against §6.17.2/§6.17.3 and commit `1ec16759c1`) |
+| Examples agree with implementation and ODF 1.4 | ✅ PASS (checked against §6.17.1/§6.17.3 and commit `1ec16759c1`; runtime results run on 2026-12-07 on a Linux arm64 build, see Examples) |
 | Complete Help build | ⚠️ NOT VERIFIED (build environment not available) |
 
 ## Remaining Translation Work
@@ -134,7 +166,7 @@ scalc: update CEILING and FLOOR help for optional significance
   +1 for non-negative numbers, -1 for negative numbers
 - Add examples for omitted/empty Significance
 - Preserve existing Excel compatibility warnings and Mode parameter docs
-- Normative reference: ODF 1.4 Part 4 §6.17.2 (CEILING) and §6.17.3 (FLOOR)
+- Normative reference: ODF 1.4 Part 4 §6.17.1 (CEILING) and §6.17.3 (FLOOR)
 - Implementation: commit 1ec16759c1 (interpr2.cxx)
 ```
 

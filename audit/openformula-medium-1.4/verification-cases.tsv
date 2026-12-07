@@ -1,21 +1,21 @@
 # Verification Test Cases for Phase 3
 # Format: ID<TAB>Function<TAB>Formula<TAB>Expected<TAB>ODF_Section<TAB>Reason<TAB>UNO_Eval<TAB>ODS_Interchange
 
-V.CEIL.001	CEILING	=CEILING(4.2)	5	§6.17.2	Default significance +1 for positive	TRUE	TRUE
-V.CEIL.002	CEILING	=CEILING(-4.2)	-4	§6.17.2	Default significance -1 for negative	TRUE	TRUE
-V.CEIL.003	CEILING	=CEILING(4.2;)	5	§6.17.2	Empty significance → default +1	TRUE	TRUE
-V.CEIL.004	CEILING	=CEILING(-4.2;)	-4	§6.17.2	Empty significance → default -1	TRUE	TRUE
-V.CEIL.005	CEILING	=CEILING(4.2;2)	6	§6.17.2	Explicit significance	TRUE	TRUE
-V.CEIL.006	CEILING	=CEILING(-4.2;2)	#ERR	§6.17.2	Different signs, no Mode	TRUE	TRUE
-V.CEIL.007	CEILING	=CEILING(-4.2;-2)	-4	§6.17.2	Same sign negative	TRUE	TRUE
-V.CEIL.008	CEILING	=CEILING(-4.2;-2;1)	-6	§6.17.2	Mode non-zero	TRUE	TRUE
-V.CEIL.009	CEILING	=CEILING(4.2;0)	0	§6.17.2	Zero significance	TRUE	TRUE
-V.CEIL.010	CEILING	=CEILING(0;5)	0	§6.17.2	Zero number	TRUE	TRUE
+V.CEIL.001	CEILING	=CEILING(4.2)	5	§6.17.1	Default significance +1 for positive	TRUE	TRUE
+V.CEIL.002	CEILING	=CEILING(-4.2)	-4	§6.17.1	Default significance -1 for negative	TRUE	TRUE
+V.CEIL.003	CEILING	=CEILING(4.2;)	#ERR	§6.17.1	Trailing empty parameter refused by the compiler (Err:511); the spec describes empty only as ;;	TRUE	TRUE
+V.CEIL.004	CEILING	=CEILING(-4.2;)	#ERR	§6.17.1	Trailing empty parameter refused by the compiler (Err:511); the spec describes empty only as ;;	TRUE	TRUE
+V.CEIL.005	CEILING	=CEILING(4.2;2)	6	§6.17.1	Explicit significance	TRUE	TRUE
+V.CEIL.006	CEILING	=CEILING(-4.2;2)	#ERR	§6.17.1	Different signs, no Mode	TRUE	TRUE
+V.CEIL.007	CEILING	=CEILING(-4.2;-2)	-4	§6.17.1	Same sign negative	TRUE	TRUE
+V.CEIL.008	CEILING	=CEILING(-4.2;-2;1)	-6	§6.17.1	Mode non-zero	TRUE	TRUE
+V.CEIL.009	CEILING	=CEILING(4.2;0)	0	§6.17.1	Zero significance	TRUE	TRUE
+V.CEIL.010	CEILING	=CEILING(0;5)	0	§6.17.1	Zero number	TRUE	TRUE
 
 V.FLOOR.001	FLOOR	=FLOOR(4.2)	4	§6.17.3	Default significance +1	TRUE	TRUE
 V.FLOOR.002	FLOOR	=FLOOR(-4.2)	-5	§6.17.3	Default significance -1	TRUE	TRUE
-V.FLOOR.003	FLOOR	=FLOOR(4.2;)	4	§6.17.3	Empty significance → default	TRUE	TRUE
-V.FLOOR.004	FLOOR	=FLOOR(-4.2;)	-5	§6.17.3	Empty significance → default	TRUE	TRUE
+V.FLOOR.003	FLOOR	=FLOOR(4.2;)	#ERR	§6.17.3	Trailing empty parameter refused by the compiler (Err:511); the spec describes empty only as ;;	TRUE	TRUE
+V.FLOOR.004	FLOOR	=FLOOR(-4.2;)	#ERR	§6.17.3	Trailing empty parameter refused by the compiler (Err:511); the spec describes empty only as ;;	TRUE	TRUE
 V.FLOOR.005	FLOOR	=FLOOR(4.2;2)	4	§6.17.3	Explicit significance	TRUE	TRUE
 V.FLOOR.006	FLOOR	=FLOOR(-4.2;2)	#ERR	§6.17.3	Different signs, no Mode	TRUE	TRUE
 V.FLOOR.007	FLOOR	=FLOOR(-4.2;-2)	-6	§6.17.3	Same sign negative	TRUE	TRUE

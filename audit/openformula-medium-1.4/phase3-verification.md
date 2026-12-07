@@ -1,27 +1,49 @@
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one
+ or more contributor license agreements.  See the NOTICE file
+ distributed with this work for additional information
+ regarding copyright ownership.  The ASF licenses this file
+ to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance
+ with the License.  You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing,
+ software distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ KIND, either express or implied.  See the License for the
+ specific language governing permissions and limitations
+ under the License.
+-->
+
 # Phase 3 — Normative Verification & Runtime Test Design
 
 ## Corrected Findings (Source-Level Verification)
 
-### 1. CEILING (§6.17.2) — **CONFIRMED ODF DEVIATION**
+### 1. CEILING (§6.17.1) — **CONFIRMED ODF DEVIATION**
 
 **Source:** `main/sc/source/core/tool/interpr2.cxx:626` (`ScCeil`)
 
 **Parameter Handling:**
+
 - `MustHaveParamCount(nParamCount, 2, 3)` — requires exactly 2 or 3 arguments
 - `GetDouble()` returns 0.0 for `svMissing`/`svEmptyCell` (line 1944-1947 in interpr4.cxx)
 - No default significance logic exists
 
-**ODF 1.4 Normative (§6.17.2):**
+**ODF 1.4 Normative (§6.17.1):**
+
 - Significance is **optional**. Default = +1 for positive Number, -1 for negative Number.
-- Empty significance (`CEILING(4.2;)`) should use default.
+- An empty Significance (two consecutive semicolons, as in `CEILING(-4.2;;1)`) should use the default.
 - Mode is optional (3rd arg).
 
 **Deviation Confirmed:**
+
 | Formula | ODF 1.4 Expected | AOO Behavior (Source) |
 |---|---|---|
 | `CEILING(4.2)` | 5 (default +1) | #ERR (ParameterExpected) |
 | `CEILING(-4.2)` | -4 (default -1) | #ERR (ParameterExpected) |
-| `CEILING(4.2;)` | 5 (empty → default) | #ERR (ParameterExpected) — 2 args but 2nd missing |
+| `CEILING(4.2;)` | not specified (the spec's empty form is `;;`) | Err:511 (refused by the compiler) |
 | `CEILING(4.2;2)` | 6 | 6 ✓ |
 | `CEILING(-4.2;-2)` | -4 | -4 ✓ |
 
@@ -36,11 +58,12 @@
 **Identical Issue:** Same parameter validation, no default significance.
 
 **Deviation Confirmed:**
+
 | Formula | ODF 1.4 Expected | AOO Behavior (Source) |
 |---|---|---|
 | `FLOOR(4.2)` | 4 (default +1) | #ERR |
 | `FLOOR(-4.2)` | -5 (default -1) | #ERR |
-| `FLOOR(4.2;)` | 4 | #ERR |
+| `FLOOR(4.2;)` | not specified (the spec's empty form is `;;`) | Err:511 (refused by the compiler) |
 | `FLOOR(4.2;2)` | 4 | 4 ✓ |
 | `FLOOR(-4.2;-2)` | -6 | -6 ✓ |
 
@@ -62,17 +85,21 @@ double SAL_CALL AnalysisAddIn::getMround( double fNum, double fMult )
 ```
 
 **Rounding Mode Analysis:**
+
 - Uses `::rtl::math::round()` wrapper → calls `rtl_math_round()` with default `RoundingMode_Corrected`
 - `RoundingMode_Corrected` implementation (`main/sal/rtl/source/math.cxx:982-995`):
+
   ```cpp
   case rtl_math_RoundingMode_Corrected:
       int nExp = (fValue > 0.0) ? floor(log10(fValue)) : 0;
       int nIndex = 15 - nExp;  // clamped to [0, 15]
       fValue = floor(fValue + 0.5 + nKorrVal[nIndex]);
   ```
+
 - `nKorrVal[15] = 9e-15` (for values in [1, 10))
 
 **Behavior for Exact Halfway Cases:**
+
 | Input | nExp | nIndex | nKorrVal | floor(x + 0.5 + ε) | Result |
 |---|---|---|---|---|---|
 | 2.5 | 0 | 15 | 9e-15 | floor(3.000...) | **3** |
@@ -87,6 +114,7 @@ double SAL_CALL AnalysisAddIn::getMround( double fNum, double fMult )
 **ODF 1.4 §6.17.4:** "If the remainder of Number/Multiple is exactly 0.5, the result is the multiple of Multiple that is farther from zero."
 
 **MROUND Compliance Check:**
+
 | Formula | ODF 1.4 Expected | AOO (Corrected mode) | Match? |
 |---|---|---|---|
 | `MROUND(5;2)` = 2×round(2.5) | 2×3 = **6** | 2×3 = **6** | ✓ |
@@ -110,16 +138,10 @@ Formula: CEILING(4.2)
   → ScInterpreter::ScCeil() [interpr2.cxx:626]
     → GetByte() → nParamCount = 1
     → MustHaveParamCount(1, 2, 3) → FALSE → PushParameterExpected() → #ERR
-    
-Formula: CEILING(4.2;) 
-  → FormulaCompiler: Emits ocCeil + 2 parameter bytes (2nd = svMissing)
-  → ScCeil():
-    → GetByte() → nParamCount = 2
-    → MustHaveParamCount(2, 2, 3) → TRUE
-    → GetBool() → nParamCount==3? No → bAbs = FALSE
-    → GetDouble() → fDec = 0.0 (svMissing returns 0.0)
-    → GetDouble() → fVal = 4.2
-    → fDec == 0.0 → PushInt(0) → returns 0 (WRONG: should be 5)
+
+Formula: CEILING(4.2;)
+  → FormulaCompiler: refuses the formula (Err:511); the interpreter is not reached
+  → ODF 1.4 §6.17.1 describes an empty Significance only as ;; so this form is not required to work
 ```
 
 ### MROUND Call Path
@@ -146,41 +168,41 @@ Formula: MROUND(5;2)
 ### Test File: `audit/openformula-medium-1.4/verification-cases.tsv`
 
 ```tsv
-# ID	Function	Formula	Expected	ODF_Section	Reason
-V.CEIL.001	CEILING	=CEILING(4.2)	5	§6.17.2	Default significance +1 for positive
-V.CEIL.002	CEILING	=CEILING(-4.2)	-4	§6.17.2	Default significance -1 for negative
-V.CEIL.003	CEILING	=CEILING(4.2;)	5	§6.17.2	Empty significance → default +1
-V.CEIL.004	CEILING	=CEILING(-4.2;)	-4	§6.17.2	Empty significance → default -1
-V.CEIL.005	CEILING	=CEILING(4.2;2)	6	§6.17.2	Explicit significance
-V.CEIL.006	CEILING	=CEILING(-4.2;2)	#ERR	§6.17.2	Different signs, no Mode
-V.CEIL.007	CEILING	=CEILING(-4.2;-2)	-4	§6.17.2	Same sign negative
-V.CEIL.008	CEILING	=CEILING(-4.2;-2;1)	-6	§6.17.2	Mode non-zero
-V.CEIL.009	CEILING	=CEILING(4.2;0)	0	§6.17.2	Zero significance
-V.CEIL.010	CEILING	=CEILING(0;5)	0	§6.17.2	Zero number
+# ID Function Formula Expected ODF_Section Reason
+V.CEIL.001 CEILING =CEILING(4.2) 5 §6.17.1 Default significance +1 for positive
+V.CEIL.002 CEILING =CEILING(-4.2) -4 §6.17.1 Default significance -1 for negative
+V.CEIL.003 CEILING =CEILING(4.2;) #ERR §6.17.1 Trailing empty parameter refused by the compiler (Err:511); the spec describes empty only as ;;
+V.CEIL.004 CEILING =CEILING(-4.2;) #ERR §6.17.1 Trailing empty parameter refused by the compiler (Err:511); the spec describes empty only as ;;
+V.CEIL.005 CEILING =CEILING(4.2;2) 6 §6.17.1 Explicit significance
+V.CEIL.006 CEILING =CEILING(-4.2;2) #ERR §6.17.1 Different signs, no Mode
+V.CEIL.007 CEILING =CEILING(-4.2;-2) -4 §6.17.1 Same sign negative
+V.CEIL.008 CEILING =CEILING(-4.2;-2;1) -6 §6.17.1 Mode non-zero
+V.CEIL.009 CEILING =CEILING(4.2;0) 0 §6.17.1 Zero significance
+V.CEIL.010 CEILING =CEILING(0;5) 0 §6.17.1 Zero number
 
-V.FLOOR.001	FLOOR	=FLOOR(4.2)	4	§6.17.3	Default significance +1
-V.FLOOR.002	FLOOR	=FLOOR(-4.2)	-5	§6.17.3	Default significance -1
-V.FLOOR.003	FLOOR	=FLOOR(4.2;)	4	§6.17.3	Empty significance → default
-V.FLOOR.004	FLOOR	=FLOOR(-4.2;)	-5	§6.17.3	Empty significance → default
-V.FLOOR.005	FLOOR	=FLOOR(4.2;2)	4	§6.17.3	Explicit significance
-V.FLOOR.006	FLOOR	=FLOOR(-4.2;2)	#ERR	§6.17.3	Different signs, no Mode
-V.FLOOR.007	FLOOR	=FLOOR(-4.2;-2)	-6	§6.17.3	Same sign negative
-V.FLOOR.008	FLOOR	=FLOOR(-4.2;-2;1)	-4	§6.17.3	Mode non-zero
-V.FLOOR.009	FLOOR	=FLOOR(4.2;0)	0	§6.17.3	Zero significance
-V.FLOOR.010	FLOOR	=FLOOR(0;5)	0	§6.17.3	Zero number
+V.FLOOR.001 FLOOR =FLOOR(4.2) 4 §6.17.3 Default significance +1
+V.FLOOR.002 FLOOR =FLOOR(-4.2) -5 §6.17.3 Default significance -1
+V.FLOOR.003 FLOOR =FLOOR(4.2;) #ERR §6.17.3 Trailing empty parameter refused by the compiler (Err:511); the spec describes empty only as ;;
+V.FLOOR.004 FLOOR =FLOOR(-4.2;) #ERR §6.17.3 Trailing empty parameter refused by the compiler (Err:511); the spec describes empty only as ;;
+V.FLOOR.005 FLOOR =FLOOR(4.2;2) 4 §6.17.3 Explicit significance
+V.FLOOR.006 FLOOR =FLOOR(-4.2;2) #ERR §6.17.3 Different signs, no Mode
+V.FLOOR.007 FLOOR =FLOOR(-4.2;-2) -6 §6.17.3 Same sign negative
+V.FLOOR.008 FLOOR =FLOOR(-4.2;-2;1) -4 §6.17.3 Mode non-zero
+V.FLOOR.009 FLOOR =FLOOR(4.2;0) 0 §6.17.3 Zero significance
+V.FLOOR.010 FLOOR =FLOOR(0;5) 0 §6.17.3 Zero number
 
-V.MROUND.001	MROUND	=MROUND(5;2)	6	§6.17.4	Positive halfway (2.5) → 6
-V.MROUND.002	MROUND	=MROUND(-5;2)	-6	§6.17.4	Negative halfway (-2.5) → -6
-V.MROUND.003	MROUND	=MROUND(2.5;1)	3	§6.17.4	Positive halfway
-V.MROUND.004	MROUND	=MROUND(-2.5;1)	-3	§6.17.4	Negative halfway
-V.MROUND.005	MROUND	=MROUND(3;2)	4	§6.17.4	Non-halfway 1.5 → 4
-V.MROUND.006	MROUND	=MROUND(7;2)	8	§6.17.4	Halfway 3.5 → 8
-V.MROUND.007	MROUND	=MROUND(1.5;1)	2	§6.17.4	Halfway 1.5
-V.MROUND.008	MROUND	=MROUND(-1.5;1)	-2	§6.17.4	Halfway -1.5
-V.MROUND.009	MROUND	=MROUND(0;5)	0	§6.17.4	Zero number
-V.MROUND.010	MROUND	=MROUND(5;0)	0	§6.17.4	Zero multiple
-V.MROUND.011	MROUND	=MROUND(5;-2)	#ERR	§6.17.4	Different signs
-V.MROUND.012	MROUND	=MROUND(-5;-2)	-6	§6.17.4	Same sign negative
+V.MROUND.001 MROUND =MROUND(5;2) 6 §6.17.4 Positive halfway (2.5) → 6
+V.MROUND.002 MROUND =MROUND(-5;2) -6 §6.17.4 Negative halfway (-2.5) → -6
+V.MROUND.003 MROUND =MROUND(2.5;1) 3 §6.17.4 Positive halfway
+V.MROUND.004 MROUND =MROUND(-2.5;1) -3 §6.17.4 Negative halfway
+V.MROUND.005 MROUND =MROUND(3;2) 4 §6.17.4 Non-halfway 1.5 → 4
+V.MROUND.006 MROUND =MROUND(7;2) 8 §6.17.4 Halfway 3.5 → 8
+V.MROUND.007 MROUND =MROUND(1.5;1) 2 §6.17.4 Halfway 1.5
+V.MROUND.008 MROUND =MROUND(-1.5;1) -2 §6.17.4 Halfway -1.5
+V.MROUND.009 MROUND =MROUND(0;5) 0 §6.17.4 Zero number
+V.MROUND.010 MROUND =MROUND(5;0) 0 §6.17.4 Zero multiple
+V.MROUND.011 MROUND =MROUND(5;-2) #ERR §6.17.4 Different signs
+V.MROUND.012 MROUND =MROUND(-5;-2) -6 §6.17.4 Same sign negative
 ```
 
 ---
@@ -199,7 +221,7 @@ void ScInterpreter::ScCeil()
         double fVal = GetDouble();  // Number (first/popped last)
         double fDec;
         sal_Bool bAbs = sal_False;
-        
+
         if ( nParamCount >= 3 )
         {
             bAbs = GetBool();  // Mode
@@ -216,11 +238,11 @@ void ScInterpreter::ScCeil()
             // Default significance = sign of fVal
             fDec = (fVal >= 0.0) ? 1.0 : -1.0;
         }
-        
+
         // Handle explicit empty significance (svMissing → 0.0 from GetDouble)
         // Need to check stack type BEFORE calling GetDouble for significance
         // This requires refactoring to peek at stack type
-        
+
         if ( fDec == 0.0 )
             PushInt(0);
         else if (fVal*fDec < 0.0)
@@ -248,13 +270,16 @@ Same structure as CEILING, with Floor/Ceil logic swapped.
 
 ## Build & Test Strategy
 
+Runtime verification of the CEILING/FLOOR change was run on 2026-12-07 on a Linux arm64 build; it is covered by the `CEILING.*` and `FLOOR.*` rows of `test/odf-validate/calcval-cases14.tsv` and by `test/odf-validate/ceiling_rt.py`. The options below are the original plan.
+
 ### Linux Build Workaround (GCC 15.2 ABI Issue)
 
 The `libsot.so` linker failure is due to C++ ABI incompatibility. Options:
 
 1. **Build only `scaddins` and `sc` modules** (avoid `libsot`):
+
    ```bash
-   cd /home/pedro/projects/aoo
+   # from the repo root
    ./autogen.sh --disable-randr-link --disable-gconf --without-junit \
        --enable-build-opensymbol --disable-odk --disable-postgresql-sdbc \
        --disable-python --disable-scripting-beanshell --disable-scripting-javascript
@@ -268,8 +293,10 @@ The `libsot.so` linker failure is due to C++ ABI incompatibility. Options:
 ### FreeBSD Verification Instructions
 
 Once Linux build succeeds:
+
 1. Copy built `libsc.so`, `libscaddins.so`, `libanalysislo.so` to FreeBSD
 2. Run `calcval.py` with verification cases:
+
    ```bash
    python3 test/odf-validate/calcval.py \
        --cases audit/openformula-medium-1.4/verification-cases.tsv \

@@ -1,12 +1,36 @@
 #!/usr/bin/env python3
+#**************************************************************
+#
+#  Licensed to the Apache Software Foundation (ASF) under one
+#  or more contributor license agreements.  See the NOTICE file
+#  distributed with this work for additional information
+#  regarding copyright ownership.  The ASF licenses this file
+#  to you under the Apache License, Version 2.0 (the
+#  "License"); you may not use this file except in compliance
+#  with the License.  You may obtain a copy of the License at
+#
+#    http://www.apache.org/licenses/LICENSE-2.0
+#
+#  Unless required by applicable law or agreed to in writing,
+#  software distributed under the License is distributed on an
+#  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+#  KIND, either express or implied.  See the License for the
+#  specific language governing permissions and limitations
+#  under the License.
+#
+#**************************************************************
+
 """
 Generate initial function inventory for Medium Group audit.
 """
 import csv
+import pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 # Read Small Group functions
 small_group_funcs = set()
-with open('/home/pedro/projects/aoo/odf_docs/openformula-small-group-1.4.tsv', 'r') as f:
+with open(ROOT / "odf_docs" / "openformula-small-group-1.4.tsv", 'r') as f:
     reader = csv.reader(f, delimiter='\t')
     for row in reader:
         if row and row[0].startswith('SG-FN'):
@@ -16,7 +40,7 @@ print(f"Small Group functions: {len(small_group_funcs)}")
 
 # Read full function inventory
 funcs = []
-with open('/home/pedro/projects/aoo/odf_docs/openformula-functions.tsv', 'r') as f:
+with open(ROOT / "odf_docs" / "openformula-functions.tsv", 'r') as f:
     reader = csv.reader(f, delimiter='\t')
     header = next(reader)
     for row in reader:
@@ -44,14 +68,14 @@ small_count = sum(1 for f in funcs if f['IsSmallGroup'])
 print(f"Small Group in inventory: {small_count}")
 
 # Write initial inventory with required columns
-with open('/home/pedro/projects/aoo/audit/openformula-medium-1.4/function-inventory.tsv', 'w', newline='') as f:
+with open(ROOT / "audit" / "openformula-medium-1.4" / "function-inventory.tsv", 'w', newline='') as f:
     writer = csv.writer(f, delimiter='\t')
     writer.writerow([
         'function', 'odf_section', 'implementation_path', 'implementation_symbol',
         'parser_mapping', 'addin_registration', 'parameter_audit', 'conversion_audit',
         'error_audit', 'existing_tests', 'help', 'status', 'notes'
     ])
-    
+
     for func in funcs:
         # Determine ODF section from notes or known mappings
         odf_section = ''
@@ -62,7 +86,7 @@ with open('/home/pedro/projects/aoo/audit/openformula-medium-1.4/function-invent
             match = re.search(r'§([\d.]+)', notes)
             if match:
                 odf_section = match.group(1)
-        
+
         # Determine group
         if func['IsSmallGroup']:
             group = 'Small'
@@ -110,7 +134,7 @@ with open('/home/pedro/projects/aoo/audit/openformula-medium-1.4/function-invent
             group = 'Medium'
         else:
             group = 'Large'
-        
+
         status = 'IMPLEMENTED_UNREVIEWED'
         if func['IsSmallGroup']:
             status = 'IMPLEMENTED_UNREVIEWED'  # Small Group already audited but semantics unverified
@@ -120,7 +144,7 @@ with open('/home/pedro/projects/aoo/audit/openformula-medium-1.4/function-invent
             status = 'IMPLEMENTED_UNREVIEWED'
         elif func['Status'] == 'IMPLEMENTED':
             status = 'IMPLEMENTED_UNREVIEWED'
-        
+
         # Extract implementation path and symbol
         impl_path = func['SourceFile_Implementation']
         impl_symbol = ''
@@ -132,7 +156,7 @@ with open('/home/pedro/projects/aoo/audit/openformula-medium-1.4/function-invent
             parts = impl_path.split('(')
             impl_path = parts[0]
             impl_symbol = parts[1].rstrip(')')
-        
+
         writer.writerow([
             func['Function'],
             odf_section,

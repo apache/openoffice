@@ -1,3 +1,22 @@
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one
+ or more contributor license agreements.  See the NOTICE file
+ distributed with this work for additional information
+ regarding copyright ownership.  The ASF licenses this file
+ to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance
+ with the License.  You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing,
+ software distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ KIND, either express or implied.  See the License for the
+ specific language governing permissions and limitations
+ under the License.
+-->
+
 # Complex Function Error Semantics — Remediation Proposal
 
 ## Baseline
@@ -41,6 +60,7 @@
 ### UNO Exception Mapping
 
 Current caught exceptions in `addincol.cxx:1566-1585`:
+
 - `IllegalArgumentException` → `errIllegalArgument` (#VALUE!)
 - `NoConvergenceException` → `errNoConvergence`
 - Generic `Exception` → `errNoValue`
@@ -129,6 +149,7 @@ catch(lang::IllegalArgumentException&)
 ```
 
 **Advantages:**
+
 - Single file change (`addincol.cxx`)
 - No UNO IDL changes
 - No complex function modifications
@@ -136,6 +157,7 @@ catch(lang::IllegalArgumentException&)
 - Backward compatible
 
 **Disadvantages:**
+
 - Hardcoded function name list
 - `addincol.cxx` is core Calc code, not AddIn-specific
 
@@ -152,6 +174,7 @@ Each method catches and re-throws with correct exception type. But UNO doesn't h
 2. **In `addincol.cxx`:** Catch the derived exception and map to correct error code.
 
 **New Exception Class (in analysishelper.hxx):**
+
 ```cpp
 namespace com { namespace sun { namespace star { namespace sheet {
     class ComplexErrorException : public lang::IllegalArgumentException
@@ -166,6 +189,7 @@ namespace com { namespace sun { namespace star { namespace sheet {
 ```
 
 **In analysis.cxx:**
+
 ```cpp
 #include "analysishelper.hxx"
 
@@ -200,6 +224,7 @@ STRING SAL_CALL AnalysisAddIn::getImln( const STRING& aNum )
 ```
 
 **In addincol.cxx (lines 1576-1585):**
+
 ```cpp
 catch(reflection::InvocationTargetException& rWrapped)
 {
@@ -225,6 +250,7 @@ catch(reflection::InvocationTargetException& rWrapped)
 ```
 
 **Files to Modify:**
+
 1. `main/scaddins/source/analysis/analysishelper.hxx` — Add `ComplexErrorException` class
 2. `main/scaddins/source/analysis/analysis.cxx` — Wrap each method with try/catch
 3. `main/sc/source/core/tool/addincol.cxx` — Add catch for `ComplexErrorException`

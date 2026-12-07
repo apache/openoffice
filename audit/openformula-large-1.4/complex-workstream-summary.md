@@ -1,3 +1,22 @@
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one
+ or more contributor license agreements.  See the NOTICE file
+ distributed with this work for additional information
+ regarding copyright ownership.  The ASF licenses this file
+ to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance
+ with the License.  You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing,
+ software distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ KIND, either express or implied.  See the License for the
+ specific language governing permissions and limitations
+ under the License.
+-->
+
 # Workstream A: Complex Function Error Semantics — Summary
 
 ## Baseline
@@ -97,6 +116,7 @@ xltools.cxx:219 maps errIllegalArgument → EXC_ERR_VALUE (#VALUE!)
 ```
 
 **No code path distinguishes:**
+
 - Domain errors (log(0), sqrt(negative), 0^neg) → should be `#NUM!`
 - Division by zero (IMDIV by 0) → should be `#DIV/0!`
 - Invalid argument syntax → correctly `#VALUE!`
@@ -108,6 +128,7 @@ xltools.cxx:219 maps errIllegalArgument → EXC_ERR_VALUE (#VALUE!)
 ### Minimal Fix: Exception Translation in AddIn Layer
 
 **Files to Modify (3):**
+
 1. `main/scaddins/source/analysis/analysishelper.hxx` — Add `ComplexErrorException` class
 2. `main/scaddins/source/analysis/analysis.cxx` — Wrap each method with try/catch
 3. `main/sc/source/core/tool/addincol.cxx` — Catch and map `ComplexErrorException`
@@ -115,6 +136,7 @@ xltools.cxx:219 maps errIllegalArgument → EXC_ERR_VALUE (#VALUE!)
 **Lines of Code:** ~150 added
 
 **Approach:**
+
 1. Define `ComplexErrorException` with `ErrorType { DomainError, DivisionByZero }`
 2. Each AddIn method catches `IllegalArgumentException` and re-throws typed exception
 3. `addincol.cxx` catches typed exception and maps to `errDivisionByZero` or `errIllegalFPOperation`
@@ -130,6 +152,7 @@ xltools.cxx:219 maps errIllegalArgument → EXC_ERR_VALUE (#VALUE!)
 | `complex-error-tests.tsv` | 78 | Ready for runtime execution |
 
 **Breakdown:**
+
 - 18 Confirmed Deviation cases (require fix verification)
 - 55 Valid Complex Math cases (regression protection)
 - 5 Edge/Boundary cases (0^0, 0^neg, etc.)

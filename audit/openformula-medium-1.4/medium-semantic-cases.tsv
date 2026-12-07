@@ -1,23 +1,23 @@
 # Medium Group Semantic Test Cases (Proposed)
 # Format: ID<TAB>Function<TAB>Formula<TAB>Expected<TAB>ODF_Section<TAB>Reason<TAB>UNO_Eval<TAB>ODS_Interchange
 
-MG.CEIL.001	CEILING	=CEILING(4.2)	5	§6.17.2	Default significance for positive number (+1)	TRUE	TRUE
-MG.CEIL.002	CEILING	=CEILING(-4.2)	-4	§6.17.2	Default significance for negative number (-1)	TRUE	TRUE
-MG.CEIL.003	CEILING	=CEILING(4.2;)	5	§6.17.2	Empty significance defaults to +1	TRUE	TRUE
-MG.CEIL.004	CEILING	=CEILING(-4.2;)	-4	§6.17.2	Empty significance defaults to -1	TRUE	TRUE
-MG.CEIL.005	CEILING	=CEILING(4.2;2)	6	§6.17.2	Explicit significance, positive	TRUE	TRUE
-MG.CEIL.006	CEILING	=CEILING(-4.2;2)	#ERR	§6.17.2	Different signs, no Mode → Error	TRUE	TRUE
-MG.CEIL.007	CEILING	=CEILING(-4.2;-2)	-4	§6.17.2	Same sign, negative	TRUE	TRUE
-MG.CEIL.008	CEILING	=CEILING(-4.2;-2;1)	-6	§6.17.2	Mode non-zero, negative number/significance	TRUE	TRUE
-MG.CEIL.009	CEILING	=CEILING(4.2;-2)	#ERR	§6.17.2	Different signs → Error	TRUE	TRUE
-MG.CEIL.010	CEILING	=CEILING(0;5)	0	§6.17.2	Zero number	TRUE	TRUE
-MG.CEIL.011	CEILING	=CEILING(4.2;0)	0	§6.17.2	Zero significance → 0	TRUE	TRUE
-MG.CEIL.012	CEILING	=CEILING(NA();2)	#N/A	§6.17.2	Error propagation	TRUE	TRUE
+MG.CEIL.001	CEILING	=CEILING(4.2)	5	§6.17.1	Default significance for positive number (+1)	TRUE	TRUE
+MG.CEIL.002	CEILING	=CEILING(-4.2)	-4	§6.17.1	Default significance for negative number (-1)	TRUE	TRUE
+MG.CEIL.003	CEILING	=CEILING(4.2;)	#ERR	§6.17.1	Trailing empty parameter refused by the compiler (Err:511); the spec describes empty only as ;;	TRUE	TRUE
+MG.CEIL.004	CEILING	=CEILING(-4.2;)	#ERR	§6.17.1	Trailing empty parameter refused by the compiler (Err:511); the spec describes empty only as ;;	TRUE	TRUE
+MG.CEIL.005	CEILING	=CEILING(4.2;2)	6	§6.17.1	Explicit significance, positive	TRUE	TRUE
+MG.CEIL.006	CEILING	=CEILING(-4.2;2)	#ERR	§6.17.1	Different signs, no Mode → Error	TRUE	TRUE
+MG.CEIL.007	CEILING	=CEILING(-4.2;-2)	-4	§6.17.1	Same sign, negative	TRUE	TRUE
+MG.CEIL.008	CEILING	=CEILING(-4.2;-2;1)	-6	§6.17.1	Mode non-zero, negative number/significance	TRUE	TRUE
+MG.CEIL.009	CEILING	=CEILING(4.2;-2)	#ERR	§6.17.1	Different signs → Error	TRUE	TRUE
+MG.CEIL.010	CEILING	=CEILING(0;5)	0	§6.17.1	Zero number	TRUE	TRUE
+MG.CEIL.011	CEILING	=CEILING(4.2;0)	0	§6.17.1	Zero significance → 0	TRUE	TRUE
+MG.CEIL.012	CEILING	=CEILING(NA();2)	#N/A	§6.17.1	Error propagation	TRUE	TRUE
 
 MG.FLOOR.001	FLOOR	=FLOOR(4.2)	4	§6.17.3	Default significance for positive number (+1)	TRUE	TRUE
 MG.FLOOR.002	FLOOR	=FLOOR(-4.2)	-5	§6.17.3	Default significance for negative number (-1)	TRUE	TRUE
-MG.FLOOR.003	FLOOR	=FLOOR(4.2;)	4	§6.17.3	Empty significance defaults to +1	TRUE	TRUE
-MG.FLOOR.004	FLOOR	=FLOOR(-4.2;)	-5	§6.17.3	Empty significance defaults to -1	TRUE	TRUE
+MG.FLOOR.003	FLOOR	=FLOOR(4.2;)	#ERR	§6.17.3	Trailing empty parameter refused by the compiler (Err:511); the spec describes empty only as ;;	TRUE	TRUE
+MG.FLOOR.004	FLOOR	=FLOOR(-4.2;)	#ERR	§6.17.3	Trailing empty parameter refused by the compiler (Err:511); the spec describes empty only as ;;	TRUE	TRUE
 MG.FLOOR.005	FLOOR	=FLOOR(4.2;2)	4	§6.17.3	Explicit significance, positive	TRUE	TRUE
 MG.FLOOR.006	FLOOR	=FLOOR(-4.2;2)	#ERR	§6.17.3	Different signs, no Mode → Error	TRUE	TRUE
 MG.FLOOR.007	FLOOR	=FLOOR(-4.2;-2)	-6	§6.17.3	Same sign, negative	TRUE	TRUE

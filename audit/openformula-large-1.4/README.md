@@ -1,8 +1,27 @@
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one
+ or more contributor license agreements.  See the NOTICE file
+ distributed with this work for additional information
+ regarding copyright ownership.  The ASF licenses this file
+ to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance
+ with the License.  You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing,
+ software distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ KIND, either express or implied.  See the License for the
+ specific language governing permissions and limitations
+ under the License.
+-->
+
 # OpenFormula 1.4 Large Group Semantic Audit
 
 ## Baseline
 
-- **Repository:** https://github.com/apache/openoffice
+- **Repository:** <https://github.com/apache/openoffice>
 - **Branch:** `openformula`
 - **Baseline Commit (Task Preparation):** `54855ef73184fb6173004c3b730cd372e16fff91`
 - **Current HEAD:** `54855ef73184fb6173004c3b730cd372e16fff91` (matches task preparation)
@@ -12,20 +31,23 @@
 ## Prior Audit Artifacts (Validated and Carried Forward)
 
 ### Small Group Audit (`odf_docs/`)
+
 - `openformula-small-group-1.4.tsv` — 149 requirements (110 functions + syntax/limits)
 - `openformula-small-group-semantic-audit.md` — Detailed semantic findings (F.1–F.4)
 - `openformula-small-group-semantic-gaps.tsv` — 20 gaps identified
 
 ### Medium Group Audit (`audit/openformula-medium-1.4/`)
+
 - **Medium-audit-report.md** — 272 functions (110 Small + 162 Additional)
 - **Key Findings:**
-  - CEILING/FLOOR: Optional Significance FIXED (Commit 1ec16759c1)
+  - CEILING/FLOOR: Optional Significance FIXED (Commit 1ec16759c1); runtime verified on 2026-12-07 on a Linux arm64 build (`CEILING.*` and `FLOOR.*` rows of `test/odf-validate/calcval-cases14.tsv`, `test/odf-validate/ceiling_rt.py`)
   - MROUND: COMPLIANT (RoundingMode_Corrected = round-half-up)
   - 2 FIXED, ~25 LIKELY DEVIATIONS, ~160 SOURCE SUPPORT ONLY, ~71 NO ISSUE
-  - **Compiler Gap:** Explicit empty trailing args (`CEILING(4.2;)`) need FormulaMissingToken
+  - **Trailing empty args:** `CEILING(4.2;)` is refused by the compiler (Err:511); the spec describes an empty Significance only as `;;`, so this is not a gap
   - **Inherited Blockers:** INDEX row-vector, COUNTA/COUNTBLANK, Basic Limits, Criteria syntax
 
 ### Recent Production Changes (Post-Medium Audit)
+
 - **Commit 1ec16759c1:** CEILING/FLOOR interpreter fix — `MustHaveParamCount(1,3)` with sign-dependent default
 - **Commit 54855ef731:** Medium audit artifacts added
 
@@ -62,8 +84,8 @@ Per ODF 1.4 Part 4 §2.3.4, **Large Group** = Medium Group + additional requirem
 ## Limitations
 
 - No AOO build tree available (GCC 15.2 C++ ABI incompatibility with `libsot.so`)
-- Runtime semantic verification blocked
-- No LibreOffice source inspection per constraints
+- Runtime semantic verification blocked (exception: the CEILING/FLOOR change, verified on 2026-12-07 on a Linux arm64 build)
+- No source inspection of other office suites per constraints
 - Implementation-defined behavior documented but not treated as defect
 - Legacy compatibility behavior (e.g., INDEX row-vector) noted as known deviation
 

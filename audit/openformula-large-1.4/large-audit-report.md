@@ -1,8 +1,27 @@
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one
+ or more contributor license agreements.  See the NOTICE file
+ distributed with this work for additional information
+ regarding copyright ownership.  The ASF licenses this file
+ to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance
+ with the License.  You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing,
+ software distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ KIND, either express or implied.  See the License for the
+ specific language governing permissions and limitations
+ under the License.
+-->
+
 # OpenFormula 1.4 Large Group Semantic Audit — Final Report
 
 ## Baseline
 
-- **Repository:** https://github.com/apache/openoffice
+- **Repository:** <https://github.com/apache/openoffice>
 - **Branch:** `openformula`
 - **Baseline Commit:** `54855ef73184fb6173004c3b730cd372e16fff91`
 - **HEAD Date:** 2026-12-06 22:39:33 -0500
@@ -13,11 +32,11 @@
 | Audit | Location | Key Findings |
 |---|---|---|
 | Small Group | `odf_docs/` | 110 functions, 20 gaps (INDEX row-vector, COUNTA/COUNTBLANK, Basic Limits, etc.) |
-| Medium Group | `audit/openformula-medium-1.4/` | 272 functions (110+162), CEILING/FLOOR FIXED, MROUND COMPLIANT, compiler gap for empty trailing args |
+| Medium Group | `audit/openformula-medium-1.4/` | 272 functions (110+162), CEILING/FLOOR FIXED, MROUND COMPLIANT |
 
 ## Overall Assessment
 
-**Large Group conformance: NOT CERTIFIED**
+Large Group conformance: **NOT CERTIFIED**
 
 AOO has source-level implementation presence for all 281 audited functions (103 Small + 132 Medium + 46 Large-only), but **semantic correctness is largely unverified at runtime** due to build environment constraints (GCC 15.2 C++ ABI incompatibility).
 
@@ -38,6 +57,7 @@ AOO has source-level implementation presence for all 281 audited functions (103 
 ## 1. Does AOO have source-level implementation support for every Large Group function?
 
 **YES** — All 46 Large-only functions have:
+
 - Opcode defined in `compiler.hrc` / `opcode.hxx`
 - Implementation in `interpr*.cxx` or Analysis AddIn (`analysis.cxx`)
 - Dispatch in `interpr4.cxx`
@@ -51,6 +71,7 @@ AOO has source-level implementation presence for all 281 audited functions (103 
 ## 2. Which Large-only functions are missing?
 
 **NONE** — All 46 Large-only functions from the ODF 1.4 §2.3.4 normative list are present in source:
+
 - Mathematical: ACOSH, ACOT, ACOTH, ASINH, ATANH, COSH, COT, COTH, CSC, CSCH, SEC, SECH, SIGN, SINH, TANH, COMBIN, COMBINA
 - Statistical: B, COUNTIFS, FDIST, FINV, GAUSS, MAXA, MINA, PERMUT, PERMUTATIONA, PHI, PROB, VARPA
 - Financial: AMORLINC, CUMIPMT, CUMPRINC, DB, EFFECT, FVSCHEDULE, IPMT, ISPMT, MIRR, NOMINAL, PDURATION, PPMT, PRICEDISC, RRI, VDB
@@ -78,7 +99,7 @@ AOO has source-level implementation presence for all 281 audited functions (103 
 
 ## 5. Does AOO implement complex numbers according to §4.4?
 
-**YES — SOURCE SUPPORT FOUND**
+Answer: **YES — SOURCE SUPPORT FOUND**
 
 | Aspect | Status |
 |---|---|
@@ -89,6 +110,7 @@ AOO has source-level implementation presence for all 281 audited functions (103 
 | Branch cuts | ✅ Uses C++ `std::complex` (standard library) |
 
 **Gaps:**
+
 - Domain errors (log(0), div/0) return INF/NaN strings, not ODF error types (`#NUM!`, `#DIV/0!`)
 - No complex number cell type (stored as strings)
 - No array of complex numbers
@@ -109,7 +131,7 @@ AOO has source-level implementation presence for all 281 audited functions (103 
 
 ## 7. Are sheet-local named expressions implemented with correct scope?
 
-**YES — SOURCE SUPPORT FOUND**
+Answer: **YES — SOURCE SUPPORT FOUND**
 
 | Aspect | Status |
 |---|---|
@@ -123,6 +145,7 @@ AOO has source-level implementation presence for all 281 audited functions (103 
 | Import/export (ODS) | ✅ ODS filter handles |
 
 **Gaps:**
+
 - External local name syntax (`'file.ods'#$Sheet.LocalName`) unverified
 - Circular name references: detection unverified
 
@@ -130,7 +153,7 @@ AOO has source-level implementation presence for all 281 audited functions (103 
 
 ## 8. Are external named expressions implemented?
 
-**YES — SOURCE SUPPORT FOUND**
+Answer: **YES — SOURCE SUPPORT FOUND**
 
 | Aspect | Status |
 |---|---|
@@ -148,7 +171,7 @@ AOO has source-level implementation presence for all 281 audited functions (103 
 
 | Issue | Origin | Status | Blocks Large? |
 |---|---|---|---|
-| CEILING/FLOOR optional Significance | Medium | **FIXED** (commit 1ec16759c1) | No |
+| CEILING/FLOOR optional Significance | Medium | **FIXED** (commit 1ec16759c1); runtime verified on 2026-12-07 on a Linux arm64 build | No |
 | MROUND rounding | Medium | **COMPLIANT** (verified) | No |
 | INDEX row-vector (`INDEX(H1:L1;3)`) | Small | **DEVIATION** | Yes — affects array INDEX, multi-area |
 | COUNTA/COUNTBLANK empty string `""` | Small | **IMPL-DEFINED** | Yes — affects statistical functions |
@@ -157,38 +180,44 @@ AOO has source-level implementation presence for all 281 audited functions (103 
 | DATE pre-1583 | Small/Medium | **IMPL-DEFINED** | Yes — financial date calc |
 | Statistical distribution accuracy | Medium | **UNVERIFIED** | Yes — FDIST, FINV, etc. |
 | Financial day-count conventions | Medium | **UNVERIFIED** | Yes — Large financial functions |
-| Compiler empty trailing args (`CEILING(4.2;)`) | Medium | **COMPILER GAP** | Yes — CEILING/FLOOR explicit empty |
+| Trailing empty arg (`CEILING(4.2;)`) | Medium | **NOT A GAP** — refused by the compiler (Err:511); the spec describes an empty Significance only as `;;` | No |
+
+xls export of CEILING/FLOOR (open item for this change): a 1-argument CEILING/FLOOR used to be saved to .xls as `=NA()`. It is now saved with Significance 1. An empty Significance (`;;`) is still saved as an empty argument and reloads unchanged (`CEILING(-4.2;;1)` reloads as `CEILING(-4.2;;1)` = -5). On reloading the xls in AOO, the xls import adds Mode 1 to the 1-argument form, so a negative Number gives Err:502.
 
 ---
 
 ## 10. Recommended Correction Order
 
 ### Phase 1 — Runtime Verification Infrastructure (Prerequisite)
+
 1. **Resolve GCC 15.2 C++ ABI build blocker** — Enable runtime testing
 2. **Build minimal `sc` + `scaddins` modules** — Verify interpreter and AddIn
 
 ### Phase 2 — Runtime Verification of Prior Fixes
-3. **Run CEILING/FLOOR verification cases** (32 cases from Medium audit)
-4. **Confirm MROUND compliance** at runtime
+
+1. **CEILING/FLOOR verification** — run on 2026-12-07 on a Linux arm64 build; covered by the `CEILING.*` and `FLOOR.*` rows of `test/odf-validate/calcval-cases14.tsv` and by `test/odf-validate/ceiling_rt.py`
+2. **Confirm MROUND compliance** at runtime
 
 ### Phase 3 — Large-Only Function Runtime Verification
-5. **Complex numbers** — 30 test cases (branch cuts, domain errors, zero parts)
-6. **Inline arrays** — 16 cases (constant, non-constant, nested, references)
-6. **Array formulas** — 8 cases (broadcasting, scalar expansion, dynamic)
-7. **Large-only functions** — 46 functions × 3 cases each (normal, edge, error)
+
+1. **Complex numbers** — 30 test cases (branch cuts, domain errors, zero parts)
+2. **Inline arrays** — 16 cases (constant, non-constant, nested, references)
+3. **Array formulas** — 8 cases (broadcasting, scalar expansion, dynamic)
+4. **Large-only functions** — 46 functions × 3 cases each (normal, edge, error)
 
 ### Phase 4 — Syntax/Type Feature Verification
-8. **Inline arrays (non-constant)** — Implement §7.3 if missing
-9. **Broadcasting** — Implement scalar + array → array per §3.3
-10. **Automatic intersection edge cases** — Multi-intersection, position outside
-11. **External named expressions** — Missing doc, invalid names, recalc
-12. **Sheet-local names** — External interaction, circular refs
+
+1. **Inline arrays (non-constant)** — Implement §7.3 if missing
+2. **Broadcasting** — Implement scalar + array → array per §3.3
+3. **Automatic intersection edge cases** — Multi-intersection, position outside
+4. **External named expressions** — Missing doc, invalid names, recalc
+5. **Sheet-local names** — External interaction, circular refs
 
 ### Phase 5 — Inherited Blocker Resolution
-13. **INDEX row-vector** — Fix `bRowArray` shortcut per ODF 1.4
-14. **Basic Limits** — Runtime verification of all limits
-15. **Criteria syntax** — Database function criteria verification
-16. **Compiler empty trailing args** — Insert `FormulaMissingToken` for CEILING/FLOOR
+
+1. **INDEX row-vector** — Fix `bRowArray` shortcut per ODF 1.4
+2. **Basic Limits** — Runtime verification of all limits
+3. **Criteria syntax** — Database function criteria verification
 
 ---
 
@@ -218,6 +247,7 @@ AOO has **complete source-level implementation** for all Large Group requirement
 4. **No ODS interchange tests** exist for Large-specific features
 
 **The minimum path to Large Group conformance claim:**
+
 1. Fix build environment
 2. Complete runtime verification of all 281 functions
 3. Resolve 10+ inherited blockers

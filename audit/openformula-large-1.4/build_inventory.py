@@ -1,4 +1,25 @@
 #!/usr/bin/env python3
+#**************************************************************
+#
+#  Licensed to the Apache Software Foundation (ASF) under one
+#  or more contributor license agreements.  See the NOTICE file
+#  distributed with this work for additional information
+#  regarding copyright ownership.  The ASF licenses this file
+#  to you under the Apache License, Version 2.0 (the
+#  "License"); you may not use this file except in compliance
+#  with the License.  You may obtain a copy of the License at
+#
+#    http://www.apache.org/licenses/LICENSE-2.0
+#
+#  Unless required by applicable law or agreed to in writing,
+#  software distributed under the License is distributed on an
+#  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+#  KIND, either express or implied.  See the License for the
+#  specific language governing permissions and limitations
+#  under the License.
+#
+#**************************************************************
+
 """
 Build Large Group function inventory by reconciling:
 1. Small Group functions (110) - from odf_docs/openformula-small-group-1.4.tsv
@@ -10,6 +31,9 @@ Output: large-function-inventory.tsv with classification for each function.
 """
 
 import csv
+import pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 # 1. Small Group functions (110)
 small_group = set([
@@ -97,7 +121,7 @@ medium_group = small_group.union(medium_additional)
 
 # 3. Full function inventory
 all_functions = []
-with open('/home/pedro/projects/aoo/odf_docs/openformula-functions.tsv', 'r') as f:
+with open(ROOT / "odf_docs" / "openformula-functions.tsv", 'r') as f:
     reader = csv.reader(f, delimiter='\t')
     header = next(reader)
     for row in reader:
@@ -127,7 +151,7 @@ large_only = large_only - operators_and_special - legacy_aliases
 
 # Now classify each function
 func_info = {}
-with open('/home/pedro/projects/aoo/odf_docs/openformula-functions.tsv', 'r') as f:
+with open(ROOT / "odf_docs" / "openformula-functions.tsv", 'r') as f:
     reader = csv.reader(f, delimiter='\t')
     header = next(reader)
     for row in reader:
@@ -146,7 +170,7 @@ with open('/home/pedro/projects/aoo/odf_docs/openformula-functions.tsv', 'r') as
             }
 
 # Write inventory
-with open('/home/pedro/projects/aoo/audit/openformula-large-1.4/large-function-inventory.tsv', 'w', newline='') as f:
+with open(ROOT / "audit" / "openformula-large-1.4" / "large-function-inventory.tsv", 'w', newline='') as f:
     writer = csv.writer(f, delimiter='\t')
     writer.writerow([
         'function', 'group', 'odf_section', 'implementation_path',
@@ -155,10 +179,10 @@ with open('/home/pedro/projects/aoo/audit/openformula-large-1.4/large-function-i
         'array_applicability', 'complex_applicability',
         'existing_tests', 'help', 'status', 'notes'
     ])
-    
+
     for func_name in sorted(func_info.keys()):
         info = func_info[func_name]
-        
+
         if func_name in small_group:
             group = 'Small'
         elif func_name in medium_additional:
@@ -167,7 +191,7 @@ with open('/home/pedro/projects/aoo/audit/openformula-large-1.4/large-function-i
             group = 'Large-only'
         else:
             group = 'Unknown'
-        
+
         # Extract ODF section from notes
         odf_section = ''
         notes = info['Notes']
@@ -176,7 +200,7 @@ with open('/home/pedro/projects/aoo/audit/openformula-large-1.4/large-function-i
             match = re.search(r'§([\d.]+)', notes)
             if match:
                 odf_section = match.group(1)
-        
+
         # Parse implementation path and symbol
         impl_path = info['ImplPath']
         impl_symbol = ''
@@ -188,7 +212,7 @@ with open('/home/pedro/projects/aoo/audit/openformula-large-1.4/large-function-i
             parts = impl_path.split('(')
             impl_path = parts[0]
             impl_symbol = parts[1].rstrip(')')
-        
+
         writer.writerow([
             info['Function'],
             group,

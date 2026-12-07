@@ -1,3 +1,22 @@
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one
+ or more contributor license agreements.  See the NOTICE file
+ distributed with this work for additional information
+ regarding copyright ownership.  The ASF licenses this file
+ to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance
+ with the License.  You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing,
+ software distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ KIND, either express or implied.  See the License for the
+ specific language governing permissions and limitations
+ under the License.
+-->
+
 # Inline Arrays — Normative Review (ODF 1.4 §5.13)
 
 ## Baseline
@@ -40,7 +59,7 @@
 
 | Component | Source | Behavior |
 |---|---|---|
-| Lexer | `compiler.cxx:2532-2535` | Recognizes `;` (col sep) and `|` (row sep) as `ocArrayColSep`/`ocArrayRowSep` |
+| Lexer | `compiler.cxx:2532-2535` | Recognizes `;` (col sep) and `\|` (row sep) as `ocArrayColSep`/`ocArrayRowSep` |
 | Token creation | `token.cxx:1193-1197` | `ocArrayOpen/Close/RowSep/ColSep` → `svSep` tokens |
 | Nested array check | `compiler.cxx:3884-3885` | `errNestedArray` error if nested `{` inside array |
 | Empty element handling | `compiler.cxx:3927-3930` | Inserts `FormulaMissingToken` for empty elements |
@@ -62,6 +81,7 @@
 | Operators (except unary +/-, spaces) | ❌ | 1534-1536 |
 
 **Key Source Evidence (lines 1444-1448):**
+
 ```cpp
 // no references or nested arrays
 if ( t->GetType() != svDouble  && t->GetType() != svString )
@@ -71,6 +91,7 @@ if ( t->GetType() != svDouble  && t->GetType() != svString )
 ```
 
 **Key Source Evidence (line 1534-1536):**
+
 ```cpp
 default :
     // no functions or operators
@@ -129,6 +150,7 @@ default :
 | **LIKELY ODF DEVIATION** | **NO ISSUE FOUND** | AOO correctly implements the §5.13 mandatory requirement (constant values only). The rejection of non-constant expressions is **conformant**, not a deviation. |
 
 **Reasoning:**
+
 1. §5.13 normative "shall" applies **only to constant values** (Number/String)
 2. The note explicitly warns that non-constant expressions "may impair interoperability" — this is an interoperability advisory, not a conformance requirement
 3. AOO's implementation **exceeds the minimum** by also supporting empty elements and boolean constants
@@ -142,7 +164,7 @@ default :
 |---|---|---|---|
 | IA-001 | `={1,2;3,4}` | 2×2 matrix | §5.13 constant Number |
 | IA-002 | `={"a","b";"c","d"}` | 2×2 matrix | §5.13 constant String |
-| IA-003 | `={1|2|3}` | 1×3 matrix | §5.13 row vector |
+| IA-003 | `={1\|2\|3}` | 1×3 matrix | §5.13 row vector |
 | IA-004 | `={1;2;3}` | 3×1 matrix | §5.13 column vector |
 | IA-004 | `={,2;3,}` | matrix with empty | Exceeds minimum |
 | IA-005 | `={TRUE,FALSE;FALSE,TRUE}` | logical matrix | Exceeds minimum |

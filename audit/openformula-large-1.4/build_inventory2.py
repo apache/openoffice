@@ -1,4 +1,25 @@
 #!/usr/bin/env python3
+#**************************************************************
+#
+#  Licensed to the Apache Software Foundation (ASF) under one
+#  or more contributor license agreements.  See the NOTICE file
+#  distributed with this work for additional information
+#  regarding copyright ownership.  The ASF licenses this file
+#  to you under the Apache License, Version 2.0 (the
+#  "License"); you may not use this file except in compliance
+#  with the License.  You may obtain a copy of the License at
+#
+#    http://www.apache.org/licenses/LICENSE-2.0
+#
+#  Unless required by applicable law or agreed to in writing,
+#  software distributed under the License is distributed on an
+#  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+#  KIND, either express or implied.  See the License for the
+#  specific language governing permissions and limitations
+#  under the License.
+#
+#**************************************************************
+
 """
 Build Large Group function inventory using the Medium audit's function-inventory.tsv
 as the authoritative source for group classifications.
@@ -6,10 +27,13 @@ as the authoritative source for group classifications.
 
 import csv
 import re
+import pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 # Read Medium audit's function inventory
 func_groups = {}
-with open('/home/pedro/projects/aoo/audit/openformula-medium-1.4/function-inventory.tsv', 'r') as f:
+with open(ROOT / "audit" / "openformula-medium-1.4" / "function-inventory.tsv", 'r') as f:
     reader = csv.reader(f, delimiter='\t')
     header = next(reader)
     for row in reader:
@@ -36,7 +60,7 @@ for g, c in group_counts.items():
 
 # Read full function inventory for source details
 all_funcs = {}
-with open('/home/pedro/projects/aoo/odf_docs/openformula-functions.tsv', 'r') as f:
+with open(ROOT / "odf_docs" / "openformula-functions.tsv", 'r') as f:
     reader = csv.reader(f, delimiter='\t')
     header = next(reader)
     for row in reader:
@@ -66,7 +90,7 @@ output_rows = []
 for func_name in sorted(all_funcs.keys()):
     info = all_funcs[func_name]
     group = func_groups.get(func_name, 'Large')  # Default to Large if not in Medium audit
-    
+
     # Extract ODF section from notes
     odf_section = ''
     notes = info['Notes']
@@ -74,7 +98,7 @@ for func_name in sorted(all_funcs.keys()):
         match = re.search(r'§([\d.]+)', notes)
         if match:
             odf_section = match.group(1)
-    
+
     # Parse implementation path and symbol
     impl_path = info['ImplPath']
     impl_symbol = ''
@@ -86,7 +110,7 @@ for func_name in sorted(all_funcs.keys()):
         parts = impl_path.split('(')
         impl_path = parts[0]
         impl_symbol = parts[1].rstrip(')')
-    
+
     output_rows.append([
         info['Function'],
         group,
@@ -107,7 +131,7 @@ for func_name in sorted(all_funcs.keys()):
     ])
 
 # Write inventory
-with open('/home/pedro/projects/aoo/audit/openformula-large-1.4/large-function-inventory.tsv', 'w', newline='') as f:
+with open(ROOT / "audit" / "openformula-large-1.4" / "large-function-inventory.tsv", 'w', newline='') as f:
     writer = csv.writer(f, delimiter='\t')
     writer.writerow([
         'function', 'group', 'odf_section', 'implementation_path',

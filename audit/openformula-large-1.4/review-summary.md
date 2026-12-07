@@ -1,3 +1,22 @@
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one
+ or more contributor license agreements.  See the NOTICE file
+ distributed with this work for additional information
+ regarding copyright ownership.  The ASF licenses this file
+ to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance
+ with the License.  You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing,
+ software distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ KIND, either express or implied.  See the License for the
+ specific language governing permissions and limitations
+ under the License.
+-->
+
 # Large Group Audit — Review Summary
 
 ## Baseline
@@ -12,6 +31,7 @@
 ## Evidence Validation Results
 
 ### Normative Inventory: FULLY VALIDATED
+
 - **281 functions** reconciled against ODF 1.4 §2.3.4
 - **46 Large-only functions** — all map to normative §6 sections
 - **9 syntax/type features** — all reviewed at implementation layers
@@ -36,7 +56,7 @@
 | Basic Limits | Small | **SOURCE SUPPORT FOUND** (runtime untested) |
 | Criteria syntax | Small/Medium | **SOURCE SUPPORT FOUND** |
 | CEILING/FLOOR 1-arg | Medium | **FIXED** (commit 1ec16759c1) |
-| CEILING/FLOOR empty trailing | Medium | **COMPILER GAP** (no `FormulaMissingToken`) |
+| CEILING/FLOOR trailing empty arg | Medium | **NOT A GAP** (refused with Err:511; the spec describes an empty Significance only as `;;`) |
 | MROUND rounding | Medium | **COMPLIANT** |
 | Reference union (`~`) | Medium | **SOURCE SUPPORT FOUND** |
 | Multi-area reference eval | Medium | **SOURCE SUPPORT FOUND** |
@@ -73,7 +93,7 @@
 
 | Priority | Category | Tests | Status |
 |---|---|---|---|
-| 1 | CEILING/FLOOR fix verification | 20 | Ready |
+| 1 | CEILING/FLOOR fix verification | 20 | Ready (the fix itself was checked on 2026-12-07 with the `CEILING.*`/`FLOOR.*` calcval rows and `ceiling_rt.py`, not with these cases) |
 | 1 | MROUND compliance | 17 | Ready |
 | 2 | Non-constant inline arrays | 19 | Ready |
 | 2 | Scalar broadcasting | 8 | Ready |
@@ -90,6 +110,7 @@
 ## Files Created (5 new + 9 existing)
 
 ### New Deliverables (this review)
+
 1. `evidence-validation.md` — Main review document
 2. `large-deviation-evidence.tsv` — 13 deviations with source evidence
 3. `runtime-verification-plan.tsv` — 127+ test cases
@@ -97,23 +118,25 @@
 5. `review-summary.md` — This file
 
 ### Existing Audit Artifacts (unchanged)
+
 1. `README.md`
 2. `large-function-inventory.tsv`
-4. `large-syntax-type-inventory.tsv`
-5. `large-semantic-cases.tsv`
-6. `array-evaluation-audit.md`
-7. `complex-number-audit.md`
-8. `names-and-intersection-audit.md`
-9. `coverage-summary.md`
-10. `large-audit-report.md`
+3. `large-syntax-type-inventory.tsv`
+4. `large-semantic-cases.tsv`
+5. `array-evaluation-audit.md`
+6. `complex-number-audit.md`
+7. `names-and-intersection-audit.md`
+8. `coverage-summary.md`
+9. `large-audit-report.md`
 
 ---
 
 ## Overall Assessment
 
-**Large Group conformance: NOT CERTIFIED**
+Large Group conformance: **NOT CERTIFIED**
 
 **Confirmed blockers:**
+
 1. **Complex domain errors** — Returns IEEE 754 special values instead of ODF Errors
 2. **INDEX row-vector** — Legacy behavior conflicts with ODF 1.4
 3. **Build environment** — GCC 15.2 C++ ABI prevents runtime verification
@@ -123,10 +146,10 @@
 5. **Scalar broadcasting** — No implementation in `ScMatrix`/interpreter
 
 **Resolved (source-level):**
-6. **CEILING/FLOOR optional significance** — Fixed in commit 1ec16759c1
+6. **CEILING/FLOOR optional significance** — Fixed in commit 1ec16759c1; runtime verified on 2026-12-07 on a Linux arm64 build
 
-**Compiler gap (separate from interpreter):**
-7. **Explicit empty trailing args** — No `FormulaMissingToken` for CEILING/FLOOR
+**Not a gap:**
+7. **Trailing empty arg** — `CEILING(4.2;)` is refused by the compiler (Err:511); the spec describes an empty Significance only as `;;`
 
 ---
 
@@ -138,7 +161,6 @@
 4. **Fix INDEX row-vector** — Remove `bRowArray` shortcut
 5. **Implement non-constant arrays** — Add expression evaluation in array parser
 6. **Implement broadcasting** — Add scalar expansion logic to `ScMatrix`/interpreter
-7. **Compiler enhancement** — Add `FormulaMissingToken` for CEILING/FLOOR trailing args
 
 ---
 

@@ -1,3 +1,22 @@
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one
+ or more contributor license agreements.  See the NOTICE file
+ distributed with this work for additional information
+ regarding copyright ownership.  The ASF licenses this file
+ to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance
+ with the License.  You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing,
+ software distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ KIND, either express or implied.  See the License for the
+ specific language governing permissions and limitations
+ under the License.
+-->
+
 # Scalar/Array Evaluation — Normative Review (ODF 1.4 §3.3)
 
 ## Baseline
@@ -13,6 +32,7 @@
 > **Non-scalar values passed as arguments to functions are evaluated by intersection or iteration.**
 >
 > **1) Evaluation as an implicit intersection of the argument with the expression's evaluation position.**
+>
 > - **1.1) Inline Arrays** — Element (0;0) of the array is used in place of the array.
 > - **1.2) References**
 >   - **1.2.1)** If the target reference is a row-vector (Nx1), use the value at the intersection of the evaluation position's column and the reference's row.
@@ -54,6 +74,7 @@
 | `ScIntersect()` | `interpr1.cxx` | Explicit intersection operator `!` |
 
 **Source Evidence (`interpr4.cxx:1304`):**
+
 ```cpp
 void ScInterpreter::DoubleRefToPosSingleRef( const ScRange& rRange, ScAddress& rPos )
 {
@@ -72,6 +93,7 @@ void ScInterpreter::DoubleRefToPosSingleRef( const ScRange& rRange, ScAddress& r
 | Matrix functions | `interpr5.cxx` | `ScMatMul()`, `ScMatInv()`, `ScMatDet()`, `ScMatTrans()` |
 
 **Key Source (`interpr1.cxx` array evaluation):**
+
 ```cpp
 // pJumpMatrix tracks current position in array formula
 // Functions check GetStackType() == svMatrix to handle matrix values
@@ -218,13 +240,13 @@ if ( bCont ) {
 
 | Note | Formula (Matrix Mode) | Expected | AOO Expected |
 |---|---|---|---|
-| Note 9 | `=1 + {1;2;3|4;5;6}` | `{2;3;4|5;6;7}` | **SOURCE SUPPORT FOUND** |
-| Note 10 | `={1|2} + {10;20|30;40}` | `{11;21|32;42}` | **SOURCE SUPPORT FOUND** |
-| Note 11 | `={1;2} + {10;20|30;40}` | `{11;22|31;42}` | **SOURCE SUPPORT FOUND** |
-| Note 12 | `={1;2} + {10|20}` | `{11;12|21;22}` | **SOURCE SUPPORT FOUND** |
+| Note 9 | `=1 + {1;2;3\|4;5;6}` | `{2;3;4\|5;6;7}` | **SOURCE SUPPORT FOUND** |
+| Note 10 | `={1\|2} + {10;20\|30;40}` | `{11;21\|32;42}` | **SOURCE SUPPORT FOUND** |
+| Note 11 | `={1;2} + {10;20\|30;40}` | `{11;22\|31;42}` | **SOURCE SUPPORT FOUND** |
+| Note 12 | `={1;2} + {10\|20}` | `{11;12\|21;22}` | **SOURCE SUPPORT FOUND** |
 | Note 13 | `=MID("abcd";{1;2};{1;2;3})` | `{"a";"bc";#N/A}` | **SOURCE SUPPORT FOUND** |
-| Note 5 | `={1;2|3;4|5;6}` in A1:B3 | B2=4 (Rule 2.1.1) | **SOURCE SUPPORT FOUND** |
-| Note 6 | `={1;2|3;4|5;6}` in A1:B2 | 6 not displayed | **SOURCE SUPPORT FOUND** |
+| Note 5 | `={1;2\|3;4\|5;6}` in A1:B3 | B2=4 (Rule 2.1.1) | **SOURCE SUPPORT FOUND** |
+| Note 6 | `={1;2\|3;4\|5;6}` in A1:B2 | 6 not displayed | **SOURCE SUPPORT FOUND** |
 
 ---
 
@@ -253,6 +275,6 @@ See `matrix-runtime-verification-plan.tsv` for the complete test plan covering:
 6. Array-returning functions {0;0} — §3.3 2.2.1
 7. Display rules — §3.3 2.1
 8. Operators in matrix mode
-8. Error propagation
+9. Error propagation
 
 **Blocker:** GCC 15.2 C++ ABI build blocker must be resolved first.
