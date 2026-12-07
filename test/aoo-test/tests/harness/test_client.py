@@ -23,6 +23,8 @@
 import os
 import time
 
+import signal
+
 import pytest
 
 from aootest import client
@@ -174,7 +176,7 @@ def test_bad_hello(start_worker, mode):
         start_worker(mode, hello_timeout=5)
 
 
-@pytest.mark.parametrize("rc, text", [(0, "exit 0"), (1, "exit 1"), (7, "exit 7"), (139, "exit 139, 128 + SIGSEGV"), (-9, "killed by SIGKILL"),
+@pytest.mark.parametrize("rc, text", [(0, "exit 0"), (1, "exit 1"), (7, "exit 7"), (139, "exit 139, 128 + SIGSEGV"), (-9, "killed by SIGKILL" if hasattr(signal, "SIGKILL") else "killed by signal 9"),
                                       (-11, "killed by SIGSEGV"), (None, "no exit status")])
 def test_describe_exit(rc, text):
     assert client.describe_exit(rc) == text

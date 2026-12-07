@@ -218,7 +218,7 @@ def interpreter_for(linked, which=shutil.which):
     """The interpreter that belongs to a linked framework path or libpython name, or None."""
     if not linked:
         return None
-    m = re.search(r"(.*)/Python\.framework/Versions/([\d.]+)/Python$", linked)
+    m = re.search(r"(.*)[/\\]Python\.framework[/\\]Versions[/\\]([\d.]+)[/\\]Python$", linked)
     if m:
         d = Path(m.group(1)) / "Python.framework" / "Versions" / m.group(2) / "bin"
         for n in ("python" + m.group(2), "python3"):
