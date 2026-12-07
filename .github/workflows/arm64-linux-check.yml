@@ -1,0 +1,65 @@
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+# under the License.
+
+name: arm64-linux-check
+
+on:
+  pull_request:
+    paths:
+      - 'main/configure.ac'
+      - 'main/set_soenv.in'
+      - 'main/solenv/**'
+      - 'test/aoo-test/**'
+      - '.github/workflows/arm64-linux-check.yml'
+      - 'docs/adr/0001-arm64-build-strategy.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  arm64-readiness:
+    name: Linux ARM64 (ubuntu-24.04-arm)
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Check Out
+        uses: actions/checkout@v6
+      - name: Verify native aarch64 runner
+        run: |
+          ARCH=$(uname -m)
+          echo "Runner architecture: ${ARCH}"
+          test "${ARCH}" = "aarch64"
+      - name: Verify autoconf generation on aarch64
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends autoconf
+          cd main
+          autoconf
+          ./configure --help | head -n 30
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run aoo-test selftest and harness on aarch64
+        working-directory: test/aoo-test
+        run: |
+          python -m pip install --upgrade pip "pytest>=8.0"
+          python -m pytest tests/selftest tests/harness -v
