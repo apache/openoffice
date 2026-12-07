@@ -28,6 +28,7 @@ $(eval $(call gb_Module_add_targets,oox,\
 	Package_inc \
 	Package_source \
 	Package_generated \
+	GoogleTest_oox_mce \
 ))
 
 # vim: set noet sw=4 ts=4:
