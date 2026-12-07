@@ -84,7 +84,7 @@ class XMLOFF_DLLPUBLIC XMLTextParagraphExport : public XMLStyleExport
 	UniReference < SvXMLExportPropertyMapper > xSectionPropMapper;
 	UniReference < SvXMLExportPropertyMapper > xRubyPropMapper;
 
-    const ::std::auto_ptr< ::xmloff::BoundFrameSets > pBoundFrameSets;
+    const ::std::unique_ptr< ::xmloff::BoundFrameSets > pBoundFrameSets;
 	XMLTextFieldExport			*pFieldExport;
 	OUStrings_Impl				*pListElements;
     // --> OD 2008-05-07 #refactorlists# - no longer needed
@@ -281,7 +281,8 @@ protected:
 		const ::com::sun::star::uno::Reference <
 				::com::sun::star::beans::XPropertySet >& rPropSet,
 		sal_Bool bShape,
-		::rtl::OUString *pMinHeightValue = 0 );
+		::rtl::OUString *pMinHeightValue = 0,
+		::rtl::OUString *pMinWidthValue = 0 );
 
 	virtual void exportStyleAttributes(
 		const ::com::sun::star::uno::Reference<
@@ -694,7 +695,7 @@ public:
     void PopTextListsHelper();
     // <--
     private:
-        XMLTextParagraphExport(XMLTextParagraphExport &); // private copy-ctor because of explicit copy-ctor of auto_ptr
+        XMLTextParagraphExport(XMLTextParagraphExport &); // private copy-ctor because of explicit copy-ctor of unique_ptr
 };
 
 inline const XMLTextListAutoStylePool&

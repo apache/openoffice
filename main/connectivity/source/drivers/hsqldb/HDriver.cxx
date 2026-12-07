@@ -40,6 +40,7 @@
 #include <com/sun/star/frame/XDesktop.hpp>
 #include <com/sun/star/lang/Locale.hpp>
 #include <com/sun/star/util/XFlushable.hpp>
+#include <com/sun/star/task/XInteractionHandler.hpp>
 #include "HTerminateListener.hxx"
 #include "hsqldb/HCatalog.hxx"
 #include "diagnose_ex.h"
@@ -48,16 +49,20 @@
 #include <osl/process.h>
 #include <connectivity/dbexception.hxx>
 #include <comphelper/namedvaluecollection.hxx>
+#include <comphelper/interaction.hxx>
 #include <unotools/confignode.hxx>
 #include <unotools/ucbstreamhelper.hxx>
+#include <memory>
 #include "resource/hsqldb_res.hrc"
 #include "resource/sharedresources.hxx"
+#include <functional>
 
 //........................................................................
 namespace connectivity
 {
 //........................................................................
 	using namespace hsqldb;
+    using namespace ::comphelper;
 	using namespace ::com::sun::star::uno;
 	using namespace ::com::sun::star::sdbc;
 	using namespace ::com::sun::star::sdbcx;
@@ -65,9 +70,9 @@ namespace connectivity
     using namespace ::com::sun::star::frame;
 	using namespace ::com::sun::star::lang;
 	using namespace ::com::sun::star::embed;
-	using namespace ::com::sun::star::io;
+    using namespace ::com::sun::star::io;
+	using namespace ::com::sun::star::util;
     using namespace ::com::sun::star::task;
-    using namespace ::com::sun::star::util;
 	using namespace ::com::sun::star::reflection;
 
 	namespace hsqldb
@@ -182,6 +187,7 @@ namespace connectivity
 			{
 				::rtl::OUString sURL;
 				Reference<XStorage> xStorage;
+                Reference< XInteractionHandler > xInteraction;
 				const PropertyValue* pIter = info.getConstArray();
 				const PropertyValue* pEnd = pIter + info.getLength();
 
@@ -194,6 +200,10 @@ namespace connectivity
 					else if ( pIter->Name.equalsAscii("URL") )
 					{
 						pIter->Value >>= sURL;
+					}
+                    else if ( pIter->Name.equalsAscii("InteractionHandler") )
+					{
+						pIter->Value >>= xInteraction;
 					}
 				}
 
@@ -229,7 +239,7 @@ namespace connectivity
 
                 // JDBC driver and driver's classpath
                 aProperties.put( "JavaDriverClass",
-                    ::rtl::OUString( RTL_CONSTASCII_USTRINGPARAM( "org.hsqldb.jdbcDriver" ) ) );
+                    ::rtl::OUString( RTL_CONSTASCII_USTRINGPARAM( "org.hsqldb.jdbc.JDBCDriver" ) ) );
                 aProperties.put( "JavaDriverClassPath",
 				    ::rtl::OUString(
 #ifdef SYSTEM_HSQLDB
@@ -247,9 +257,15 @@ namespace connectivity
                     ::rtl::OUString( RTL_CONSTASCII_USTRINGPARAM( "CALL IDENTITY()" ) ) );
                 aProperties.put( "IgnoreDriverPrivileges", true );
 
+                // the Java JDBC bridge has no OMetaConnection to tunnel to (see below), so it reports this URL;
+                // without it dbaccess never finds our catalog and AutoValue columns get no IDENTITY
+                aProperties.put( "ReportedURL", url );
+
                 // don't want to expose HSQLDB's schema capabilities which exist since 1.8.0RC10
                 aProperties.put( "default_schema",
                     ::rtl::OUString( RTL_CONSTASCII_USTRINGPARAM( "true" ) ) );
+				aProperties.put( "hsqldb.default_table_type",
+                    ::rtl::OUString( RTL_CONSTASCII_USTRINGPARAM( "cached" ) ) );
 
                 // security: permitted Java classes
                 NamedValue aPermittedClasses(
@@ -258,8 +274,12 @@ namespace connectivity
                 );
                 aProperties.put( "SystemProperties", Sequence< NamedValue >( &aPermittedClasses, 1 ) );
 
-				const ::rtl::OUString sProperties( RTL_CONSTASCII_USTRINGPARAM( "properties" ) );
-				::rtl::OUString sMessage;
+				aProperties.put( "jdbc.interval_as_varchar", ::rtl::OUString( RTL_CONSTASCII_USTRINGPARAM( "true" ) ) );
+				aProperties.put( "get_column_name", ::rtl::OUString( RTL_CONSTASCII_USTRINGPARAM( "false" ) ) );
+
+                bool bAskUser = false;
+                ::rtl::OUString sMessage;
+                ::rtl::OUString sProperties( RTL_CONSTASCII_USTRINGPARAM( "properties" ) );
                 try
                 {
                     if ( !bIsNewDatabase && xStorage->isStreamElement(sProperties) )
@@ -267,8 +287,8 @@ namespace connectivity
                         Reference<XStream > xStream = xStorage->openStreamElement(sProperties,ElementModes::READ);
                         if ( xStream.is() )
                         {
-                            ::std::auto_ptr<SvStream> pStream( ::utl::UcbStreamHelper::CreateStream(xStream) );
-                            if ( pStream.get() )
+                            std::unique_ptr<SvStream> pStream( ::utl::UcbStreamHelper::CreateStream(xStream) );
+                            if ( pStream )
                             {
                                 ByteString sLine;
                                 ByteString sVersionString;
@@ -284,25 +304,26 @@ namespace connectivity
                                     }
                                     else
                                     {
-                                        if  (   sIniKey.Equals( "version" )
-                                            &&  ( sVersionString.Len() == 0 )
+                                        if  (   (  sVersionString.Len() == 0 )
+												&& sIniKey.Equals( "version" )
                                             )
                                         {
                                             sVersionString = sValue;
                                         }
                                     }
                                 }
-                                if ( sVersionString.Len() )
+                                 if ( sVersionString.Len() )
                                 {
 									const sal_Int32 nMajor = sVersionString.GetToken(0,'.').ToInt32();
 									const sal_Int32 nMinor = sVersionString.GetToken(1,'.').ToInt32();
-									const sal_Int32 nMicro = sVersionString.GetToken(2,'.').ToInt32();
-									if ( 	 nMajor > 1
-										|| ( nMajor == 1 && nMinor > 8 )
-										|| ( nMajor == 1 && nMinor == 8 && nMicro > 0 ) )
-					                {
+									if ( nMajor > 2 || (nMajor == 2 && nMinor > 5) )
+									{
 					                    ::connectivity::SharedResources aResources;
 					                    sMessage = aResources.getResourceString(STR_ERROR_NEW_VERSION);
+									}
+									else if ( nMajor < 2 )
+					                {
+										bAskUser = true;
 					                }
                                 }
                             }
@@ -313,10 +334,30 @@ namespace connectivity
                 catch(Exception&)
                 {
                 }
+				// reject databases from newer HSQLDB versions that cannot be opened
 				if ( sMessage.getLength() )
 				{
 					::dbtools::throwGenericSQLException(sMessage ,*this);
 				}
+				// need to convert file, ask for user approval
+                if ( xInteraction.is() && bAskUser )
+                {
+					::connectivity::SharedResources aResources;
+					const ::rtl::OUString sRequest( aResources.getResourceString(STR_CONVERT_TO_NEW_VERSION));
+                    SQLException aInfo(sRequest,*this,::rtl::OUString(),0,Any());
+                    OInteractionRequest* pRequest = new OInteractionRequest(makeAny(aInfo));
+			        Reference< XInteractionRequest > xRequest(pRequest);
+                    OInteraction< XInteractionApprove >* pApprove = new OInteraction< XInteractionApprove >();
+			        pRequest->addContinuation(pApprove);
+                    OInteraction< XInteractionDisapprove >* pDisApprove = new OInteraction< XInteractionDisapprove >;
+			        pRequest->addContinuation(pDisApprove);
+                    xInteraction->handle(xRequest);
+                    if ( pDisApprove->wasSelected() )
+                    {
+                        StorageContainer::revokeStorage(sKey,NULL);
+                        ::dbtools::throwGenericSQLException(aResources.getResourceString(STR_CONVERSION_DECLINED) ,*this);
+                    }
+                }
 
                 // readonly?
 				Reference<XPropertySet> xProp(xStorage,UNO_QUERY);
@@ -326,7 +367,7 @@ namespace connectivity
 					xProp->getPropertyValue(::rtl::OUString(RTL_CONSTASCII_USTRINGPARAM("OpenMode"))) >>= nMode;
 					if ( (nMode & ElementModes::WRITE) != ElementModes::WRITE )
 					{
-                        aProperties.put( "readonly", ::rtl::OUString( RTL_CONSTASCII_USTRINGPARAM( "true" ) ) );
+						aProperties.put( "readonly", ::rtl::OUString( RTL_CONSTASCII_USTRINGPARAM( "true" ) ) );
 					}
 				}
 
@@ -341,10 +382,16 @@ namespace connectivity
                 {
                     xOrig = xDriver->connect( sConnectURL, aConnectionArgs );
                 }
+				catch(const SQLException& e)
+                {
+                    StorageContainer::revokeStorage(sKey,NULL);
+                    OSL_UNUSED(e);
+                    throw;
+                }
                 catch(const Exception& e)
                 {
                     StorageContainer::revokeStorage(sKey,NULL);
-                    (void)e;
+                    OSL_UNUSED(e);
                     throw;
                 }
 
@@ -587,7 +634,7 @@ namespace connectivity
             {
                 ::rtl::OUString sKey = StorageContainer::getRegisteredKey(xStorage);
                 TWeakPairVector::iterator i = ::std::find_if(m_aConnections.begin(),m_aConnections.end(),::std::compose1(
-                                ::std::bind2nd(::std::equal_to< ::rtl::OUString >(),sKey)
+                                ::std::bind(::std::equal_to< ::rtl::OUString >(), ::std::placeholders::_1,sKey)
                                 ,::std::compose1(::std::select1st<TWeakConnectionPair>(),::std::select2nd< TWeakPair >())));
                 if ( i != m_aConnections.end() )
                     shutdownConnection(i);
@@ -639,7 +686,7 @@ namespace connectivity
         if ( sKey.getLength() )
         {
             TWeakPairVector::iterator i = ::std::find_if(m_aConnections.begin(),m_aConnections.end(),::std::compose1(
-                            ::std::bind2nd(::std::equal_to< ::rtl::OUString >(),sKey)
+                            ::std::bind(::std::equal_to< ::rtl::OUString >(), ::std::placeholders::_1,sKey)
                             ,::std::compose1(::std::select1st<TWeakConnectionPair>(),::std::select2nd< TWeakPair >())));
             OSL_ENSURE( i != m_aConnections.end(), "ODriverDelegator::preCommit: they're committing a storage which I do not know!" );
             if ( i != m_aConnections.end() )

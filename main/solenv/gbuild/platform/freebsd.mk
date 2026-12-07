@@ -40,6 +40,10 @@ ifeq ($(CPU),P)
 CPUNAME := POWERPC64
 endif
 
+ifeq ($(CPU),A)
+CPUNAME := AARCH64
+endif
+
 # use CC/CXX if they are nondefaults
 ifneq ($(origin CC),default)
 gb_CC := $(CC)
@@ -151,7 +155,7 @@ gb_LinkTarget_LDFLAGS += \
 
 endif
 
-ifneq ($(filter $(CPUNAME),INTEL X86_64),)
+ifneq ($(filter $(CPUNAME),INTEL X86_64 AARCH64),)
 gb_CFLAGS += -fstack-protector
 gb_CXXFLAGS += -fstack-protector
 gb_LinkTarget_LDFLAGS += -fstack-protector
@@ -290,6 +294,12 @@ gb_DEBUG_CFLAGS := -ggdb1
 else
 gb_DEBUG_CFLAGS := -ggdb3
 endif
+endif
+
+ifeq ($(ENABLE_SANITIZER),TRUE)
+gb_CFLAGS += -fsanitize=address
+gb_CXXFLAGS += -fsanitize=address
+gb_LinkTarget_LDFLAGS += -fsanitize=address
 endif
 
 gb_LinkTarget_INCLUDE := $(filter-out %/stl, $(subst -I. , ,$(SOLARINC)))

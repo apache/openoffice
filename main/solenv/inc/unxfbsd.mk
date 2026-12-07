@@ -46,6 +46,9 @@ JAVAFLAGSDEBUG=-g
 .IF "$(CPUNAME)" == "ARM"
 .INCLUDE : unxfbsdr.mk
 .ENDIF
+.IF "$(CPUNAME)" == "AARCH64"
+.INCLUDE : unxfbsda.mk
+.ENDIF
 
 # filter for suppressing verbose messages from linker
 #not needed at the moment
@@ -117,6 +120,11 @@ CFLAGSCXX += -fvisibility-inlines-hidden
 .IF "$(CPUNAME)" == "INTEL" || "$(CPUNAME)" == "X86_64"
 CFLAGSCC += -fstack-protector
 CFLAGSCXX += -fstack-protector
+.ENDIF
+
+.IF "$(ENABLE_SANITIZER)"=="TRUE"
+CFLAGSCC += -fsanitize=address
+CFLAGSCXX += -fsanitize=address
 .ENDIF
 
 # Compiler flags for compiling static object in multi threaded environment with graphical user interface
@@ -200,6 +208,11 @@ LINKFLAGSTACK=
 LINKFLAGSPROF=
 LINKFLAGSDEBUG=-g
 LINKFLAGSOPT=
+
+# Flag for enabling address sanitizer
+.IF "$(ENABLE_SANITIZER)"=="TRUE"
+LINKFLAGS += -fsanitize=address
+.ENDIF
 
 # linker flags for optimization (symbol hashtable)
 # for now, applied to symbol scoped libraries, only

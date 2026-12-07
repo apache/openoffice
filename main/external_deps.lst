@@ -28,6 +28,24 @@ OOO_EXTRAS=https://sourceforge.net/projects/oooextras.mirror/files/
 
 
 ###############################################################################
+# Build tools, built from source during bootstrap when no suitable system
+# version is used (--with-dmake-url / --with-epm-url). Not part of the product.
+#
+
+if (BUILD_DMAKE == YES)
+    MD5 = c21b94ccef7ef69364f0ecc8d35eaa5f
+    name = dmake-4.13.2.tar.gz
+    URL1 = https://github.com/jimjag/dmake/archive/v4.13.2/$(name)
+    URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
+
+if (BUILD_EPM == YES)
+    MD5 = 78f80e9289ca0dac65a2e8cbe0a78abd
+    name = epm-5.1.1.tar.gz
+    URL1 = https://github.com/jimjag/epm/archive/v5.1.1/$(name)
+    URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
+
+
+###############################################################################
 # Libraries with category A license
 #
 
@@ -58,13 +76,14 @@ if (SYSTEM_MDDS != YES)
 if (SYSTEM_LIBTEXTCAT != YES)
     MD5 = 128cfc86ed5953e57fe0f5ae98b62c2e
     name = libtextcat-2.2.tar.gz
-    URL1 = https://software.wise-guys.nl/download/libtextcat-2.2.tar.gz
+    URL1 = https://dev-www.libreoffice.org/src/$(MD5)-$(name)
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
+    URL3 = https://software.wise-guys.nl/download/libtextcat-2.2.tar.gz
 
 if (SOLAR_JAVA == TRUE)
-    MD5 = 17410483b5b5f267aa18b7e00b65e6e0
-    name = hsqldb_1_8_0.zip
-    URL1 = https://sourceforge.net/projects/hsqldb/files/hsqldb/hsqldb_1_8_0/hsqldb_1_8_0_10.zip
+    MD5 = 8140e899c4cdf04e31a06743230f8523
+    name = hsqldb-2.5.0.zip
+    URL1 = https://downloads.sourceforge.net/project/hsqldb/hsqldb/hsqldb_2_5/hsqldb-2.5.0.zip
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
 
 if ( true )
@@ -108,25 +127,13 @@ if (GUI!=UNX || SYSTEM_ZLIB!=YES)
     URL1 = https://www.zlib.net/fossils/$(name)
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
 
-if (SOLAR_JAVA==TRUE && ENABLE_MEDIAWIKI==YES)
-    MD5 = 2c9b0f83ed5890af02c0df1c1776f39b
-    name = commons-httpclient-3.1-src.tar.gz
-    URL1 = https://archive.apache.org/dist/httpcomponents/commons-httpclient/source/$(name)
-    URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
-
-if (SOLAR_JAVA==TRUE && ENABLE_MEDIAWIKI==YES)
-    MD5 = db87f7004cefc9d17f7ac841f86122bd
-    name = commons-codec-1.9-src.tar.gz
-    URL1 = https://archive.apache.org/dist/commons/codec/source/$(name)
-    URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
-
 if ( true )
     MD5 = e3738abd0d3ce1870dc1fd1f22bba5b1
     name = icu4c-4_2_1-src.tgz
     URL1 = https://sourceforge.net/projects/icu/files/ICU4C/4.2.1/$(name)
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
 
-if (SOLAR_JAVA==TRUE && (ENABLE_MEDIAWIKI==YES || ENABLE_REPORTBUILDER==YES))
+if (SOLAR_JAVA==TRUE && ENABLE_REPORTBUILDER==YES)
     MD5 = e8e197d628436490886d17cffa108fe3
     name = commons-logging-1.1.3-src.tar.gz
     URL1 = https://archive.apache.org/dist/commons/logging/source/$(name)
@@ -141,7 +148,7 @@ if (SYSTEM_LIBPNG != YES)
 if (SYSTEM_JPEG != YES)
     MD5 = 52654eb3b2e60c35731ea8fc87f1bd29
     name = jpeg-8d.tar.gz
-    URL1 = https://www.ijg.org/files/jpegsrc.v8d.tar.gz
+    URL1 = https://dev-www.libreoffice.org/src/$(MD5)-jpegsrc.v8d.tar.gz
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
 
 if (SOLAR_JAVA==TRUE)
@@ -151,9 +158,9 @@ if (SOLAR_JAVA==TRUE)
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
 
 if (SYSTEM_OPENSSL!=YES)
-    MD5 = fabdcf86f3f54e27689253f85b738959
-    name = openssl-3.0.20.tar.gz
-    URL1 = https://github.com/openssl/openssl/releases/download/openssl-3.0.20/$(name)
+    MD5 = 4e59f265667c74aa82d426b016e194c9
+    name = openssl-3.0.21.tar.gz
+    URL1 = https://github.com/openssl/openssl/releases/download/openssl-3.0.21/$(name)
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
 
 # On Windows, we need Strawberry Perl to build OpenSSL 3:
@@ -173,12 +180,6 @@ if (SYSTEM_LIBXSLT != YES)
     MD5 = db8765c8d076f1b6caafd9f2542a304a
     name = libxslt-1.1.34.tar.gz
     URL1 = http://xmlsoft.org/sources/$(name)
-    URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
-
-if (SOLAR_JAVA == TRUE)
-    MD5 = 63574e3ada44f473892a61a2da433a59
-    name = apache-tomcat-5.5.36-src.tar.gz
-    URL1 = https://archive.apache.org/dist/tomcat/tomcat-5/v5.5.36/src/apache-tomcat-5.5.36-src.tar.gz
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
 
 if (ENABLE_MEDIAWIKI == YES)
@@ -207,15 +208,28 @@ if (SYSTEM_VIGRA != YES)
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
 
 if (SYSTEM_EXPAT != YES)
-    MD5 = 5e9974d422dc4b157f300568ad28ebf6
-    name = expat-2.5.0.tar.bz2
-    URL1 = https://sourceforge.net/projects/expat/files/expat/2.5.0/$(name)
+    MD5 = 0e4b4a4fc77940a8d46194d57780f840
+    name = expat-2.8.1.tar.bz2
+    URL1 = https://github.com/libexpat/libexpat/releases/download/R_2_8_1/$(name)
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
 
-if (SYSTEM_CURL != YES)
+if (SYSTEM_CURL != YES && GUI != WNT)
+    MD5 = d45ab886d8224c77c91d7161ddc179c1
+    name = curl-8.23.0.tar.gz
+    URL1 = https://curl.se/download/$(name)
+    URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
+
+# curl 8.23.0 dropped winbuild/, which curl-wnt.patch and the nmake build need
+if (SYSTEM_CURL != YES && GUI == WNT)
     MD5 = 92f7a11836678b725e2cb59fef10c273
     name = curl-8.7.1.tar.gz
-    URL1 = https://curl.haxx.se/download/$(name)
+    URL1 = https://curl.se/download/$(name)
+    URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
+
+if (ENABLE_JEMALLOC == YES)
+    MD5 = e9abfa20270beb35e54043240ba37369
+    name = jemalloc-5.4.0.tar.bz2
+    URL1 = https://github.com/jemalloc/jemalloc/releases/download/5.4.0/$(name)
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
 
 if (WITH_CATA_FONTS == YES)
@@ -227,20 +241,19 @@ if (WITH_CATA_FONTS == YES)
 if (WITH_CATA_FONTS==YES)
     MD5 = 3c90ac73fd13bd79684d9dc073840328
     name = croscorefonts-1.31.0.tar.bz2
-    URL1 = https://gsdview.appspot.com/chromeos-localmirror/distfiles/$(name)
+    URL1 = https://storage.googleapis.com/chromeos-localmirror/distfiles/$(name)
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
 
 if (WITH_CATA_FONTS==YES)
     MD5 = 368f114c078f94214a308a74c7e991bc
     name = crosextrafonts-20130214.tar.gz
-    URL1 = https://gsdview.appspot.com/chromeos-localmirror/distfiles/$(name)
+    URL1 = https://storage.googleapis.com/chromeos-localmirror/distfiles/$(name)
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
 
 if ( true )
-    MD5 = fdb27bfe2dbe2e7b57ae194d9bf36bab
-    name = SampleICC-1.3.2.tar.gz
-    # This seems to be the original host, but the MD5 sum does not match.
-    # URL1 = https://sourceforge.net/projects/sampleicc/files/sampleicc/SampleICC%201.3.2/SampleICC-1.3.2.zip
+    MD5 = 8344c82677a7ba961b74ea193a178e1b
+    name = SampleICC-1.6.11.zip
+    URL1 = https://sourceforge.net/projects/sampleicc/files/sampleicc/SampleIcc-1.6.11/SampleICC-1.6.11.zip/download
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
 
 if (RAT_JAR_HOME==BUILD)
@@ -250,9 +263,9 @@ if (RAT_JAR_HOME==BUILD)
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
 
 if (SOLAR_JAVA==TRUE && SYSTEM_BSH!=YES)
-    MD5 = f75fbfe6d5ce3568704f89ec5c3b34a7
-    name = bsh-2.1.1-src.zip
-    URL1 = https://github.com/beanshell/beanshell/releases/download/2.1.1/$(name)
+    MD5 = 260e847a657b69fe15ec687c2eb3c38f
+    name = bsh-3.0.0.jar
+    URL1 = https://github.com/beanshell/beanshell/releases/download/3.0.0/$(name)
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
 
 ###############################################################################
@@ -262,13 +275,15 @@ if (SOLAR_JAVA==TRUE && SYSTEM_BSH!=YES)
 if (ENABLE_CATEGORY_B==YES && SYSTEM_COINMP!=YES)
     MD5 = dd85ff540997a95ebb233bb5ae7bcc61
     name = CoinMP-1.8.4.tgz
-    URL1 = https://www.coin-or.org/download/source/CoinMP/$(name)
+    URL1 = https://dev-www.libreoffice.org/src/$(name)
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
+    URL3 = https://web.archive.org/web/2023if_/https://www.coin-or.org/download/source/CoinMP/$(name)
+    URL4 = https://www.coin-or.org/download/source/CoinMP/$(name)
 
 if (WITH_CATB_FONTS==YES)
     MD5 = c74b7223abe75949b4af367942d96c7a
     name = crosextrafonts-carlito-20130920.tar.gz
-    URL1 = https://gsdview.appspot.com/chromeos-localmirror/distfiles/$(name)
+    URL1 = https://storage.googleapis.com/chromeos-localmirror/distfiles/$(name)
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
 
 if (WITH_CATB_FONTS == YES)
@@ -290,9 +305,9 @@ if (ENABLE_CATEGORY_B==YES && SYSTEM_HUNSPELL!=YES)
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
 
 if (ENABLE_CATEGORY_B==YES && SOLAR_JAVA==TRUE && ENABLE_JAVASCRIPT==YES)
-    MD5 = 99d94103662a8d0b571e247a77432ac5
-    name = rhino1_7R3.zip
-    URL1 = https://ftp.mozilla.org/pub/js/$(name)
+    MD5 = b98c6c3ec884277f253028abf91d257b
+    name = rhino-1.7.15.1.zip
+    URL1 = https://github.com/mozilla/rhino/releases/download/Rhino1_7_15_1_Release/rhino-1.7.15.1.zip
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
 
 if (ENABLE_CATEGORY_B==YES && ENABLE_NSS_MODULE==YES)

@@ -30,7 +30,7 @@
 #include <string.h>
 #include <dlfcn.h>
 #include <cxxabi.h>
-#include <hash_map>
+#include <unordered_map>
 #include <sys/param.h>
 
 #include <rtl/strbuf.hxx>
@@ -58,8 +58,8 @@ namespace CPPU_CURRENT_NAMESPACE
 
 namespace {
 
-typedef hash_map< void *, typelib_TypeDescription * > ThrownTypes;
-typedef hash_map< OUString, type_info *, OUStringHash > ObservedRttiMap;
+typedef unordered_map< void *, typelib_TypeDescription * > ThrownTypes;
+typedef unordered_map< OUString, type_info *, OUStringHash > ObservedRttiMap;
 
 ThrownTypes & thrownTypes()
 {
@@ -83,13 +83,11 @@ Mutex & exceptionMapsMutex()
 	return mutex;
 }
 
-// libc++ marks a type_info whose object is not unique across images by setting
-// the top bit of type_info::__type_name; comparison then falls back to strcmp
-// of the mangled name (see __non_unique_arm_rtti_bit_impl in <typeinfo>).  On
-// arm64 Darwin clang emits the typeinfo of every keyless class -- which is every
-// UNO exception -- hidden and therefore non-unique, so a synthesised object must
-// set the bit too, or std::type_info::operator== degenerates to an address
-// comparison and never matches the handler's real typeinfo.
+ // libc++ marks a type_info whose object is not unique across images by setting
+ // the top bit of type_info::__type_name; comparison then falls back to strcmp
+ // of the mangled name (see __non_unique_arm_rtti_bit_impl in <typeinfo>).
+ // This is detected at runtime below; the synthesised RTTI mirrors whatever
+ // convention the running compiler actually uses.
 sal_uIntPtr const NON_UNIQUE_RTTI_BIT =
 	static_cast< sal_uIntPtr >(1) << (8 * sizeof (sal_uIntPtr) - 1);
 
@@ -180,7 +178,7 @@ static OString mangledRttiSymbol( OUString const & unoName ) SAL_THROW( () )
 //==================================================================================================
 class RTTI
 {
-	typedef hash_map< OUString, type_info *, OUStringHash > t_rtti_map;
+	typedef unordered_map< OUString, type_info *, OUStringHash > t_rtti_map;
 
 	Mutex m_mutex;
 	t_rtti_map m_rttis;
@@ -232,9 +230,7 @@ type_info * RTTI::getRTTI( typelib_CompoundTypeDescription *pTypeDescr ) SAL_THR
 
 	type_info * p = 0;
 	{
-		void * sym = dlsym( RTLD_DEFAULT, mangled.getStr() );
-		if ( sym )
-			p = *reinterpret_cast< type_info ** >( sym );
+		p = static_cast< type_info * >( dlsym( RTLD_DEFAULT, mangled.getStr() ) );
 	}
 
 	if ( p )
@@ -248,6 +244,155 @@ type_info * RTTI::getRTTI( typelib_CompoundTypeDescription *pTypeDescr ) SAL_THR
 	p = synthesiseRTTI( symName, pTypeDescr );
 	m_rttis[ unoName ] = p;
 	return p;
+}
+
+//__________________________________________________________________________________________________
+type_info * RTTI::synthesiseRTTI(
+	OString const & rSymbolName,
+	typelib_CompoundTypeDescription * pTypeDescr ) SAL_THROW( () )
+{
+	if (! rttiDonorsUsable())
+		return 0;
+
+	type_info * pBaseRtti = 0;
+	if (pTypeDescr->pBaseTypeDescription != 0)
+	{
+		pBaseRtti = getRTTI(
+			(typelib_CompoundTypeDescription *) pTypeDescr->pBaseTypeDescription );
+		if (pBaseRtti == 0)
+			return 0;
+	}
+
+	char * pName = strdup( rSymbolName.getStr() + 4 );
+	if (pName == 0)
+		return 0;
+	sal_uIntPtr nName = reinterpret_cast< sal_uIntPtr >( pName );
+	if (rttiIsNonUnique())
+		nName |= NON_UNIQUE_RTTI_BIT;
+
+	if (pBaseRtti != 0)
+	{
+		RttiSiClassLayout * p = static_cast< RttiSiClassLayout * >(
+			calloc( 1, sizeof (RttiSiClassLayout) ) );
+		if (p == 0) { free( pName ); return 0; }
+		p->pVtable = siDonor()->pVtable;
+		p->nName   = nName;
+		p->pBase   = pBaseRtti;
+		return reinterpret_cast< type_info * >( p );
+	}
+
+	RttiClassLayout * p = static_cast< RttiClassLayout * >(
+		calloc( 1, sizeof (RttiClassLayout) ) );
+	if (p == 0) { free( pName ); return 0; }
+	p->pVtable = classDonor()->pVtable;
+	p->nName   = nName;
+	return reinterpret_cast< type_info * >( p );
+}
+
+//--------------------------------------------------------------------------------------------------
+static void deleteException( void * pExc )
+{
+	typelib_TypeDescription * pTD = 0;
+	{
+		MutexGuard guard( exceptionMapsMutex() );
+		ThrownTypes::iterator i = thrownTypes().find( pExc );
+		if ( i != thrownTypes().end() )
+		{
+			pTD = i->second;
+			thrownTypes().erase( i );
+		}
+	}
+	if ( pTD )
+	{
+		::uno_destructData( pExc, pTD, cpp_release );
+		::typelib_typedescription_release( pTD );
+	}
+}
+
+//==================================================================================================
+void raiseException( uno_Any * pUnoExc, uno_Mapping * pUno2Cpp )
+{
+	void * pCppExc;
+	type_info * rtti;
+	OUString typeName(
+		*reinterpret_cast< OUString const * >( &pUnoExc->pType->pTypeName ) );
+
+	OUString message;
+	if ( pUnoExc->pData != 0 &&
+		 *reinterpret_cast< rtl_uString * const * >( pUnoExc->pData ) != 0 )
+	{
+		message = *reinterpret_cast< OUString const * >( pUnoExc->pData );
+	}
+
+	{
+	typelib_TypeDescription * pTypeDescr = 0;
+	TYPELIB_DANGER_GET( &pTypeDescr, pUnoExc->pType );
+	OSL_ASSERT( pTypeDescr );
+	if (! pTypeDescr)
+	{
+		throw RuntimeException(
+			OUString( RTL_CONSTASCII_USTRINGPARAM("cannot get typedescription for type ") ) +
+			typeName + OUString( RTL_CONSTASCII_USTRINGPARAM(": ") ) + message,
+			Reference< XInterface >() );
+	}
+
+	pCppExc = __cxa_allocate_exception( pTypeDescr->nSize );
+	::uno_copyAndConvertData( pCppExc, pUnoExc->pData, pTypeDescr, pUno2Cpp );
+
+	static RTTI rtti_data;
+	rtti = rtti_data.getRTTI(
+		(typelib_CompoundTypeDescription *) pTypeDescr );
+	OSL_ENSURE( rtti, "### no rtti for throwing exception!" );
+	if (! rtti)
+	{
+		::uno_destructData( pCppExc, pTypeDescr, cpp_release );
+		__cxa_free_exception( pCppExc );
+		TYPELIB_DANGER_RELEASE( pTypeDescr );
+		::uno_any_destruct( pUnoExc, 0 );
+		throw RuntimeException(
+			OUString( RTL_CONSTASCII_USTRINGPARAM("no rtti for type ") ) +
+			typeName + OUString( RTL_CONSTASCII_USTRINGPARAM(": ") ) + message,
+			Reference< XInterface >() );
+	}
+
+	{
+		MutexGuard guard( exceptionMapsMutex() );
+		typelib_typedescription_acquire( pTypeDescr );
+		thrownTypes()[pCppExc] = pTypeDescr;
+	}
+	TYPELIB_DANGER_RELEASE( pTypeDescr );
+	::uno_any_destruct( pUnoExc, 0 );
+	}
+
+	__cxa_throw( pCppExc, rtti, deleteException );
+}
+
+void fillUnoException(
+	std::type_info const & type, void * exception, uno_Any * pUnoExc,
+	uno_Mapping * pCpp2Uno )
+{
+	typelib_TypeDescription * pExcTypeDescr = 0;
+	OUString unoName( toUNOname( type.name() ) );
+	{
+		MutexGuard guard( exceptionMapsMutex() );
+		observedRttis()[unoName] = const_cast<std::type_info *>( &type );
+	}
+	typelib_typedescription_getByName( &pExcTypeDescr, unoName.pData );
+	if ( pExcTypeDescr == 0 )
+	{
+		RuntimeException aRE(
+			OUString( RTL_CONSTASCII_USTRINGPARAM("exception type not found: ") ) + unoName,
+			Reference< XInterface >() );
+		Type const & rType = ::getCppuType( &aRE );
+		uno_type_any_constructAndConvert(
+			pUnoExc, &aRE, rType.getTypeLibType(), pCpp2Uno );
+	}
+	else
+	{
+		uno_any_constructAndConvert(
+			pUnoExc, exception, pExcTypeDescr, pCpp2Uno );
+		typelib_typedescription_release( pExcTypeDescr );
+	}
 }
 
 } // namespace CPPU_CURRENT_NAMESPACE

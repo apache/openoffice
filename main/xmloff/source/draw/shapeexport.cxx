@@ -60,6 +60,9 @@
 #include <com/sun/star/drawing/XCustomShapeEngine.hpp>
 
 #include "xmloff/xmlnmspe.hxx"
+#include <xmloff/nmspmap.hxx>
+#include <xmloff/xmltypes.hxx>
+#include <unotools/saveopt.hxx>
 
 using ::rtl::OUString;
 using ::rtl::OUStringBuffer;
@@ -387,6 +390,18 @@ void XMLShapeExport::collectShapeAutoStyles(const uno::Reference< drawing::XShap
 		{
 			xPropStates = GetExport().GetTextParagraphExport()->GetParagraphPropertyMapper()->Filter( xPropSet );
 
+			// ODF 1.4 Extended: the fill of the shape is in its own style, a paragraph style may not hold style:graphic-properties
+			if( SvtSaveOptions().GetODFDefaultVersion() == SvtSaveOptions::ODFVER_014_EXT )
+			{
+				UniReference< XMLPropertySetMapper > xMapper( GetExport().GetTextParagraphExport()->GetParagraphPropertyMapper()->getPropertySetMapper() );
+				for( ::std::vector< XMLPropertyState >::iterator aIter = xPropStates.begin(); aIter != xPropStates.end(); ++aIter )
+				{
+					if( aIter->mnIndex != -1 && ( xMapper->GetEntryType( aIter->mnIndex ) & XML_TYPE_PROP_MASK ) == XML_TYPE_PROP_GRAPHIC &&
+						xMapper->GetEarliestODFVersionForExport( aIter->mnIndex ) == SvtSaveOptions::ODFVER_EXTENSION )
+						aIter->mnIndex = -1;
+				}
+			}
+
 			// ----------------------------------------------------------------------
 			// yet more additionally, we need to care for the ParaAdjust property
 			if ( XmlShapeTypeDrawControlShape == aShapeInfo.meShapeType )
@@ -543,7 +558,7 @@ void XMLShapeExport::exportShape(const uno::Reference< drawing::XShape >& xShape
 	uno::Reference< beans::XPropertySet > xSet( xShape, uno::UNO_QUERY );
 
 
-	::std::auto_ptr< SvXMLElementExport >  mpHyperlinkElement;
+	::std::unique_ptr< SvXMLElementExport >  mpHyperlinkElement;
 
 	// export hyperlinks with <a><shape/></a>. Currently only in draw since draw
 	// does not support document events
@@ -562,7 +577,6 @@ void XMLShapeExport::exportShape(const uno::Reference< drawing::XShape >& xShape
 			{
 				mrExport.AddAttribute( XML_NAMESPACE_XLINK, XML_HREF, sURL );
 				mrExport.AddAttribute( XML_NAMESPACE_XLINK, XML_TYPE, XML_SIMPLE );
-				mrExport.AddAttribute( XML_NAMESPACE_XLINK, XML_SHOW, XML_EMBED );
 				mpHyperlinkElement.reset( new SvXMLElementExport(mrExport, XML_NAMESPACE_DRAW, XML_A, sal_True, sal_True) );
 			}
 		}
@@ -704,7 +718,8 @@ void XMLShapeExport::exportShape(const uno::Reference< drawing::XShape >& xShape
 	}
 
 	// export draw:display (do not export in ODF 1.2 or older)
-	if( xSet.is() && ( mrExport.getDefaultVersion() > SvtSaveOptions::ODFVER_012 ) )
+	if( xSet.is() && ( SvtSaveOptions::IsODFExtended( mrExport.getDefaultVersion() ) ) &&
+		mrExport.GetNamespaceMap().GetPrefixByKey( XML_NAMESPACE_DRAW_EXT ).getLength() )
 	{
 		if( aShapeInfo.meShapeType != XmlShapeTypeDrawPageShape && aShapeInfo.meShapeType != XmlShapeTypePresPageShape &&
 			aShapeInfo.meShapeType != XmlShapeTypeHandoutShape && aShapeInfo.meShapeType != XmlShapeTypeDrawChartShape )
@@ -1118,6 +1133,9 @@ void XMLShapeExport::ImpCalcShapeType(const uno::Reference< drawing::XShape >& x
 								// #110680#
 								// same reaction for binfilter
 								|| sCLSID.equals(rtl::OUString( SvGlobalName( BF_SO3_SC_CLASSID ).GetHexName()))
+								// #121222#
+								// same reaction for graph in report builder
+								|| sCLSID.equals(rtl::OUString( SvGlobalName( SO3_RPT_SCH_CLASSID_90 ).GetHexName()))
 								)
 							{
 								eShapeType = XmlShapeTypeDrawSheetShape;
@@ -1235,11 +1253,9 @@ void XMLShapeExport::ImpExportGluePoints( const uno::Reference< drawing::XShape 
 				mrExport.AddAttribute( XML_NAMESPACE_DRAW, XML_ALIGN, msBuffer.makeStringAndClear() );
 			}
 
-			if( aGluePoint.Escape != drawing::EscapeDirection_SMART )
-			{
-				SvXMLUnitConverter::convertEnum( msBuffer, aGluePoint.Escape, aXML_GlueEscapeDirection_EnumMap );
-				mrExport.AddAttribute( XML_NAMESPACE_DRAW, XML_ESCAPE_DIRECTION, msBuffer.makeStringAndClear() );
-			}
+			// required by the schema, so SMART ("auto") is written too
+			SvXMLUnitConverter::convertEnum( msBuffer, aGluePoint.Escape, aXML_GlueEscapeDirection_EnumMap );
+			mrExport.AddAttribute( XML_NAMESPACE_DRAW, XML_ESCAPE_DIRECTION, msBuffer.makeStringAndClear() );
 
 			SvXMLElementExport aEventsElemt(mrExport, XML_NAMESPACE_DRAW, XML_GLUE_POINT, sal_True, sal_True);
 		}

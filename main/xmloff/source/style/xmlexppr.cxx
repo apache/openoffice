@@ -33,7 +33,7 @@
 #include <com/sun/star/beans/TolerantPropertySetResultType.hpp>
 #include <rtl/ustrbuf.hxx>
 #include <list>
-#include <hash_map>
+#include <unordered_map>
 
 #include <xmloff/xmlexppr.hxx>
 #include <xmloff/xmltoken.hxx>
@@ -41,6 +41,7 @@
 #include <xmloff/nmspmap.hxx>
 #include "xmloff/xmlnmspe.hxx"
 #include <xmloff/xmlexp.hxx>
+#include <xmloff/xmlcnimp.hxx>
 #include <xmloff/xmlprmap.hxx>
 #include <xmloff/PropertySetInfoHash.hxx>
 #include <comphelper/stl_types.hxx>
@@ -90,6 +91,45 @@ static  XMLPropTokens_Impl aPropTokens[MAX_PROP_TYPES] =
 	ENTRY(RUBY),
 	ENTRY(SECTION)
 };
+
+// The drawing-layer fill entries of header and footer; ODF 1.4 writes them in a style:background-fill child.
+static sal_Bool lcl_IsHeaderFooterFill( const UniReference< XMLPropertySetMapper >& rMapper, sal_Int32 nIdx )
+{
+	const OUString& rName = rMapper->GetEntryAPIName( nIdx );
+	return ( rMapper->GetEntryFlags( nIdx ) & XML_TYPE_PROP_MASK ) == XML_TYPE_PROP_HEADER_FOOTER &&
+		( rName.matchAsciiL( RTL_CONSTASCII_STRINGPARAM( "HeaderFill" ) ) ||
+		  rName.matchAsciiL( RTL_CONSTASCII_STRINGPARAM( "FooterFill" ) ) ) &&
+		( rMapper->GetEntryNameSpace( nIdx ) == XML_NAMESPACE_DRAW ||
+		  ( rMapper->GetEntryNameSpace( nIdx ) == XML_NAMESPACE_STYLE &&
+			IsXMLToken( rMapper->GetEntryXMLName( nIdx ), XML_REPEAT ) ) );
+}
+
+// The shape fill entries of an Impress table cell style; ODF 1.4 writes them in a style:background-fill child
+// of style:table-cell-properties.
+static sal_Bool lcl_IsTableCellFill( const UniReference< XMLPropertySetMapper >& rMapper, sal_Int32 nIdx )
+{
+	return ( rMapper->GetEntryFlags( nIdx ) & XML_TYPE_PROP_MASK ) == XML_TYPE_PROP_GRAPHIC &&
+		rMapper->GetEntryAPIName( nIdx ).matchAsciiL( RTL_CONSTASCII_STRINGPARAM( "Fill" ) ) &&
+		( rMapper->GetEntryNameSpace( nIdx ) == XML_NAMESPACE_DRAW ||
+		  ( rMapper->GetEntryNameSpace( nIdx ) == XML_NAMESPACE_STYLE &&
+			IsXMLToken( rMapper->GetEntryXMLName( nIdx ), XML_REPEAT ) ) );
+}
+
+// style:background-fill requires draw:fill; style:repeat alone (the default bitmap mode) is not a fill.
+static void lcl_DropFillWithoutStyle( SvXMLAttributeList& rAttrs, const SvXMLNamespaceMap& rNamespaceMap )
+{
+	if( rAttrs.getLength() > 0 &&
+		rAttrs.getValueByName( rNamespaceMap.GetQNameByKey( XML_NAMESPACE_DRAW, GetXMLToken( XML_FILL ) ) ).getLength() == 0 )
+		rAttrs.Clear();
+}
+
+static sal_Bool lcl_HasTableCellProperties( const UniReference< XMLPropertySetMapper >& rMapper )
+{
+	for( sal_Int32 n = 0; n < rMapper->GetEntryCount(); ++n )
+		if( ( rMapper->GetEntryFlags( n ) & XML_TYPE_PROP_MASK ) == XML_TYPE_PROP_TABLE_CELL )
+			return sal_True;
+	return sal_False;
+}
 
 ///////////////////////////////////////////////////////////////////////////////
 //
@@ -229,7 +269,7 @@ public:
 
 // ----------------------------------------------------------------------------
 
-typedef std::hash_map
+typedef std::unordered_map
 <
 	PropertySetInfoKey,
 	FilterPropertiesInfo_Impl *,
@@ -668,9 +708,18 @@ vector< XMLPropertyState > SvXMLExportPropertyMapper::_Filter(
                 const SvtSaveOptions::ODFDefaultVersion nCurrentVersion( SvtSaveOptions().GetODFDefaultVersion() );
                 const SvtSaveOptions::ODFDefaultVersion nEarliestODFVersionForExport(
                         maPropMapper->GetEarliestODFVersionForExport( i ) );
-                if( nCurrentVersion >= nEarliestODFVersionForExport
-                        || nCurrentVersion == SvtSaveOptions::ODFVER_UNKNOWN
-                        || nEarliestODFVersionForExport == SvtSaveOptions::ODFVER_UNKNOWN )
+                sal_Bool bExport( nCurrentVersion == SvtSaveOptions::ODFVER_UNKNOWN
+                        || nEarliestODFVersionForExport == SvtSaveOptions::ODFVER_UNKNOWN );
+                if( nEarliestODFVersionForExport == SvtSaveOptions::ODFVER_EXTENSION )
+                    bExport = bExport || SvtSaveOptions::IsODFExtended( nCurrentVersion ) ||
+                        ( nCurrentVersion == SvtSaveOptions::ODFVER_014 && lcl_IsHeaderFooterFill( maPropMapper, i ) );
+                else if( nEarliestODFVersionForExport == SvtSaveOptions::ODFVER_EXTENSION_PRE_013 )
+                    bExport = bExport || ( SvtSaveOptions::IsODFExtended( nCurrentVersion ) && nCurrentVersion < SvtSaveOptions::ODFVER_013 );
+                else if( nEarliestODFVersionForExport == SvtSaveOptions::ODFVER_013 )
+                    bExport = nCurrentVersion >= SvtSaveOptions::ODFVER_013;   // the unknown mode keeps writing what it wrote before
+                else
+                    bExport = bExport || nCurrentVersion >= nEarliestODFVersionForExport;
+                if( bExport )
                     pFilterInfo->AddProperty(rAPIName, i);
             }
 		}
@@ -849,7 +898,35 @@ void SvXMLExportPropertyMapper::exportXML(
 		sal_Int32 nPropMapStartIdx, sal_Int32 nPropMapEndIdx,
 		sal_uInt16 nFlags ) const
 {
-	sal_uInt16 nPropTypeFlags = 0;
+	const SvtSaveOptions::ODFDefaultVersion eVersion( SvtSaveOptions().GetODFDefaultVersion() );
+	const bool b014 = eVersion == SvtSaveOptions::ODFVER_014 || eVersion == SvtSaveOptions::ODFVER_014_EXT;
+
+	// ODF 1.4: the fill of a table cell style goes into a style:background-fill child of its table-cell-properties
+	::std::vector< XMLPropertyState > aCellMainProps, aCellFillProps;
+	const ::std::vector< XMLPropertyState >* pAllProps = &rProperties;
+	bool bCellFill = false;
+	if( b014 && lcl_HasTableCellProperties( maPropMapper ) )
+	{
+		aCellMainProps = rProperties;
+		aCellFillProps = rProperties;
+		for( size_t n = 0; n < rProperties.size(); ++n )
+		{
+			const sal_Int32 nIdx = rProperties[n].mnIndex;
+			if( nIdx == -1 )
+				continue;
+			if( lcl_IsTableCellFill( maPropMapper, nIdx ) )
+			{
+				aCellMainProps[n].mnIndex = -1;
+				bCellFill = true;
+			}
+			else
+				aCellFillProps[n].mnIndex = -1;
+		}
+		if( bCellFill )
+			pAllProps = &aCellMainProps;
+	}
+
+	sal_uInt16 nPropTypeFlags = bCellFill ? ( 1 << GET_PROP_TYPE( XML_TYPE_PROP_TABLE_CELL ) ) : 0;
 	for( sal_uInt16 i=0; i<MAX_PROP_TYPES; ++i )
 	{
 		sal_uInt16 nPropType = aPropTokens[i].nType;
@@ -857,8 +934,58 @@ void SvXMLExportPropertyMapper::exportXML(
 		{
 			SvUShorts aIndexArray;
 
+			// ODF 1.4: header and footer fills go into a style:background-fill child
+			::std::vector< XMLPropertyState > aMainProps, aFillProps;
+			const ::std::vector< XMLPropertyState >* pMainProps = pAllProps;
+			SvXMLAttributeList* pFillAttrs = 0;
+			uno::Reference< xml::sax::XAttributeList > xFillAttrs;
+			if( bCellFill && aPropTokens[i].eToken == XML_TABLE_CELL_PROPERTIES )
+			{
+				pFillAttrs = new SvXMLAttributeList;
+				xFillAttrs = pFillAttrs;
+				sal_uInt16 nFillTypeFlags = 0;
+				_exportXML( GET_PROP_TYPE( XML_TYPE_PROP_GRAPHIC ), nFillTypeFlags, *pFillAttrs, aCellFillProps,
+							rExport.GetMM100UnitConverter(),
+							rExport.GetNamespaceMap(),
+							nFlags, 0,
+							nPropMapStartIdx, nPropMapEndIdx );
+				lcl_DropFillWithoutStyle( *pFillAttrs, rExport.GetNamespaceMap() );
+			}
+			else if( aPropTokens[i].eToken == XML_HEADER_FOOTER_PROPERTIES && b014 )
+			{
+				aMainProps = rProperties;
+				aFillProps = rProperties;
+				bool bFill = false;
+				for( size_t n = 0; n < rProperties.size(); ++n )
+				{
+					const sal_Int32 nIdx = rProperties[n].mnIndex;
+					if( nIdx == -1 )
+						continue;
+					if( lcl_IsHeaderFooterFill( maPropMapper, nIdx ) )
+					{
+						aMainProps[n].mnIndex = -1;
+						bFill = true;
+					}
+					else
+						aFillProps[n].mnIndex = -1;
+				}
+				if( bFill )
+				{
+					pMainProps = &aMainProps;
+					pFillAttrs = new SvXMLAttributeList;
+					xFillAttrs = pFillAttrs;
+					sal_uInt16 nFillTypeFlags = 0;
+					_exportXML( nPropType, nFillTypeFlags, *pFillAttrs, aFillProps,
+								rExport.GetMM100UnitConverter(),
+								rExport.GetNamespaceMap(),
+								nFlags, 0,
+								nPropMapStartIdx, nPropMapEndIdx );
+					lcl_DropFillWithoutStyle( *pFillAttrs, rExport.GetNamespaceMap() );
+				}
+			}
+
 			_exportXML( nPropType, nPropTypeFlags,
-						rExport.GetAttrList(), rProperties,
+						rExport.GetAttrList(), *pMainProps,
 						rExport.GetMM100UnitConverter(),
 						rExport.GetNamespaceMap(),
 						nFlags, &aIndexArray,
@@ -866,14 +993,39 @@ void SvXMLExportPropertyMapper::exportXML(
 
 			if( rExport.GetAttrList().getLength() > 0L ||
 				(nFlags & XML_EXPORT_FLAG_EMPTY) != 0 ||
-				aIndexArray.Count() != 0 )
+				aIndexArray.Count() != 0 ||
+				( pFillAttrs && pFillAttrs->getLength() > 0 ) )
 			{
-				SvXMLElementExport aElem( rExport, XML_NAMESPACE_STYLE,
+				sal_uInt16 nElemPrefix = XML_NAMESPACE_STYLE;
+				// ODF 1.4 Extended: paragraph fills are not valid in style:graphic-properties
+				if( aPropTokens[i].eToken == XML_GRAPHIC_PROPERTIES &&
+					SvtSaveOptions().GetODFDefaultVersion() == SvtSaveOptions::ODFVER_014_EXT &&
+					maPropMapper->GetEntryCount() > 1 &&
+					maPropMapper->GetEntryAPIName( 0 ).equalsAscii( "ParaUserDefinedAttributes" ) &&
+					maPropMapper->GetEntryAPIName( 1 ).equalsAscii( "FillStyle" ) )
+				{
+					const OUString aExtNs( RTL_CONSTASCII_USTRINGPARAM(
+						"urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0" ) );
+					rExport.EnsureNamespace( aExtNs, OUString( RTL_CONSTASCII_USTRINGPARAM( "loext" ) ) );
+					nElemPrefix = rExport.GetNamespaceMap().GetKeyByName( aExtNs );
+				}
+				SvXMLElementExport aElem( rExport, nElemPrefix,
 								  aPropTokens[i].eToken,
 								  (nFlags & XML_EXPORT_FLAG_IGN_WS) != 0,
 								  sal_False );
 
 				exportElementItems( rExport, rProperties, nFlags, aIndexArray );
+
+				if( pFillAttrs && pFillAttrs->getLength() > 0 )
+				{
+					for( sal_Int16 n = 0; n < pFillAttrs->getLength(); ++n )
+						rExport.AddAttribute( pFillAttrs->getNameByIndex( n ),
+											  pFillAttrs->getValueByIndex( n ) );
+					SvXMLElementExport aFillElem( rExport, XML_NAMESPACE_STYLE,
+									  XML_BACKGROUND_FILL,
+									  (nFlags & XML_EXPORT_FLAG_IGN_WS) != 0,
+									  sal_False );
+				}
 			}
 		}
 	}
@@ -994,9 +1146,14 @@ void SvXMLExportPropertyMapper::_exportXML(
 
 			OUStringBuffer sNameBuffer;
 			xml::AttributeData aData;
+			const sal_Bool bSkipODFNamespaces( SvtSaveOptions().GetODFDefaultVersion() >= SvtSaveOptions::ODFVER_012 );
+			// strict ODF 1.2: foreign attributes are invalid too
+			const sal_Bool bSkipForeign( SvtSaveOptions::IsODFStrict( SvtSaveOptions().GetODFDefaultVersion() ) );
 			for( sal_Int32 i=0; i < nCount; i++, pAttribName++ )
 			{
 				xAttrContainer->getByName( *pAttribName ) >>= aData;
+				if( bSkipForeign || ( bSkipODFNamespaces && SvXMLIsODFNamespace( aData.Namespace ) ) )
+					continue;
 				OUString sAttribName( *pAttribName );
 
 				// extract namespace prefix from attribute name if it exists

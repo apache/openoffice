@@ -52,7 +52,7 @@ class ScXMLTableRowCellContext : public SvXMLImportContext
 	::boost::optional< rtl::OUString > pOUTextContent;
     ::boost::optional< FormulaWithNamespace > pOUFormula;
 	rtl::OUString* pContentValidationName;
-    ::std::auto_ptr< ScXMLAnnotationData > mxAnnotationData;
+    ::std::unique_ptr< ScXMLAnnotationData > mxAnnotationData;
 	ScMyImpDetectiveObjVec*	pDetectiveObjVec;
 	ScMyImpCellRangeSource*	pCellRangeSource;
 	double		fValue;
@@ -72,6 +72,7 @@ class ScXMLTableRowCellContext : public SvXMLImportContext
 	sal_Bool	bIsFirstTextImport;
 	sal_Bool	bSolarMutexLocked;
 	sal_Bool	bFormulaTextResult;
+	sal_Bool	bIsError;
 
 	const ScXMLImport& GetScImport() const { return (const ScXMLImport&)GetImport(); }
 	ScXMLImport& GetScImport() { return (ScXMLImport&)GetImport(); }

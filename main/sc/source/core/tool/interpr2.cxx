@@ -218,6 +218,8 @@ void ScInterpreter::ScGetDayOfWeek()
         }
         else if (nFlag == 2)
             nVal += 1;
+        else if (nFlag >= 11 && nFlag <= 17)    // ODF 1.3: week starts on Monday (11) to Sunday (17), numbered 1-7
+            nVal = ((nVal + (18 - nFlag)) % 7) + 1;
         PushInt( nVal );
     }
 }
@@ -235,34 +237,83 @@ void ScInterpreter::ScGetWeekOfYear()
     }
 }
 
+void ScInterpreter::ScIsoWeekNum()
+{
+    RTL_LOGFILE_CONTEXT_AUTHOR( aLogger, "sc", "er", "ScInterpreter::ScIsoWeekNum" );
+    if ( MustHaveParamCount( GetByte(), 1 ) )
+    {
+        Date aDate = *(pFormatter->GetNullDate());
+        aDate += (long)::rtl::math::approxFloor(GetDouble());
+        if ( !aDate.IsValid() )
+        {
+            PushIllegalArgument();
+            return;
+        }
+        // ISO 8601: Monday=1, week 1 = week containing Jan 4 (first Thursday)
+        // Use GetWeekOfYear with MONDAY start and 4 days minimum in first week
+        PushInt( (int) aDate.GetWeekOfYear( MONDAY, 4 ) );
+    }
+}
+
+static void lcl_EasterSunday( sal_Int16 nYear, sal_Int16& rDay, sal_Int16& rMonth )
+{
+    // don't worry, be happy :)
+    int B,C,D,E,F,G,H,I,K,L,M,N,O;
+    N = nYear % 19;
+    B = int(nYear / 100);
+    C = nYear % 100;
+    D = int(B / 4);
+    E = B % 4;
+    F = int((B + 8) / 25);
+    G = int((B - F + 1) / 3);
+    H = (19 * N + B - D - G + 15) % 30;
+    I = int(C / 4);
+    K = C % 4;
+    L = (32 + 2 * E + 2 * I - H - K) % 7;
+    M = int((N + 11 * H + 22 * L) / 451);
+    O = H + L - 7 * M + 114;
+    rDay = sal::static_int_cast<sal_Int16>( O % 31 + 1 );
+    rMonth = sal::static_int_cast<sal_Int16>( int(O / 31) );
+}
+
 void ScInterpreter::ScEasterSunday()
 {
     RTL_LOGFILE_CONTEXT_AUTHOR( aLogger, "sc", "er", "ScInterpreter::ScEasterSunday" );
     nFuncFmtType = NUMBERFORMAT_DATE;
-    if ( MustHaveParamCount( GetByte(), 1 ) )
+    sal_uInt8 nParamCount = GetByte();
+    if ( MustHaveParamCount( nParamCount, 0, 1 ) )
     {
         sal_Int16 nDay, nMonth, nYear;
-        nYear = (sal_Int16) ::rtl::math::approxFloor( GetDouble() );
-        if ( nYear < 100 )
-            nYear = pFormatter->ExpandTwoDigitYear( nYear );
-        // don't worry, be happy :)
-        int B,C,D,E,F,G,H,I,K,L,M,N,O;
-        N = nYear % 19;
-        B = int(nYear / 100);
-        C = nYear % 100;
-        D = int(B / 4);
-        E = B % 4;
-        F = int((B + 8) / 25);
-        G = int((B - F + 1) / 3);
-        H = (19 * N + B - D - G + 15) % 30;
-        I = int(C / 4);
-        K = C % 4;
-        L = (32 + 2 * E + 2 * I - H - K) % 7;
-        M = int((N + 11 * H + 22 * L) / 451);
-        O = H + L - 7 * M + 114;
-        nDay = sal::static_int_cast<sal_Int16>( O % 31 + 1 );
-        nMonth = sal::static_int_cast<sal_Int16>( int(O / 31) );
-        PushDouble( GetDateSerial( nYear, nMonth, nDay, true ) );
+        if ( nParamCount == 1 )
+        {
+            double fYear = ::rtl::math::approxFloor( GetDouble() );
+            // ODF 1.4 Part 4 6.10.8: 1583 <= Year <= 9956; checked before the cast to sal_Int16, which would wrap
+            if ( fYear < 0.0 || fYear > 9956.0 )
+            {
+                PushIllegalArgument();
+                return;
+            }
+            nYear = (sal_Int16) fYear;
+            if ( nYear < 100 )
+                nYear = pFormatter->ExpandTwoDigitYear( nYear );
+            lcl_EasterSunday( nYear, nDay, nMonth );
+            PushDouble( GetDateSerial( nYear, nMonth, nDay, true ) );
+        }
+        else
+        {
+            // no Year: the next Easter Sunday on or after today
+            Date aActDate;
+            double fToday = (double) ( aActDate - *(pFormatter->GetNullDate()) );
+            nYear = aActDate.GetYear();
+            lcl_EasterSunday( nYear, nDay, nMonth );
+            double fEaster = GetDateSerial( nYear, nMonth, nDay, true );
+            if ( fEaster < fToday )
+            {
+                lcl_EasterSunday( ++nYear, nDay, nMonth );
+                fEaster = GetDateSerial( nYear, nMonth, nDay, true );
+            }
+            PushDouble( fEaster );
+        }
     }
 }
 
@@ -404,6 +455,85 @@ void ScInterpreter::ScGetDiffDate360()
                  - (double) aDate1.GetDay() - (double) aDate1.GetMonth() * 30.0
                  - (double)aDate1.GetYear() * 360.0) );
         }
+    }
+}
+
+void ScInterpreter::ScDateDif()
+{
+    RTL_LOGFILE_CONTEXT_AUTHOR( aLogger, "sc", "er", "ScInterpreter::ScDateDif" );
+    if ( MustHaveParamCount( GetByte(), 3 ) )
+    {
+        String aFormat( GetString() );
+        double fEnd   = ::rtl::math::approxFloor( GetDouble() );
+        double fStart = ::rtl::math::approxFloor( GetDouble() );
+        if ( nGlobalError )
+        {
+            PushError( nGlobalError );
+            return;
+        }
+        if ( fStart > fEnd )
+        {
+            PushIllegalArgument();
+            return;
+        }
+
+        Date aFrom = *(pFormatter->GetNullDate());
+        aFrom += (long) fStart;
+        Date aTo = *(pFormatter->GetNullDate());
+        aTo += (long) fEnd;
+        if ( !aFrom.IsValid() || !aTo.IsValid() )
+        {
+            PushIllegalArgument();
+            return;
+        }
+
+        // Complete months: the end day must reach the start day.
+        long nMonths = ((long)aTo.GetYear() - (long)aFrom.GetYear()) * 12
+                     + ((long)aTo.GetMonth() - (long)aFrom.GetMonth());
+        if ( aTo.GetDay() < aFrom.GetDay() )
+            --nMonths;
+
+        aFormat.ToLowerAscii();
+        double fResult;
+        if ( aFormat.EqualsAscii( "d" ) )
+            fResult = (double)(aTo - aFrom);
+        else if ( aFormat.EqualsAscii( "m" ) )
+            fResult = (double)nMonths;
+        else if ( aFormat.EqualsAscii( "y" ) )
+            fResult = (double)(nMonths / 12);
+        else if ( aFormat.EqualsAscii( "ym" ) )
+            fResult = (double)(nMonths % 12);
+        else if ( aFormat.EqualsAscii( "md" ) )
+        {
+            // As Excel: borrow the length of the month before the end month,
+            // which gives a negative result for some month ends.
+            long nDays = (long)aTo.GetDay() - (long)aFrom.GetDay();
+            if ( nDays < 0 )
+            {
+                Date aPrev( 1, aTo.GetMonth(), aTo.GetYear() );
+                aPrev -= 1;
+                nDays += aPrev.GetDaysInMonth();
+            }
+            fResult = (double)nDays;
+        }
+        else if ( aFormat.EqualsAscii( "yd" ) )
+        {
+            // As Excel: move the end date into the first year that does not put it
+            // before the start date; February 29 becomes March 1 in other years.
+            sal_uInt16 nYear = aFrom.GetYear();
+            if ( aTo.GetMonth() < aFrom.GetMonth() ||
+                    (aTo.GetMonth() == aFrom.GetMonth() && aTo.GetDay() < aFrom.GetDay()) )
+                ++nYear;
+            Date aEnd( 1, aTo.GetMonth(), nYear );
+            aEnd += (long)aTo.GetDay() - 1;
+            fResult = (double)(aEnd - aFrom);
+        }
+        else
+        {
+            PushIllegalArgument();
+            return;
+        }
+        PushDouble( fResult );
     }
 }
 
@@ -1171,6 +1301,11 @@ void ScInterpreter::ScZGZ()
         double nZukunftswert = GetDouble();
         double nGegenwartswert = GetDouble();
         double nZeitraum = GetDouble();
+        if (nZeitraum <= 0.0)
+        {
+            PushIllegalArgument();
+            return;
+        }
         PushDouble(pow(nZukunftswert / nGegenwartswert, 1.0 / nZeitraum) - 1.0);
     }
 }
@@ -2352,7 +2487,7 @@ void ScInterpreter::ScDecimal()
         {
             double fVal = 0.0;
             int nBase = (int) fBase;
-            register const sal_Unicode* p = aStr.GetBuffer();
+            const sal_Unicode* p = aStr.GetBuffer();
             while ( *p == ' ' || *p == '\t' )
                 p++;        // strip leading white space
             if ( nBase == 16 )

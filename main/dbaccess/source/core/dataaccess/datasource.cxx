@@ -316,8 +316,11 @@ class OSharedConnectionManager : public OConnectionHelper_BASE
 	} TConnectionHolder;
 
 	// the less-compare functor, used for the stl::map
-	struct TDigestLess : public ::std::binary_function< TDigestHolder, TDigestHolder, bool>
+	struct TDigestLess
 	{
+		typedef TDigestHolder first_argument_type;
+		typedef TDigestHolder second_argument_type;
+		typedef bool result_type;
 		bool operator() (const TDigestHolder& x, const TDigestHolder& y) const
 		{
 			sal_uInt32 i;
@@ -490,8 +493,10 @@ namespace
     typedef ::std::map< ::rtl::OUString, sal_Int32 > PropertyAttributeCache;
 
     //------------------------------------------------------------------
-    struct IsDefaultAndNotRemoveable : public ::std::unary_function< PropertyValue, bool >
+    struct IsDefaultAndNotRemoveable
     {
+        typedef PropertyValue argument_type;
+        typedef bool result_type;
     private:
         const PropertyAttributeCache& m_rAttribs;
 
@@ -759,6 +764,15 @@ Reference< XConnection > ODatabaseSource::buildLowLevelConnection(const ::rtl::O
 				aDriverInfo[nCount].Name = ::rtl::OUString(RTL_CONSTASCII_USTRINGPARAM("Storage"));
                 Reference< css::document::XDocumentSubStorageSupplier> xDocSup( m_pImpl->getDocumentSubStorageSupplier() );
 				aDriverInfo[nCount++].Value <<= xDocSup->getDocumentSubStorage(::rtl::OUString(RTL_CONSTASCII_USTRINGPARAM("database")),ElementModes::READWRITE);
+
+                // lets the embedded driver ask before it converts a database from an older engine
+                Reference< XInteractionHandler > xHandler( m_pImpl->getMediaDescriptor().getOrDefault( "InteractionHandler", Reference< XInteractionHandler >() ) );
+                if ( xHandler.is() )
+                {
+                    aDriverInfo.realloc( nCount + 1 );
+                    aDriverInfo[nCount].Name = ::rtl::OUString(RTL_CONSTASCII_USTRINGPARAM("InteractionHandler"));
+                    aDriverInfo[nCount++].Value <<= xHandler;
+                }
 			}
 			if (nAdditionalArgs)
 				xReturn = xManager->getConnectionWithInfo(m_pImpl->m_sConnectURL, ::comphelper::concatSequences(aUserPwd,aDriverInfo));
@@ -907,8 +921,10 @@ sal_Bool ODatabaseSource::convertFastPropertyValue(Any & rConvertedValue, Any & 
 //------------------------------------------------------------------------------
 namespace
 {
-    struct SelectPropertyName : public ::std::unary_function< PropertyValue, ::rtl::OUString >
+    struct SelectPropertyName
     {
+        typedef PropertyValue argument_type;
+        typedef ::rtl::OUString result_type;
     public:
         const ::rtl::OUString& operator()( const PropertyValue& _lhs )
         {

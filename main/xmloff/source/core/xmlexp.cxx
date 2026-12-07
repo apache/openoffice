@@ -108,6 +108,8 @@ using namespace ::xmloff::token;
 
 sal_Char __READONLY_DATA sXML_1_1[] = "1.1";
 sal_Char __READONLY_DATA sXML_1_2[] = "1.2";
+sal_Char __READONLY_DATA sXML_1_3[] = "1.3";
+sal_Char __READONLY_DATA sXML_1_4[] = "1.4";
 
 const sal_Char *sOpenOfficeOrgProject ="OpenOffice.org_project";
 
@@ -287,7 +289,7 @@ public:
     // counts depth (number of open elements/start tags)
     long mDepth;
 
-    ::std::auto_ptr< ::xmloff::RDFaExportHelper> mpRDFaHelper;
+    ::std::unique_ptr< ::xmloff::RDFaExportHelper> mpRDFaHelper;
 
     // --> OD 2008-11-26 #158694#
     sal_Bool                                            mbExportTextNumberElement;
@@ -380,7 +382,7 @@ void SvXMLExport::_InitCtor()
 		mpNamespaceMap->Add( GetXMLToken(XML_NP_OOOC),  GetXMLToken(XML_N_OOOC),    XML_NAMESPACE_OOOC );
 		mpNamespaceMap->Add( GetXMLToken(XML_NP_OF),    GetXMLToken(XML_N_OF),      XML_NAMESPACE_OF );
 
-		if (getDefaultVersion() > SvtSaveOptions::ODFVER_012)
+		if (SvtSaveOptions::IsODFExtended( getDefaultVersion() ))
 		{
 			mpNamespaceMap->Add(
 				GetXMLToken(XML_NP_TABLE_EXT), GetXMLToken(XML_N_TABLE_EXT), XML_NAMESPACE_TABLE_EXT);
@@ -1441,12 +1443,15 @@ sal_uInt32 SvXMLExport::exportDoc( enum ::xmloff::token::XMLTokenEnum eClass )
 
 
 	// office:version = ...
-	if( !mbExtended )
     {
         const sal_Char* pVersion = 0;
         switch( getDefaultVersion() )
         {
-        case SvtSaveOptions::ODFVER_LATEST: pVersion = sXML_1_2; break;
+        case SvtSaveOptions::ODFVER_014_EXT: pVersion = sXML_1_4; break;
+        case SvtSaveOptions::ODFVER_014: pVersion = sXML_1_4; break;
+        case SvtSaveOptions::ODFVER_013_EXT: pVersion = sXML_1_3; break;
+        case SvtSaveOptions::ODFVER_013: pVersion = sXML_1_3; break;
+        case SvtSaveOptions::ODFVER_012_EXT: pVersion = sXML_1_2; break;
         case SvtSaveOptions::ODFVER_012: pVersion = sXML_1_2; break;
         case SvtSaveOptions::ODFVER_011: pVersion = sXML_1_1; break;
         case SvtSaveOptions::ODFVER_010: break;

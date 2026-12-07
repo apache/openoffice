@@ -277,7 +277,7 @@ Sequence< Type > SAL_CALL ODatabaseDocument::getTypes(	)
                 aTypes.getConstArray(),
                 aTypes.getConstArray() + aTypes.getLength(),
                 pStripTo,
-                ::std::bind2nd( ::std::equal_to< Type >(), XEmbeddedScripts::static_type() )
+                ::std::bind( ::std::equal_to< Type >(), ::std::placeholders::_1, XEmbeddedScripts::static_type() )
             ) - pStripTo
         );
 
@@ -288,7 +288,7 @@ Sequence< Type > SAL_CALL ODatabaseDocument::getTypes(	)
                 aTypes.getConstArray(),
                 aTypes.getConstArray() + aTypes.getLength(),
                 pStripTo,
-                ::std::bind2nd( ::std::equal_to< Type >(), XScriptInvocationContext::static_type() )
+                ::std::bind( ::std::equal_to< Type >(), ::std::placeholders::_1, XScriptInvocationContext::static_type() )
             ) - pStripTo
         );
     }
@@ -1437,8 +1437,10 @@ void ODatabaseDocument::impl_closeControllerFrames_nolck_throw( sal_Bool _bDeliv
 }
 
 // -----------------------------------------------------------------------------
-struct DisposeControllerFrame : public ::std::unary_function< Reference< XController >, void >
+struct DisposeControllerFrame
 {
+    typedef Reference< XController > argument_type;
+    typedef void result_type;
     void operator()( const Reference< XController >& _rxController ) const
     {
         try
@@ -1624,7 +1626,11 @@ void ODatabaseDocument::impl_writeStorage_throw( const Reference< XStorage >& _r
     SvtSaveOptions::ODFDefaultVersion nDefVersion = aSaveOpt.GetODFDefaultVersion();
 
     // older versions can not have this property set, it exists only starting from ODF1.2
-    if ( nDefVersion >= SvtSaveOptions::ODFVER_012 )
+    if ( nDefVersion >= SvtSaveOptions::ODFVER_014 )
+        aVersion = ODFVER_014_TEXT;
+    else if ( nDefVersion >= SvtSaveOptions::ODFVER_013 )
+        aVersion = ODFVER_013_TEXT;
+    else if ( nDefVersion >= SvtSaveOptions::ODFVER_012 )
         aVersion = ODFVER_012_TEXT;
 
     if ( aVersion.getLength() )
@@ -1644,6 +1650,17 @@ void ODatabaseDocument::impl_writeStorage_throw( const Reference< XStorage >& _r
 
 	Reference< XPropertySet > xProp( _rxTargetStorage, UNO_QUERY_THROW );
     xProp->setPropertyValue( INFO_MEDIATYPE, makeAny( (rtl::OUString)MIMETYPE_OASIS_OPENDOCUMENT_DATABASE ) );
+    // manifest:version is taken from the storage's Version property
+    if ( aVersion.getLength() )
+    {
+        try
+        {
+            xProp->setPropertyValue( rtl::OUString(RTL_CONSTASCII_USTRINGPARAM( "Version" )), uno::makeAny( aVersion ) );
+        }
+        catch( uno::Exception& )
+        {
+        }
+    }
 
 	Reference< XComponent > xComponent( *const_cast< ODatabaseDocument* >( this ), UNO_QUERY_THROW );
 
@@ -1983,8 +2000,10 @@ Reference< XInterface > ODatabaseDocument::getThis() const
     return *const_cast< ODatabaseDocument* >( this );
 }
 // -----------------------------------------------------------------------------
-struct CreateAny : public ::std::unary_function< Reference<XController>, Any>
+struct CreateAny
 {
+    typedef Reference<XController> argument_type;
+    typedef Any result_type;
     Any operator() (const Reference<XController>& lhs) const
     {
         return makeAny(lhs);

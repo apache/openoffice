@@ -885,6 +885,21 @@ struct ConventionOOO_A1 : public Convention_A1
         aRef.Ref1.CalcAbsIfRel( rComp.GetPos() );
         if( !bSingleRef )
             aRef.Ref2.CalcAbsIfRel( rComp.GetPos() );
+        if (bODF)
+        {
+            // OpenFormula has no spelling for a part of a reference that was deleted: the whole reference is [#REF!]
+            bool bBroken = aRef.Ref1.IsColDeleted() || aRef.Ref1.IsRowDeleted() ||
+                    (aRef.Ref1.IsFlag3D() && aRef.Ref1.IsTabDeleted());
+            if (!bSingleRef)
+                bBroken = bBroken || aRef.Ref2.IsColDeleted() || aRef.Ref2.IsRowDeleted() ||
+                        ((aRef.Ref2.IsFlag3D() || aRef.Ref2.nTab != aRef.Ref1.nTab) && aRef.Ref2.IsTabDeleted());
+            if (bBroken)
+            {
+                rBuffer.append(ScGlobal::GetRscString(STR_NO_REF_TABLE));
+                rBuffer.append(sal_Unicode(']'));
+                return;
+            }
+        }
         if( aRef.Ref1.IsFlag3D() )
         {
             if (aRef.Ref1.IsTabDeleted())
@@ -1800,6 +1815,7 @@ ScCompiler::ScCompiler( ScDocument* pDocument, const ScAddress& rPos,ScTokenArra
         mbExtendedErrorDetection( false ),
         mbRewind( false )
 {
+    cSymbol = new sal_Unicode[ MAXSYMLEN ];
     nMaxTab = pDoc ? pDoc->GetTableCount() - 1 : 0;
 }
 
@@ -1816,7 +1832,13 @@ ScCompiler::ScCompiler( ScDocument* pDocument, const ScAddress& rPos)
         mbExtendedErrorDetection( false ),
         mbRewind( false )
 {
+    cSymbol = new sal_Unicode[ MAXSYMLEN ];
     nMaxTab = pDoc ? pDoc->GetTableCount() - 1 : 0;
+}
+
+ScCompiler::~ScCompiler()
+{
+    delete [] cSymbol;
 }
 
 void ScCompiler::CheckTabQuotes( String& rString,
@@ -1954,7 +1976,7 @@ sal_Unicode* lcl_UnicodeStrNCpy( sal_Unicode* pDst, const sal_Unicode* pSrc, xub
 
 xub_StrLen ScCompiler::NextSymbol(bool bInArray)
 {
-    cSymbol[MAXSTRLEN-1] = 0;       // Stopper
+    cSymbol[MAXSYMLEN-1] = 0;       // Stopper
     sal_Unicode* pSym = cSymbol;
     const sal_Unicode* const pStart = aFormula.GetBuffer();
     const sal_Unicode* pSrc = pStart + nSrcPos;
@@ -2224,7 +2246,7 @@ Label_MaskStateMachine:
                 }
                 if ( !bQuote )
                 {
-                    if( pSym == &cSymbol[ MAXSTRLEN-1 ] )
+                    if( pSym == &cSymbol[ MAXSYMLEN-1 ] )
                     {
                         SetError(errStringOverflow);
                         eState = ssSkipString;
@@ -2290,7 +2312,8 @@ Label_MaskStateMachine:
                     bool bAddToSymbol = true;
                     if ((nMask & SC_COMPILER_C_ODF_RBRACKET) && !(nRefInName & kOpen))
                     {
-                        DBG_ASSERT( nRefInName & (kPast | kDefName),
+                        DBG_ASSERT( (nRefInName & (kPast | kDefName)) || (pSym - cSymbol == 5 &&
+                                cSymbol[0] == '#' && cSymbol[1] == 'R' && cSymbol[2] == 'E' && cSymbol[3] == 'F' && cSymbol[4] == '!'),
                                 "ScCompiler::NextSymbol: reference: "
                                 "closing bracket ']' without prior sheet name separator '.' violates ODF spec");
                         // eaten, not added to pSym
@@ -2328,8 +2351,17 @@ Label_MaskStateMachine:
                                 // invalid later.
                                 if (eState != ssSkipReference)
                                 {
-                                    *pSym++ = c;
-                                    *pSym++ = *pSrc++;
+                                    if (pSym > &cSymbol[ MAXSTRLEN-3 ])
+                                    {
+                                        // two characters would step past the overflow test above
+                                        SetError( errStringOverflow);
+                                        eState = ssSkipReference;
+                                    }
+                                    else
+                                    {
+                                        *pSym++ = c;
+                                        *pSym++ = *pSrc++;
+                                    }
                                 }
                                 bAddToSymbol = false;
                             }
@@ -2665,12 +2697,12 @@ sal_Bool ScCompiler::IsValue( const String& rSym )
 
 sal_Bool ScCompiler::IsString()
 {
-    register const sal_Unicode* p = cSymbol;
+    const sal_Unicode* p = cSymbol;
     while ( *p )
         p++;
     xub_StrLen nLen = sal::static_int_cast<xub_StrLen>( p - cSymbol - 1 );
     sal_Bool bQuote = ((cSymbol[0] == '"') && (cSymbol[nLen] == '"'));
-    if ((bQuote ? nLen-2 : nLen) > MAXSTRLEN-1)
+    if ((bQuote ? nLen-1 > MAXSTRLITLEN : nLen >= MAXSTRLEN-1))
     {
         SetError(errStringOverflow);
         return sal_False;
@@ -2678,9 +2710,7 @@ sal_Bool ScCompiler::IsString()
     if ( bQuote )
     {
         cSymbol[nLen] = '\0';
-        ScRawToken aToken;
-        aToken.SetString( cSymbol+1 );
-        pRawToken = aToken.Clone();
+        pRawToken = ScRawToken::NewString( cSymbol+1, nLen ? nLen-1 : 0 );   // lone quote: nLen is 0
         return sal_True;
     }
     return sal_False;
@@ -3361,8 +3391,8 @@ void ScCompiler::AutoCorrectParsedSymbol()
                     ((GetCharTableFlags( aCorrectedSymbol.GetChar(nPos) ) &
                     (SC_COMPILER_C_WORD | SC_COMPILER_C_CHAR_DONTCARE)) == 0)) )
                 nPos--;
-            if ( nPos == MAXSTRLEN - 2 )
-                aCorrectedSymbol.SetChar( nPos, cQuote );   // '"' the 255th character
+            if ( nPos == MAXSYMLEN - 2 )
+                aCorrectedSymbol.SetChar( nPos, cQuote );   // '"' the last character
             else
                 aCorrectedSymbol.Insert( cQuote, nPos + 1 );
             bCorrected = sal_True;
@@ -3580,6 +3610,23 @@ sal_Bool ScCompiler::NextNewToken( bool bInArray )
     if (mnPredetectedReference)
     {
         String aStr( cSymbol);
+        if (aStr.EqualsAscii( "#REF!"))
+        {
+            // [#REF!], what ODF writes for a broken reference, is a deleted reference
+            ScSingleRefData aRef;
+            aRef.InitMembers();
+            aRef.InitAddress( MAXCOL+1, MAXROW+1, MAXTAB+3);    // out of range, as for an invalid reference
+            aRef.SetColRel( sal_True);
+            aRef.SetRowRel( sal_True);
+            aRef.SetColDeleted( sal_True);
+            aRef.SetRowDeleted( sal_True);
+            aRef.SetTabDeleted( sal_True);
+            aRef.CalcRelFromAbs( aPos);
+            ScRawToken aToken;
+            aToken.SetSingleReference( aRef);
+            pRawToken = aToken.Clone();
+            return true;
+        }
         if (!IsPredetectedReference( aStr) && !IsExternalNamedRange( aStr))
         {
             /* TODO: it would be nice to generate a #REF! error here, which
@@ -3936,6 +3983,14 @@ ScTokenArray* ScCompiler::CompileString( const String& rFormula )
             if ( bAutoCorrect )
                 aCorrectedFormula += mxSymbols->getSymbol(ocClose);
         }
+    }
+    if ( aArr.GetLen() >= MAXCODE )
+    {
+        // keep the whole text, the tokens that fit would be written back as a shorter formula
+        aArr.Clear();
+        aArr.AddBad( aFormula.Copy( nForced ) );
+        aArr.SetCodeError( errCodeOverflow );
+        bCorrected = sal_False;     // the corrected text stops where the tokens did
     }
     if ( nForced >= 2 )
         pArr->SetRecalcModeForced();

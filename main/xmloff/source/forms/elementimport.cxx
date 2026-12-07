@@ -54,6 +54,7 @@
 #include <tools/diagnose_ex.h>
 #include <tools/time.hxx>
 #include <rtl/logfile.hxx>
+#include <comphelper/documentconstants.hxx>
 #include <comphelper/extract.hxx>
 #include <comphelper/types.hxx>
 
@@ -94,8 +95,11 @@ namespace xmloff
 	};
 
 	//=====================================================================
-	struct PropertyValueCompare : public ::std::binary_function< PropertyValue, ::rtl::OUString, bool>
+	struct PropertyValueCompare
 	{
+		typedef PropertyValue first_argument_type;
+		typedef ::rtl::OUString second_argument_type;
+		typedef bool result_type;
 		bool operator() (const PropertyValue& lhs, const ::rtl::OUString& rhs) const
 		{
 			return lhs.Name == rhs;
@@ -452,6 +456,9 @@ namespace xmloff
 					    case TypeClass_SHORT:
                             aPropValues->Value <<= static_cast< sal_Int16 >( nVal );
 						    break;
+					    case TypeClass_UNSIGNED_SHORT:
+                            aPropValues->Value <<= static_cast< sal_uInt16 >( nVal );
+                            break;
 					    case TypeClass_LONG:
 					    case TypeClass_ENUM:
                             aPropValues->Value <<= static_cast< sal_Int32 >( nVal );
@@ -762,7 +769,7 @@ namespace xmloff
             return true;
         }
 
-        if ( _nNamespaceKey == XML_NAMESPACE_FORM && IsXMLToken( _rLocalName, XML_XFORMS_LIST_SOURCE )  )
+        if ( ( _nNamespaceKey == XML_NAMESPACE_FORM || _nNamespaceKey == XML_NAMESPACE_OOO ) && IsXMLToken( _rLocalName, XML_XFORMS_LIST_SOURCE ) )
         {
             m_sListBindingID = _rValue;
             return true;
@@ -848,6 +855,11 @@ namespace xmloff
 
 		// let the base class handle all the attributes
 		OElementImport::StartElement(xAttributes);
+
+		// ODF 1.4 defines form:input-required as false by default, the property is true by default
+		if ( m_xElement.is() && m_xInfo.is() && m_xInfo->hasPropertyByName( PROPERTY_INPUT_REQUIRED )
+				&& GetImport().GetODFVersion().compareTo( ODFVER_014_TEXT ) >= 0 )
+			simulateDefaultedAttribute( OAttributeMetaData::getDatabaseAttributeName( DA_INPUT_REQUIRED ), PROPERTY_INPUT_REQUIRED, "false" );
 
 		if ( !m_aValueProperties.empty() && m_xElement.is())
 		{
@@ -1474,8 +1486,10 @@ namespace xmloff
 	}
 
 	//---------------------------------------------------------------------
-    struct EqualHandle : public ::std::unary_function< PropertyValue, bool >
+    struct EqualHandle
     {
+        typedef PropertyValue argument_type;
+        typedef bool result_type;
         const sal_Int32 m_nHandle;
         EqualHandle( sal_Int32 _nHandle ) : m_nHandle( _nHandle ) { }
 
@@ -1529,8 +1543,10 @@ namespace xmloff
     }
 
 	//---------------------------------------------------------------------
-    struct EqualName : public ::std::unary_function< PropertyValue, bool >
+    struct EqualName
     {
+        typedef PropertyValue argument_type;
+        typedef bool result_type;
         const ::rtl::OUString m_sName;
         EqualName( const ::rtl::OUString& _rName ) : m_sName( _rName ) { }
 

@@ -92,6 +92,11 @@ gb_CXXFLAGS := \
 	-std=gnu++11 \
 	-pipe \
 
+ifeq ($(CPUNAME),AARCH64)
+# with -Os, GCC 13 leaves inline thunks unresolved at link time (libsot)
+gb_CXXFLAGS += -fno-devirtualize
+endif
+
 ifneq ($(EXTERNAL_WARNINGS_NOT_ERRORS),TRUE)
 # C++11 deprecation/narrowing warnings (std::auto_ptr, dynamic exception specs,
 # braced-init narrowing) must not be fatal.  Mirrors macosx.mk.
@@ -157,6 +162,12 @@ gb_DEBUG_CFLAGS := -ggdb1 -finline-limit=0 -fno-inline -fno-default-inline
 else
 gb_DEBUG_CFLAGS := -ggdb3 -finline-limit=0 -fno-inline -fno-default-inline
 endif
+endif
+
+ifeq ($(ENABLE_SANITIZER),TRUE)
+gb_CFLAGS += -fsanitize=address
+gb_CXXFLAGS += -fsanitize=address
+gb_LinkTarget_LDFLAGS += -fsanitize=address
 endif
 
 ifeq ($(gb_DEBUGLEVEL),2)

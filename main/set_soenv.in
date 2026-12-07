@@ -383,7 +383,18 @@ elsif ( $platform =~ m/freebsd/ )
          $JRETHREADDIR   = '$JAVA_HOME'.$ds."jre".$ds."lib".$ds."amd64".$ds."native_threads";
       }
    }
-   elsif ($platform =~ m/^i386/)
+   elsif (($platform =~ m/^aarch64/) || ($platform =~ m/^arm64/))
+   {  print "Setting FreeBSD AArch64 specific values... ";
+      $outfile        = "FreeBSDAARCH64Env.Set";
+      $CPU            = "A";
+      $CPUNAME        = "AARCH64";
+      $OUTPATH        = "unxfbsda";
+      $JRELIBDIR      = '$JAVA_HOME'.$ds."jre".$ds."lib".$ds."aarch64";
+      $JRETOOLKITDIR  = '$JAVA_HOME'.$ds."jre".$ds."lib".$ds."aarch64".$ds."server";
+      $JRETHREADDIR   = '$JAVA_HOME'.$ds."jre".$ds."lib".$ds."aarch64".$ds."native_threads";
+      $EPM_FLAGS      = "-a aarch64";
+   }
+   elsif ($platform =~ m/^i[3456]86/)
    {  print "Setting FreeBSD x86 specific values... ";
       $outfile        = "FreeBSDX86Env.Set";
       $CPU            = "I";
@@ -410,9 +421,10 @@ elsif ( $platform =~ m/freebsd/ )
       $CPU            = "P";
       $CPUNAME        = "POWERPC64";
       $OUTPATH        = "unxfbsdppc64";
-      $JRELIBDIR      = '$JAVA_HOME'.$ds."jre".$ds."lib".$ds."ppc64";
-      $JRETOOLKITDIR  = '$JAVA_HOME'.$ds."jre".$ds."lib".$ds."ppc64".$ds."server";
-      $JRETHREADDIR   = '$JAVA_HOME'.$ds."jre".$ds."lib".$ds."ppc64".$ds."native_threads";
+      my $jrearch   = ($platform =~ m/^powerpc64le/) ? "ppc64le" : "ppc64";
+      $JRELIBDIR      = '$JAVA_HOME'.$ds."jre".$ds."lib".$ds.$jrearch;
+      $JRETOOLKITDIR  = '$JAVA_HOME'.$ds."jre".$ds."lib".$ds.$jrearch.$ds."server";
+      $JRETHREADDIR   = '$JAVA_HOME'.$ds."jre".$ds."lib".$ds.$jrearch.$ds."native_threads";
    }
    elsif ($platform =~ m/powerpc/)
    {  print "Setting FreeBSD PPC specific values... ";
@@ -607,6 +619,17 @@ elsif ( $platform =~ m/linux/ )
       $JRETOOLKITDIR  = '$JAVA_HOME'.$ds."jre".$ds."lib".$ds."arm".$ds."server";
       $JRETHREADDIR   = '$JAVA_HOME'.$ds."jre".$ds."lib".$ds."arm".$ds."native_threads";
       $EPM_FLAGS      = "-a arm";
+   }
+   elsif ($platform =~ m/^aarch64/)
+   {  print "Setting Linux AArch64 specific values... ";
+      $outfile        = "LinuxAARCH64Env.Set";
+      $CPU            = "R";
+      $CPUNAME        = "AARCH64";
+      $OUTPATH        = "unxlngr";
+      $JRELIBDIR      = '$JAVA_HOME'.$ds."jre".$ds."lib".$ds."aarch64";
+      $JRETOOLKITDIR  = '$JAVA_HOME'.$ds."jre".$ds."lib".$ds."aarch64".$ds."server";
+      $JRETHREADDIR   = '$JAVA_HOME'.$ds."jre".$ds."lib".$ds."aarch64".$ds."native_threads";
+      $EPM_FLAGS      = "-a aarch64";
    }
    elsif ($platform =~ m/^mips/)
    {  print "Setting Linux MIPS specific values... ";
@@ -1490,7 +1513,7 @@ if ($platform =~ m/linux|freebsd|netbsd/)
 {
 # This simply adds an include path, so even cases that break the FHS work
 }
-if ($platform =~ m/solaris/ && ! $CC =~ "gcc")
+if ($platform =~ m/solaris/ && $CC !~ "gcc")
 {
 $SOLARINC            .= '/SC5 ';
 }
@@ -1781,12 +1804,8 @@ ToFile( "LIBFONTS_JAR",      "@LIBFONTS_JAR@",     "e" );
 ToFile( "LIBSERIALIZER_JAR", "@LIBSERIALIZER_JAR@","e" );
 ToFile( "ENABLE_MEDIAWIKI",  "@ENABLE_MEDIAWIKI@", "e" );
 ToFile( "SYSTEM_APACHE_COMMONS","@SYSTEM_APACHE_COMMONS@","e" );
-ToFile( "COMMONS_CODEC_JAR", "@COMMONS_CODEC_JAR@","e" );
 ToFile( "COMMONS_LANG_JAR",  "@COMMONS_LANG_JAR@", "e" );
-ToFile( "COMMONS_HTTPCLIENT_JAR","@COMMONS_HTTPCLIENT_JAR@","e" );
 ToFile( "COMMONS_LOGGING_JAR","@COMMONS_LOGGING_JAR@","e" );
-ToFile( "SYSTEM_SERVLETAPI", "@SYSTEM_SERVLETAPI@", "e" );
-ToFile( "SERVLETAPI_JAR",    "@SERVLETAPI_JAR@",   "e" );
 ToFile( "ENABLE_DBUS",       "@ENABLE_DBUS@",      "e" );
 ToFile( "ENABLE_GCONF",      "@ENABLE_GCONF@",     "e" );
 ToFile( "ENABLE_GNOMEVFS",   "@ENABLE_GNOMEVFS@",  "e" );
@@ -1997,7 +2016,15 @@ ToFile( "MINGWCXX",          "@MINGWCXX@",       "e" );
 ToFile( "MINGWSTRIP",        "@MINGWSTRIP@",     "e" );
 ToFile( "USE_SYSTEM_STL",    "@USE_SYSTEM_STL@", "e" );
 ToFile( "ALLOC",             "@ALLOC@",          "e" );
+ToFile( "ENABLE_JEMALLOC",   "@ENABLE_JEMALLOC@","e" );
 ToFile( "ENABLE_SYMBOLS",    "@ENABLE_SYMBOLS@",    "e" );
+ToFile( "ENABLE_SANITIZER",  "@ENABLE_SANITIZER@",    "e" );
+if ( "@ENABLE_SANITIZER@" eq "TRUE" ) {
+     # Many tools leak memory, and it does not make sense to fix them all.
+     # Instead of disabling memory leak detection for each one of them,
+     # it's easiest to disable it fort the whole build.
+     ToFile( "ASAN_OPTIONS", "detect_leaks=0", "e" );
+}
 ToFile( "DISABLE_STRIP",     "@DISABLE_STRIP@",     "e" );
 ToFile( "LFS_CFLAGS",        "@LFS_CFLAGS@",     "e" );
 ToFile( "ENABLE_CRASHDUMP",  "@ENABLE_CRASHDUMP@",  "e" );
@@ -2140,6 +2167,7 @@ ToFile( "SYSTEM_LIBPNG",     "@SYSTEM_LIBPNG@",   "e" );
 ToFile( "SYSTEM_LIBJPEG",    "@SYSTEM_LIBJPEG@",   "e" );
 ToFile( "RAT_JAR_HOME",      "@RAT_JAR_HOME@",     "e" );
 ToFile( "DMAKE_URL",         "@DMAKE_URL@",        "e" );
+ToFile( "BUILD_DMAKE",       "@BUILD_DMAKE@",      "e" );
 ToFile( "DMAKE_PATH",        "@DMAKE_PATH@",       "e" );
 ToFile( "IS_SYSTEM_DMAKE",   "@IS_SYSTEM_DMAKE@",  "e" );
 ToFile( "BUILD_UNOWINREG",   "@BUILD_UNOWINREG@",  "e" );

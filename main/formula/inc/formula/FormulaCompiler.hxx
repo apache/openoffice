@@ -30,7 +30,7 @@
 #include <rtl/ustrbuf.hxx>
 
 #include <boost/shared_ptr.hpp>
-#include <hash_map>
+#include <unordered_map>
 
 #include <com/sun/star/uno/Sequence.hxx>
 
@@ -41,7 +41,7 @@
 
 
 #define MAXJUMPCOUNT 32     /* maximum number of jumps (ocChose) */
-#define MAXCODE      512    /* maximum number of tokens in formula */
+#define MAXCODE      2048   /* maximum number of tokens in formula */
 
 
 namespace com { namespace sun { namespace star {
@@ -72,8 +72,8 @@ struct FORMULA_DLLPUBLIC StringHashCode
     }
 };
 
-typedef ::std::hash_map< String, OpCode, StringHashCode, ::std::equal_to< String > > OpCodeHashMap;
-typedef ::std::hash_map< String, String, StringHashCode, ::std::equal_to< String > > ExternalHashMap;
+typedef ::std::unordered_map< String, OpCode, StringHashCode, ::std::equal_to< String > > OpCodeHashMap;
+typedef ::std::unordered_map< String, String, StringHashCode, ::std::equal_to< String > > ExternalHashMap;
 
 class FORMULA_DLLPUBLIC FormulaCompiler
 {
@@ -162,6 +162,9 @@ public:
 
         /// Put entry of symbol String and OpCode pair.
         void putOpCode( const String & rStr, const OpCode eOp );
+
+        /// Put an additional symbol for eOp that is accepted on input only.
+        void putOpCodeAlias( const String & rStr, const OpCode eOp );
 
         /// Put entry of symbol String and AddIn international String pair.
         void putExternal( const String & rSymbol, const String & rAddIn );
@@ -319,7 +322,12 @@ private:
 
     static inline void ForceArrayOperator( FormulaTokenRef& rCurr, const FormulaTokenRef& rPrev )
         {
-            if ( rPrev.Is() && rPrev->HasForceArray() &&
+            // ODF 1.3: the lookup and regression functions take array-mode arguments, but only the tokens nested in them
+            // are marked, not the function itself. A bare reference in a scalar parameter keeps the implicit intersection;
+            // an operator or function nested in that parameter is array-evaluated too.
+            if ( rPrev.Is() && ( rPrev->HasForceArray() || ( rPrev.get() != rCurr.get() && ( rPrev->GetOpCode() == ocHLookup ||
+                        rPrev->GetOpCode() == ocVLookup || rPrev->GetOpCode() == ocMatch || rPrev->GetOpCode() == ocRGP ||
+                        rPrev->GetOpCode() == ocRKP ) ) ) &&
                     rCurr->GetType() == svByte && rCurr->GetOpCode() != ocPush
                     && !rCurr->HasForceArray() )
                 rCurr->SetForceArray( true);

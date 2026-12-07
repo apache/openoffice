@@ -35,6 +35,7 @@ import com.sun.star.beans.PropertyValue;
 import com.sun.star.comp.sdbc.classloading.ClassLoaderAndClass;
 import com.sun.star.comp.sdbc.ConnectionLog.ObjectType;
 import com.sun.star.container.XNameAccess;
+import com.sun.star.lang.DisposedException;
 import com.sun.star.lang.IllegalArgumentException;
 import com.sun.star.lang.XMultiServiceFactory;
 import com.sun.star.lang.XServiceInfo;
@@ -175,7 +176,10 @@ public class JavaSQLConnection extends ComponentBase
 
     @Override
     public synchronized XStatement createStatement() throws SQLException {
-        checkDisposed();
+        // not checkDisposed(): the HSQLDB driver sends SHUTDOWN from its disposing() listener
+        if (bDisposed) {
+            throw new DisposedException();
+        }
         logger.log(LogLevel.FINE, Resources.STR_LOG_CREATE_STATEMENT);
         JavaSQLStatement statement = new JavaSQLStatement(this);
         statements.put(statement, statement);
@@ -357,6 +361,8 @@ public class JavaSQLConnection extends ComponentBase
         NamedValue[] systemProperties = new NamedValue[0];
 
         try {
+            // a wrapping driver (embedded HSQLDB) wants its own URL in getMetaData().getURL()
+            this.url = Tools.getOrDefault(info, "ReportedURL", url);
             driverClass = Tools.getOrDefault(info, "JavaDriverClass", driverClass);
             driverClassPath = Tools.getOrDefault(info, "JavaDriverClassPath", driverClassPath);
             if (driverClassPath.isEmpty()) {
@@ -470,11 +476,11 @@ public class JavaSQLConnection extends ComponentBase
         }
     }
 
-    private static String getDriverLoadErrorMessage(SharedResources sharedResouces, String driverClass, String driverClassPath) {
-        String error1 = sharedResouces.getResourceStringWithSubstitution(
+    private static String getDriverLoadErrorMessage(SharedResources sharedResources, String driverClass, String driverClassPath) {
+        String error1 = sharedResources.getResourceStringWithSubstitution(
                 Resources.STR_NO_CLASSNAME, "$classname$", driverClass);
         if (!driverClassPath.isEmpty()) {
-            String error2 = sharedResouces.getResourceStringWithSubstitution(
+            String error2 = sharedResources.getResourceStringWithSubstitution(
                     Resources.STR_NO_CLASSNAME_PATH, "$classpath$", driverClassPath);
             error1 += error2;
         }
@@ -515,7 +521,8 @@ public class JavaSQLConnection extends ComponentBase
                     !propertyValue.Name.equals("Authentication") &&
                     !propertyValue.Name.equals("PreferDosLikeLineEnds") &&
                     !propertyValue.Name.equals("PrimaryKeySupport") &&
-                    !propertyValue.Name.equals("RespectDriverResultSetType")) {
+                    !propertyValue.Name.equals("RespectDriverResultSetType") &&
+                    !propertyValue.Name.equals("ReportedURL")) {
                 properties.setProperty(propertyValue.Name, AnyConverter.toString(propertyValue.Value));
             }
         }

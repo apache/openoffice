@@ -32,7 +32,7 @@ AC_ARG_WITH(dmake-path,
 ])
 AC_ARG_WITH(dmake-url,
 [  --with-dmake-url=<URL>   Specify the location of downloadable dmake source code. For example:
-                          https://github.com/jimjag/dmake/archive/v4.13.1/dmake-4.13.1.tar.gz
+                          https://github.com/jimjag/dmake/archive/v4.13.2/dmake-4.13.2.tar.gz
                           Note that dmake is under GPL license.],
 [  DMAKE_URL="$withval"
 ])
@@ -132,7 +132,7 @@ AC_ARG_WITH(epm,
 ],,)
 AC_ARG_WITH(epm-url,
 [  --with-epm-url=<URL>    Specify the location of downloadable epm source code. For example:
-                            https://github.com/jimjag/epm/archive/v5.0.0/epm-5.0.0.tar.gz
+                            https://github.com/jimjag/epm/archive/v5.1.1/epm-5.1.1.tar.gz
                           Version 5.0.0 or later is required.
 ],[  EPM_URL="$withval"
 ])
@@ -239,6 +239,13 @@ AC_ARG_ENABLE(symbols,
 
                           Enabling symbols disables the stripping of the solver
                           (--disable-strip-solver).
+],,)
+AC_ARG_ENABLE(sanitizer,
+[  --enable-sanitizer       Enables -fsanitize=address compiler flag.
+                          Works with GCC and Clang.
+                          
+                          It is suggested to add --enable-symbols so that the
+                          address sanitizer can give more detailed information.
 ],,)
 AC_ARG_ENABLE(strip-solver,
 [  --disable-strip-solver  Disable the stripping of the solver.
@@ -445,10 +452,11 @@ AC_ARG_WITH(static-system-libs,
 [  --with-static-system-libs=LIST
                           Comma-separated list of system libraries to link
                           statically, each NAME or NAME:DIR, e.g.
-                          "libxml,libxslt,curl,libiconv:/usr/local".
-                          Supported: libxml, libxslt, curl, libiconv.
+                          "libxml,libxslt,curl,openssl,libiconv:/usr/local".
+                          Supported: libxml, libxslt, curl, openssl, libiconv.
                           NAME alone uses the prefix the matching
-                          --with-system-NAME resolved; libiconv has no such
+                          --with-system-NAME resolved (openssl: the prefix
+                          and libdir its openssl.pc reports); libiconv has no such
                           option, so it always needs the :DIR form. Without
                           this the archive is used only when the prefix
                           happens to have no dylib, so a dylib appearing
@@ -493,7 +501,7 @@ AC_ARG_WITH(system-mysql-cppconn,
 [  --with-system-mysql-cppconn  Use MySQL C++ Connector libraries already on system
 ],,)
 AC_ARG_WITH(system-hsqldb,
-[  --with-system-hsqldb    Use hsqldb already on system
+[  --with-system-hsqldb    Not supported: the bundled hsqldb carries the storage access patch
 ],,)
 AC_ARG_WITH(hsqldb-jar,
 [  --with-hsqldb-jar=JARFILE   Specify path to jarfile manually ],
@@ -515,25 +523,13 @@ AC_ARG_ENABLE(pdfimport,
 AC_ARG_ENABLE(wiki-publisher,
 [  --enable-wiki-publisher      enables the build of the Wiki Publisher extension
 ],,)
-AC_ARG_WITH(commons-codec-jar,
-[  --with-commons-codec-jar=JARFILE   Specify path to jarfile manually ],
-[ COMMONS_CODEC_JAR="$withval"
-])
 AC_ARG_WITH(commons-lang-jar,
 [  --with-commons-lang-jar=JARFILE   Specify path to jarfile manually ],
 [ COMMONS_LANG_JAR="$withval"
 ])
-AC_ARG_WITH(commons-httpclient-jar,
-[  --with-commons-httpclient-jar=JARFILE   Specify path to jarfile manually ],
-[ COMMONS_HTTPCLIENT_JAR="$withval"
-])
 AC_ARG_WITH(commons-logging-jar,
 [  --with-commons-logging-jar=JARFILE   Specify path to jarfile manually ],
 [ COMMONS_LOGGING_JAR="$withval"
-])
-AC_ARG_WITH(servlet-api-jar,
-[  --servlet-api-jar=JARFILE   Specify path to jarfile manually ],
-[ SERVLETAPI_JAR="$withval"
 ])
 AC_ARG_ENABLE(report-builder,
 [  --enable-report-builder  enables the build of the Report Builder extension
@@ -947,6 +943,12 @@ AC_ARG_WITH(alloc,
 
                           Note that on FreeBSD/NetBSD system==jemalloc
 ],,)
+AC_ARG_ENABLE(jemalloc,
+[  --enable-jemalloc       Download, build and bundle jemalloc and use it as the
+                          allocator (Linux and macOS only). Use
+                          --with-alloc=jemalloc instead to link a jemalloc
+                          already installed on the system.
+],,)
 AC_ARG_ENABLE(verbose,
 [  --enable-verbose        Increase build verbosity.
   --disable-verbose       Decrease build verbosity.
@@ -1067,8 +1069,7 @@ AC_PROG_EGREP
 if test -z "$GREP"; then
 GREP=$EGREP
 fi
-AC_PROG_AWK
-AC_PATH_PROG( AWK, $AWK)
+AC_PATH_PROG(AWK, gawk)
 
 dnl ===================================================================
 dnl  A space in $AWK is fatal, so take the 8.3 form when there is one
@@ -1104,12 +1105,12 @@ volume; several checks below will fail on the space otherwise.])
    ;;
 esac
 if test -z "$AWK"; then
-   AC_MSG_ERROR([install awk to run this script])
+   AC_MSG_ERROR([install GNU awk to build Apache OpenOffice])
 fi
 
 AC_PATH_PROGS(SED, sed )
 if test -z "$SED"; then
-   AC_MSG_ERROR([install sed to run this script])
+   AC_MSG_ERROR([install sed to build Apache OpenOffice])
 fi
 
 AC_MSG_CHECKING([for solenv environment])
@@ -1531,6 +1532,19 @@ fi
 AC_SUBST(ENABLE_SYMBOLS)
 
 dnl ===================================================================
+dnl Set the ENABLE_SANITIZER variable. (Activate --enable-sanitizer)
+dnl ===================================================================
+AC_MSG_CHECKING([whether to enable address sanitizer])
+if test -n "$enable_sanitizer" && test "$enable_sanitizer" != "no"; then
+   ENABLE_SANITIZER="TRUE"
+   AC_MSG_RESULT([yes])
+else
+   ENABLE_SANITIZER="FALSE"
+   AC_MSG_RESULT([no])
+fi
+AC_SUBST(ENABLE_SANITIZER)
+
+dnl ===================================================================
 dnl Determine if the solver is to be stripped or not.
 dnl ===================================================================
 AC_MSG_CHECKING([whether to strip the solver or not.])
@@ -1777,27 +1791,10 @@ AC_SUBST(THES_SYSTEM_DIR)
 if test $_os = "WINNT"; then
    AC_MSG_CHECKING([Windows build environment sanity])
    dnl ===================================================================
-   dnl Sanity check! Native Windows programs cannot use cygwin symlinks!
-   dnl ===================================================================
-   dnl As long as awk instead of $AWK is used somewhere in the sources,
-   dnl check for $AWK and awk. $AWK is pointing to gawk in cygwin.
-      dnl  Quoted: either side can be a path with a space in it, and an
-      dnl  unquoted one splits into "test: too many arguments" here.
-      if test -L "$AWK" -o -L "`which awk`" ; then
-         AC_MSG_ERROR([$AWK / awk is a cygwin symlink!
-Native Windows programs cannot use cygwin symlinks. Remove the symbolic
-link, and copy the program to the name of the link.])
-      fi
-      if test -L `which tar` ; then
-         AC_MSG_ERROR([tar is a cygwin symlink!
-Native Windows programs cannot use cygwin symlinks. Remove the symbolic
-link, and copy the program to the name of the link.])
-      fi
-      if test -L `which gunzip` ; then
-         AC_MSG_ERROR([gunzip is a cygwin symlink!
-Native Windows programs cannot use cygwin symlinks. Remove the symbolic
-link, and copy the program to the name of the link.])
-      fi
+   dnl No check for Cygwin symlinks on awk, tar or gunzip: it guarded a
+   dnl dmake built with MSVC that spawned them directly.  bootstrap.1 builds
+   dnl dmake with Cygwin gcc, so every recipe runs them through Cygwin,
+   dnl which follows symlinks (Cygwin's gawk package installs awk as one).
    dnl ===================================================================
    dnl Another sanity check! More a band-aid. winenv.* adds guw.exe to
    dnl CC and CXX but the configure checks here assume that guw.exe
@@ -2031,9 +2028,9 @@ if test "$DMAKE" = "no"; then
        DMAKE_URL=$with_dmake_url
        AC_MSG_RESULT([dmake will be downloaded and compiled in bootstrap])
        DMAKE=
+       BUILD_DMAKE=YES
     else
        AC_MSG_ERROR([no URL for dmake source code specified, either. Use --with-dmake-url to supply an URL; run configure with the --help option for a list of possible URLs.])
-       BUILD_DMAKE=YES
     fi
 else
     AC_MSG_CHECKING([whether the found dmake is the right dmake])
@@ -2066,6 +2063,7 @@ if test "$DMAKE" = "no"; then
    AC_MSG_ERROR([please use --with-dmake-path or --with-dmake-url to specify dmake executable or source])
 fi
 AC_SUBST(DMAKE_URL)
+AC_SUBST(BUILD_DMAKE)
 AC_SUBST(DMAKE_PATH)
 AC_SUBST(IS_SYSTEM_DMAKE)
 
@@ -2992,13 +2990,7 @@ dnl ===================================================================
 dnl Check if stdc headers are available excluding Windows.
 dnl ===================================================================
 if test "$_os" != "WINNT" -o "$WITH_MINGWIN" = "yes"; then
-   m4_warn([obsolete],
-[The preprocessor macro 'STDC_HEADERS' is obsolete.
-  Except in unusual embedded environments, you can safely include all
-  C89 headers unconditionally.])dnl
-# Autoupdate added the next two lines to ensure that your configure
-# script's behavior did not change.  They are probably safe to remove.
-AC_CHECK_INCLUDES_DEFAULT
+   AC_CHECK_INCLUDES_DEFAULT
 AC_PROG_EGREP
 
 fi
@@ -3025,7 +3017,7 @@ fi
 AC_CHECK_SIZEOF(long)
 SIZEOF_LONG=$ac_cv_sizeof_long
 AC_SUBST(SIZEOF_LONG)
-AC_C_BIGENDIAN
+AC_C_BIGENDIAN([], [], [], [:])
 WORDS_BIGENDIAN=$ac_cv_c_bigendian
 AC_SUBST(WORDS_BIGENDIAN)
 
@@ -3484,6 +3476,20 @@ dnl ===================================================================
 dnl allocator
 dnl ===================================================================
 AC_MSG_CHECKING([which memory allocator to use])
+if test "$enable_jemalloc" = "yes"; then
+    case "$_os" in
+    Linux|Darwin) ;;
+    *) AC_MSG_ERROR([--enable-jemalloc is only supported on Linux and macOS]) ;;
+    esac
+    if test -n "$with_alloc" -a "$with_alloc" != "jemalloc"; then
+        AC_MSG_ERROR([--enable-jemalloc cannot be combined with --with-alloc=$with_alloc])
+    fi
+    AC_MSG_RESULT([jemalloc (bundled)])
+    ALLOC="JEMALLOC"
+    ENABLE_JEMALLOC=YES
+    BUILD_TYPE="$BUILD_TYPE JEMALLOC"
+    with_alloc="bundled-jemalloc"
+fi
 if test "$with_alloc" = "system"; then
     AC_MSG_RESULT([system])
     ALLOC="SYS_ALLOC";
@@ -3517,6 +3523,7 @@ if test "$with_alloc" = "internal" -o -z "$with_alloc"; then
    AC_MSG_RESULT([internal])
 fi
 AC_SUBST(ALLOC)
+AC_SUBST(ENABLE_JEMALLOC)
 
 dnl ===================================================================
 dnl Custom build version
@@ -4466,8 +4473,7 @@ dnl ===================================================================
 dnl Check for system libxslt
 dnl ===================================================================
 AC_MSG_CHECKING([which libxslt to use])
-if test -n "$with_system_libxslt" -o -n "$with_system_libs" -o \
-       "$_os" = "Darwin" && \
+if test -n "$with_system_libxslt" -o -n "$with_system_libs" && \
    test "$with_system_libxslt" != "no"; then
    AC_MSG_RESULT([external])
    SYSTEM_LIBXSLT=YES
@@ -4514,8 +4520,7 @@ dnl ===================================================================
 dnl Check for system libxml
 dnl ===================================================================
 AC_MSG_CHECKING([which libxml to use])
-if test -n "$with_system_libxml" -o -n "$with_system_libs" -o \
-            "$_os" = "Darwin" && \
+if test -n "$with_system_libxml" -o -n "$with_system_libs" && \
 	test "$with_system_libxml" != "no"; then
     AC_MSG_RESULT([external])
     SYSTEM_LIBXML=YES
@@ -4658,7 +4663,9 @@ dnl ===================================================================
 dnl Check for system python
 dnl ===================================================================
 AC_MSG_CHECKING([which python to use])
-if test "$_os" = "Darwin" && test "$with_system_python" != "no"; then
+if test "$_os" = "Darwin" && \
+   test -n "$with_system_python" -o -n "$with_system_libs" && \
+   test "$with_system_python" != "no"; then
    with_system_python=yes
 
    dnl Recent macOS releases no longer ship a usable Python under /usr/bin,
@@ -4976,42 +4983,9 @@ dnl ===================================================================
 dnl Check for system hsqldb
 dnl ===================================================================
 AC_MSG_CHECKING([which hsqldb to use])
-if test -n "$with_system_hsqldb" -o -n "$with_system_libs" && \
-       test "$with_system_hsqldb" != "no" && test "$with_system_jars" != "no"; then
+if test -n "$with_system_hsqldb" && test "$with_system_hsqldb" != "no"; then
         AC_MSG_RESULT([external])
-        SYSTEM_HSQLDB=YES
-        if test -z $HSQLDB_JAR; then
-               HSQLDB_JAR=/usr/share/java/hsqldb.jar
-        fi
-        AC_CHECK_FILE($HSQLDB_JAR, [],
-               [AC_MSG_ERROR(hsqldb.jar not found.)], [])
-        AC_MSG_CHECKING([whether hsqldb is 1.8.0.x])
-        export HSQLDB_JAR
-        if $PERL -e 'use Archive::Zip;
-            my $file = "$ENV{'HSQLDB_JAR'}";
-            my $zip = Archive::Zip->new( $file );
-            my $mf = $zip->contents ( "META-INF/MANIFEST.MF" );
-            if ( $mf =~ m/Specification-Version: 1.8.*/ ) {
-               push @l, split(/\n/, $mf);
-               foreach my $line (@l) {
-                  if ($line =~ m/Specification-Version:/) {
-                      ($t, $version) = split (/:/,$line);
-                      $version =~ s/^\s//;
-                      ($a, $b, $c, $d) = split (/\./,$version);
-                      if ($c == "0" && $d > "8")  {
-                          exit 0;
-                      } else {
-                          exit 1;
-                      }
-                  }
-               }
-            } else {
-                exit 1;
-            }'; then
-            AC_MSG_RESULT([yes])
-         else
-            AC_MSG_ERROR([no, you need hsqldb >= 1.8.0.9 but < 1.8.1])
-         fi
+        AC_MSG_ERROR([a system hsqldb cannot be used: the bundled hsqldb carries main/hsqldb/patches/aoo_integration.patch])
 else
     AC_MSG_RESULT([internal])
     SYSTEM_HSQLDB=NO
@@ -5219,14 +5193,7 @@ AC_SUBST(COINMP_LIBS)
 dnl ===================================================================
 dnl Check for system curl
 dnl ===================================================================
-dnl Darwin always treats curl as external (see the "-o \"$_os\" = \"Darwin\""
-dnl clause below), regardless of whether --with-system-curl was actually
-dnl given a directory -- capture the as-given value first, before it gets
-dnl forced to a bare "yes", so a real --with-system-curl=DIR isn't lost.
 with_system_curl_dir="$with_system_curl"
-if test "$_os" = "Darwin" && test "$with_system_curl" != "no"; then
-   with_system_curl=yes
-fi
 AC_MSG_CHECKING([which curl to use])
 if test -n "$with_system_curl" -o -n "$with_system_libs" && \
 	test "$with_system_curl" != "no"; then
@@ -5280,10 +5247,39 @@ AC_SUBST(CURL_LIBS)
 AC_SUBST(CURL_PREFIX)
 
 dnl ===================================================================
+dnl Check for system openssl
+dnl ===================================================================
+dnl This sits ahead of the static-pin block below because that block
+dnl rewrites OPENSSL_LIBS. openssl has no *-config script, so the prefix and
+dnl libdir the pin block needs are read from the .pc file (libdir can be
+dnl lib64 rather than $prefix/lib).
+AC_MSG_CHECKING([which libssl to use])
+if test -n "$with_system_openssl" -o -n "$with_system_libs" && \
+        test "$with_system_openssl" != "no"; then
+    AC_MSG_RESULT([external])
+    if test "$_os" = "FreeBSD"; then
+        OPENSSL_CFLAGS=
+        OPENSSL_LIBS="-lssl -lcrypto"
+    else
+    	PKG_CHECK_MODULES( OPENSSL, openssl )
+        OPENSSL_PREFIX=`$PKG_CONFIG --variable=prefix openssl`
+        OPENSSL_LIBDIR=`$PKG_CONFIG --variable=libdir openssl`
+    fi
+    SYSTEM_OPENSSL=YES
+else
+    AC_MSG_RESULT([internal])
+    SYSTEM_OPENSSL=NO
+    BUILD_TYPE="$BUILD_TYPE OPENSSL"
+fi
+AC_SUBST(SYSTEM_OPENSSL)
+AC_SUBST(OPENSSL_CFLAGS)
+AC_SUBST(OPENSSL_LIBS)
+
+dnl ===================================================================
 dnl Pin selected system libraries to their static archives
 dnl ===================================================================
-dnl Runs after the libxml/libxslt/curl checks above, which is where the
-dnl *_PREFIX and *_LIBS values it rewrites are established.
+dnl Runs after the libxml/libxslt/curl/openssl checks above, which is where
+dnl the *_PREFIX and *_LIBS values it rewrites are established.
 dnl
 dnl Without this the static-vs-dynamic choice is implicit: "-lfoo" lets the
 dnl linker take a dylib over an archive, and the libxml2 link in
@@ -5304,6 +5300,7 @@ if test -n "$with_static_system_libs" -a "$with_static_system_libs" != "no"; the
       dnl libiconv usable here: it has no --with-system-libiconv, so
       dnl configure has no prefix of its own to fall back on.
       _sslib=`echo "$_ssentry" | $SED -e 's/:.*//'`
+      _sslibdir=
       _ssgiven=
       case "$_ssentry" in
       *:*) _ssgiven=`echo "$_ssentry" | $SED -e 's/^[[^:]]*://'` ;;
@@ -5322,6 +5319,12 @@ if test -n "$with_static_system_libs" -a "$with_static_system_libs" != "no"; the
          _ssenabled="$SYSTEM_CURL"; _ssprefix="$CURL_PREFIX"; _ssopt="--with-system-curl"
          _ssarchives="libcurl.a"; _sslflags="-lcurl"
          ;;
+      openssl)
+         dnl No *-config here: configure takes prefix and libdir from
+         dnl openssl.pc, so the archives are found even under lib64.
+         _ssenabled="$SYSTEM_OPENSSL"; _ssprefix="$OPENSSL_PREFIX"; _sslibdir="$OPENSSL_LIBDIR"; _ssopt="--with-system-openssl"
+         _ssarchives="libssl.a libcrypto.a"; _sslflags="-lssl -lcrypto"
+         ;;
       libiconv)
          dnl The bundled XML libs are built --without-iconv, so this only
          dnl covers a *system* libxml2/libxslt/curl whose own build enabled
@@ -5331,23 +5334,29 @@ if test -n "$with_static_system_libs" -a "$with_static_system_libs" != "no"; the
          _ssarchives="libiconv.a"; _sslflags="-liconv"
          ;;
       *)
-         AC_MSG_ERROR([unsupported library "$_sslib" in --with-static-system-libs; supported: libxml, libxslt, curl, libiconv])
+         AC_MSG_ERROR([unsupported library "$_sslib" in --with-static-system-libs; supported: libxml, libxslt, curl, openssl, libiconv])
          ;;
       esac
-      test -n "$_ssgiven" && _ssprefix="$_ssgiven"
+      if test -n "$_ssgiven"; then
+         _ssprefix="$_ssgiven"
+         _sslibdir=
+      fi
       if test "$_ssenabled" != "YES"; then
          AC_MSG_ERROR([--with-static-system-libs=$_sslib requires $_ssopt])
       fi
       if test -z "$_ssprefix"; then
-         if test -n "$_ssopt"; then
+         if test "$_sslib" = "openssl"; then
+            AC_MSG_ERROR([--with-static-system-libs=openssl found no prefix from pkg-config (FreeBSD?); write openssl:DIR, e.g. openssl:/usr/local])
+         elif test -n "$_ssopt"; then
             AC_MSG_ERROR([--with-static-system-libs=$_sslib needs a prefix; give $_ssopt=DIR (macOS only)])
          else
             AC_MSG_ERROR([--with-static-system-libs=$_sslib needs a prefix; write $_sslib:DIR, e.g. $_sslib:/usr/local])
          fi
       fi
+      test -z "$_sslibdir" && _sslibdir="$_ssprefix/lib"
       for _ssa in $_ssarchives; do
-         if test ! -f "$_ssprefix/lib/$_ssa"; then
-            AC_MSG_ERROR([--with-static-system-libs=$_sslib given, but $_ssprefix/lib/$_ssa not found])
+         if test ! -f "$_sslibdir/$_ssa"; then
+            AC_MSG_ERROR([--with-static-system-libs=$_sslib given, but $_sslibdir/$_ssa not found])
          fi
       done
       dnl Replace each "-lfoo" with the archive's absolute path so the
@@ -5359,15 +5368,21 @@ if test -n "$with_static_system_libs" -a "$with_static_system_libs" != "no"; the
       for _ssl in $_sslflags; do
          _ssa="lib`echo "$_ssl" | $SED -e 's/^-l//'`.a"
          case "$_sslib" in
-         libxml)   LIBXML_LIBS=`echo "$LIBXML_LIBS " | $SED -e "s|$_ssl |$_ssprefix/lib/$_ssa |g" -e 's| *$||'` ;;
-         libxslt)  LIBXSLT_LIBS=`echo "$LIBXSLT_LIBS " | $SED -e "s|$_ssl |$_ssprefix/lib/$_ssa |g" -e 's| *$||'` ;;
-         curl)     CURL_LIBS=`echo "$CURL_LIBS " | $SED -e "s|$_ssl |$_ssprefix/lib/$_ssa |g" -e 's| *$||'` ;;
+         libxml)   LIBXML_LIBS=`echo "$LIBXML_LIBS " | $SED -e "s|$_ssl |$_sslibdir/$_ssa |g" -e 's| *$||'` ;;
+         libxslt)  LIBXSLT_LIBS=`echo "$LIBXSLT_LIBS " | $SED -e "s|$_ssl |$_sslibdir/$_ssa |g" -e 's| *$||'` ;;
+         curl)     CURL_LIBS=`echo "$CURL_LIBS " | $SED -e "s|$_ssl |$_sslibdir/$_ssa |g" -e 's| *$||'` ;;
+         openssl)
+            dnl curl-config reports -lssl -lcrypto for a static libcurl, so the
+            dnl pin has to reach CURL_LIBS as well as OPENSSL_LIBS.
+            OPENSSL_LIBS=`echo "$OPENSSL_LIBS " | $SED -e "s|$_ssl |$_sslibdir/$_ssa |g" -e 's| *$||'`
+            CURL_LIBS=`echo "$CURL_LIBS " | $SED -e "s|$_ssl |$_sslibdir/$_ssa |g" -e 's| *$||'`
+            ;;
          libiconv)
             dnl iconv is a transitive dep, so -liconv turns up in whichever
             dnl of these *-config reported it -- rewrite all of them.
-            LIBXML_LIBS=`echo "$LIBXML_LIBS " | $SED -e "s|$_ssl |$_ssprefix/lib/$_ssa |g" -e 's| *$||'`
-            LIBXSLT_LIBS=`echo "$LIBXSLT_LIBS " | $SED -e "s|$_ssl |$_ssprefix/lib/$_ssa |g" -e 's| *$||'`
-            CURL_LIBS=`echo "$CURL_LIBS " | $SED -e "s|$_ssl |$_ssprefix/lib/$_ssa |g" -e 's| *$||'`
+            LIBXML_LIBS=`echo "$LIBXML_LIBS " | $SED -e "s|$_ssl |$_sslibdir/$_ssa |g" -e 's| *$||'`
+            LIBXSLT_LIBS=`echo "$LIBXSLT_LIBS " | $SED -e "s|$_ssl |$_sslibdir/$_ssa |g" -e 's| *$||'`
+            CURL_LIBS=`echo "$CURL_LIBS " | $SED -e "s|$_ssl |$_sslibdir/$_ssa |g" -e 's| *$||'`
             ;;
          esac
       done
@@ -5377,7 +5392,7 @@ if test -n "$with_static_system_libs" -a "$with_static_system_libs" != "no"; the
       curl)     STATIC_SYSTEM_CURL=YES ;;
       esac
       STATIC_SYSTEM_LIBS="$STATIC_SYSTEM_LIBS $_sslib"
-      AC_MSG_RESULT([$_ssprefix/lib])
+      AC_MSG_RESULT([$_sslibdir])
    done
    STATIC_SYSTEM_LIBS=`echo $STATIC_SYSTEM_LIBS`
 fi
@@ -5844,29 +5859,6 @@ fi
 AC_SUBST(SYSTEM_NSS)
 AC_SUBST(NSS_CFLAGS)
 AC_SUBST(NSS_LIBS)
-
-dnl ===================================================================
-dnl Check for system openssl
-dnl ===================================================================
-AC_MSG_CHECKING([which libssl to use])
-if test -n "$with_system_openssl" -o -n "$with_system_libs" && \
-        test "$with_system_openssl" != "no"; then
-    AC_MSG_RESULT([external])
-    if test "$_os" = "FreeBSD"; then
-        OPENSSL_CFLAGS=
-        OPENSSL_LIBS="-lssl -lcrypto"
-    else
-    	PKG_CHECK_MODULES( OPENSSL, openssl )
-    fi
-    SYSTEM_OPENSSL=YES
-else
-    AC_MSG_RESULT([internal])
-    SYSTEM_OPENSSL=NO
-    BUILD_TYPE="$BUILD_TYPE OPENSSL"
-fi
-AC_SUBST(SYSTEM_OPENSSL)
-AC_SUBST(OPENSSL_CFLAGS)
-AC_SUBST(OPENSSL_LIBS)
 
 dnl ===================================================================
 dnl Check for system redland
@@ -6819,7 +6811,7 @@ dnl ===================================================================
 dnl Check the ARM target
 dnl ===================================================================
 
-if echo "$build_cpu" | $GREP -q arm; then
+if echo "$build_cpu" | $GREP -q arm && test "$build_cpu" != "arm64" && test "$build_cpu" != "aarch64"; then
     # default value
     ARM_TARGET=ARMV4T
     AC_MSG_CHECKING([which ARM processor optimization to use])
@@ -6964,25 +6956,6 @@ else
   ENABLE_MEDIAWIKI=NO
 fi
 AC_SUBST(ENABLE_MEDIAWIKI)
-
-if test "$ENABLE_MEDIAWIKI" = "YES"; then
-  AC_MSG_CHECKING([which Servlet API Jar to use])
-  if test -n "$with_system_servlet_api"; then
-    AC_MSG_RESULT([external])
-    SYSTEM_SERVLETAPI=YES
-      if test -z "$SERVLETAPI_JAR"; then
-	SERVLETAPI_JAR=/usr/share/java/servlet-api.jar
-      fi
-      AC_CHECK_FILE($SERVLETAPI_JAR, [],
-             [AC_MSG_ERROR(servlet-api.jar not found.)], [])
-  else
-    AC_MSG_RESULT([internal])
-    SYSTEM_SERVLETAPI=NO
-    BUILD_TYPE="$BUILD_TYPE TOMCAT"
-  fi
-fi
-AC_SUBST(SYSTEM_SERVLETAPI)
-AC_SUBST(SERVLETAPI_JAR)
 
 AC_MSG_CHECKING([whether to build the Report Builder extension])
 if test -n "$enable_report_builder" -a "$enable_report_builder" != "no" && test "$WITH_JAVA" != "no"; then
@@ -7172,9 +7145,8 @@ AC_SUBST(LIBREPOSITORY_JAR)
 AC_SUBST(LIBFONTS_JAR)
 AC_SUBST(LIBSERIALIZER_JAR)
 
-# this has to be here because both the Wiki Publisher and the Report
-# Builder use commons-logging, while the non-optional PostgreSQL
-# connector uses commons-lang.
+# this has to be here because the Report Builder uses commons-logging,
+# while the non-optional PostgreSQL connector uses commons-lang.
 AC_MSG_CHECKING([which Apache commons-* libs to use])
 if test "$with_system_apache_commons" = "yes"; then
   SYSTEM_APACHE_COMMONS=YES
@@ -7210,38 +7182,7 @@ if test "$with_system_apache_commons" = "yes"; then
       AC_MSG_ERROR([no, you need Apache Commons Lang 3.x])
   fi
 
-  if test "$ENABLE_MEDIAWIKI" = "YES"; then
-    if test -z $COMMONS_CODEC_JAR; then
-      AC_CHECK_FILE(/usr/share/java/commons-codec-1.9.jar,
-        [ COMMONS_CODEC_JAR=/usr/share/java/commons-codec-1.9.jar ],
-        [
-          AC_CHECK_FILE(/usr/share/java/commons-codec.jar,
-            [ COMMONS_CODEC_JAR=/usr/share/java/commons-codec.jar ],
-            [AC_MSG_ERROR(commons-codec.jar replacement not found.)]
-          )
-        ]
-      )
-    else
-      AC_CHECK_FILE($COMMONS_CODEC_JAR, [],
-           [AC_MSG_ERROR(commons-codec.jar not found.)], [])
-    fi
-
-    if test -z $COMMONS_HTTPCLIENT_JAR; then
-      AC_CHECK_FILE(/usr/share/java/commons-httpclient-3.1.jar,
-        [ COMMONS_HTTPCLIENT_JAR=/usr/share/java/commons-httpclient-3.1.jar ],
-        [
-          AC_CHECK_FILE(/usr/share/java/commons-httpclient.jar,
-            [ COMMONS_HTTPCLIENT_JAR=/usr/share/java/commons-httpclient.jar ],
-            [AC_MSG_ERROR(commons-httpclient.jar replacement not found.)]
-          )
-        ]
-      )
-    else
-      AC_CHECK_FILE($COMMONS_HTTPCLIENT_JAR, [],
-           [AC_MSG_ERROR(commons-httpclient.jar not found.)], [])
-    fi
-  fi
-  if test "$ENABLE_MEDIAWIKI" = "YES" -o "$ENABLE_REPORTBUILDER" = "YES"; then
+  if test "$ENABLE_REPORTBUILDER" = "YES"; then
     if test -z $COMMONS_LOGGING_JAR; then
       AC_CHECK_FILE(/usr/share/java/commons-logging-1.1.3.jar,
         [ COMMONS_LOGGING_JAR=/usr/share/java/commons-logging-1.1.3.jar ],
@@ -7260,12 +7201,10 @@ if test "$with_system_apache_commons" = "yes"; then
 else
   AC_MSG_RESULT([internal])
   SYSTEM_APACHE_COMMONS=NO
-  BUILD_TYPE="$BUILD_TYPE APACHE_COMMONS TOMCAT"
+  BUILD_TYPE="$BUILD_TYPE APACHE_COMMONS"
 fi
 AC_SUBST(SYSTEM_APACHE_COMMONS)
-AC_SUBST(COMMONS_CODEC_JAR)
 AC_SUBST(COMMONS_LANG_JAR)
-AC_SUBST(COMMONS_HTTPCLIENT_JAR)
 AC_SUBST(COMMONS_LOGGING_JAR)
 
 dnl ===================================================================
