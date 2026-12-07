@@ -1,0 +1,37 @@
+# Verification Test Cases for Phase 3
+# Format: ID<TAB>Function<TAB>Formula<TAB>Expected<TAB>ODF_Section<TAB>Reason<TAB>UNO_Eval<TAB>ODS_Interchange
+
+V.CEIL.001	CEILING	=CEILING(4.2)	5	§6.17.2	Default significance +1 for positive	TRUE	TRUE
+V.CEIL.002	CEILING	=CEILING(-4.2)	-4	§6.17.2	Default significance -1 for negative	TRUE	TRUE
+V.CEIL.003	CEILING	=CEILING(4.2;)	5	§6.17.2	Empty significance → default +1	TRUE	TRUE
+V.CEIL.004	CEILING	=CEILING(-4.2;)	-4	§6.17.2	Empty significance → default -1	TRUE	TRUE
+V.CEIL.005	CEILING	=CEILING(4.2;2)	6	§6.17.2	Explicit significance	TRUE	TRUE
+V.CEIL.006	CEILING	=CEILING(-4.2;2)	#ERR	§6.17.2	Different signs, no Mode	TRUE	TRUE
+V.CEIL.007	CEILING	=CEILING(-4.2;-2)	-4	§6.17.2	Same sign negative	TRUE	TRUE
+V.CEIL.008	CEILING	=CEILING(-4.2;-2;1)	-6	§6.17.2	Mode non-zero	TRUE	TRUE
+V.CEIL.009	CEILING	=CEILING(4.2;0)	0	§6.17.2	Zero significance	TRUE	TRUE
+V.CEIL.010	CEILING	=CEILING(0;5)	0	§6.17.2	Zero number	TRUE	TRUE
+
+V.FLOOR.001	FLOOR	=FLOOR(4.2)	4	§6.17.3	Default significance +1	TRUE	TRUE
+V.FLOOR.002	FLOOR	=FLOOR(-4.2)	-5	§6.17.3	Default significance -1	TRUE	TRUE
+V.FLOOR.003	FLOOR	=FLOOR(4.2;)	4	§6.17.3	Empty significance → default	TRUE	TRUE
+V.FLOOR.004	FLOOR	=FLOOR(-4.2;)	-5	§6.17.3	Empty significance → default	TRUE	TRUE
+V.FLOOR.005	FLOOR	=FLOOR(4.2;2)	4	§6.17.3	Explicit significance	TRUE	TRUE
+V.FLOOR.006	FLOOR	=FLOOR(-4.2;2)	#ERR	§6.17.3	Different signs, no Mode	TRUE	TRUE
+V.FLOOR.007	FLOOR	=FLOOR(-4.2;-2)	-6	§6.17.3	Same sign negative	TRUE	TRUE
+V.FLOOR.008	FLOOR	=FLOOR(-4.2;-2;1)	-4	§6.17.3	Mode non-zero	TRUE	TRUE
+V.FLOOR.009	FLOOR	=FLOOR(4.2;0)	0	§6.17.3	Zero significance	TRUE	TRUE
+V.FLOOR.010	FLOOR	=FLOOR(0;5)	0	§6.17.3	Zero number	TRUE	TRUE
+
+V.MROUND.001	MROUND	=MROUND(5;2)	6	§6.17.4	Positive halfway (2.5) → 6	TRUE	TRUE
+V.MROUND.002	MROUND	=MROUND(-5;2)	-6	§6.17.4	Negative halfway (-2.5) → -6	TRUE	TRUE
+V.MROUND.003	MROUND	=MROUND(2.5;1)	3	§6.17.4	Positive halfway	TRUE	TRUE
+V.MROUND.004	MROUND	=MROUND(-2.5;1)	-3	§6.17.4	Negative halfway	TRUE	TRUE
+V.MROUND.005	MROUND	=MROUND(3;2)	4	§6.17.4	Non-halfway 1.5 → 4	TRUE	TRUE
+V.MROUND.006	MROUND	=MROUND(7;2)	8	§6.17.4	Halfway 3.5 → 8	TRUE	TRUE
+V.MROUND.007	MROUND	=MROUND(1.5;1)	2	§6.17.4	Halfway 1.5	TRUE	TRUE
+V.MROUND.008	MROUND	=MROUND(-1.5;1)	-2	§6.17.4	Halfway -1.5	TRUE	TRUE
+V.MROUND.009	MROUND	=MROUND(0;5)	0	§6.17.4	Zero number	TRUE	TRUE
+V.MROUND.010	MROUND	=MROUND(5;0)	0	§6.17.4	Zero multiple	TRUE	TRUE
+V.MROUND.011	MROUND	=MROUND(5;-2)	#ERR	§6.17.4	Different signs	TRUE	TRUE
+V.MROUND.012	MROUND	=MROUND(-5;-2)	-6	§6.17.4	Same sign negative	TRUE	TRUE

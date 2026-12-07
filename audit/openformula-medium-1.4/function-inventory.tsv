@@ -1,0 +1,327 @@
+function	odf_section	implementation_path	implementation_symbol	parser_mapping	addin_registration	parameter_audit	conversion_audit	error_audit	existing_tests	help	status	notes
+IF		main/sc/source/core/tool/interpr1.cxx		compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+CHOOSE		interpr1.cxx		compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+(		-		compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Parenthesis.
+)		-		compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Parenthesis.
+{		-		compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Inline array open.
+}		-		compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Inline array close.
+|		-		compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Array row sep.
+;		-		compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Array col sep / arg sep.
+%		interpr1.cxx	ScPercentSign	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Postfix divide by 100.
++		interpr5.cxx	ScAdd	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Addition.
+-		interpr5.cxx	ScSub	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Subtraction / neg-sub.
+*		interpr5.cxx	ScMul	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Multiplication.
+/		interpr5.cxx	ScDiv	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Division.
+&		interpr5.cxx	ScAmpersand	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Concatenation.
+^		interpr5.cxx	ScPow	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Power.
+=		interpr1.cxx	ScEqual	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Equal.
+<>		interpr1.cxx	ScNotEqual	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Not equal.
+<		interpr1.cxx	ScLess	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Less.
+>		interpr1.cxx	ScGreater	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Greater.
+<=		interpr1.cxx	ScLessEqual	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Less equal.
+>=		interpr1.cxx	ScGreaterEqual	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Greater equal.
+AND		interpr1.cxx	ScAnd	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Logical AND.
+OR		interpr1.cxx	ScOr	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Logical OR.
+XOR		interpr1.cxx	ScXor	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Logical XOR.
+!		interpr1.cxx	ScIntersect	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Reference intersection.
+~		interpr1.cxx	ScUnionFunc	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Reference union.
+:		interpr1.cxx	ScRangeFunc	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Reference range.
+NOT		interpr1.cxx	ScNot	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Logical NOT.
+NEG		interpr1.cxx	ScNeg	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Unary negation.
+PI		interpr1.cxx	ScPi	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Pi constant.
+RAND		interpr1.cxx	ScRandom	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Random.
+TRUE		interpr1.cxx	ScTrue	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; True constant.
+FALSE		interpr1.cxx	ScFalse	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; False constant.
+TODAY		interpr2.cxx	ScGetActDate	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Current date.
+NOW		interpr2.cxx	ScGetActTime	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Current datetime.
+NA		interpr1.cxx 	via ScNA	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; #N/A error.
+CURRENT		72		interpr2.cxx:ScCurrent							IMPLEMENTED_UNREVIEWED	Group: Large; MAPPING
+DEGREES		interpr2.cxx	ScDeg	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+RADIANS		interpr2.cxx	ScRad	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+SIN		interpr1.cxx	ScSin	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+COS		interpr1.cxx	ScCos	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+TAN		interpr1.cxx	ScTan	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+COT		interpr1.cxx	ScCot	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+ASIN		interpr1.cxx	ScArcSin	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+ACOS		interpr1.cxx	ScArcCos	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+ATAN		interpr1.cxx	ScArcTan	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+ACOT		interpr1.cxx	ScArcCot	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+SINH		interpr1.cxx	ScSinHyp	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+COSH		interpr1.cxx	ScCosHyp	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+TANH		interpr1.cxx	ScTanHyp	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+COTH		interpr1.cxx	ScCotHyp	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+ASINH		interpr1.cxx	ScArcSinHyp	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+ACOSH		interpr1.cxx	ScArcCosHyp	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+ATANH		interpr1.cxx	ScArcTanHyp	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+ACOTH		interpr1.cxx	ScArcCotHyp	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+CSC		interpr1.cxx	ScCosecant	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+SEC		interpr1.cxx	ScSecant	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+CSCH		interpr1.cxx	ScCosecantHyp	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+SECH		interpr1.cxx	ScSecantHyp	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+EXP		interpr1.cxx	ScExp	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+LN		interpr1.cxx	ScLn	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+SQRT		interpr1.cxx	ScSqrt	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+FACT		interpr3.cxx	ScFact	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+YEAR		interpr2.cxx	ScGetYear	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+MONTH		interpr2.cxx	ScGetMonth	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+DAY		interpr2.cxx	ScGetDay	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+HOUR		interpr2.cxx	ScGetHour	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+MINUTE		interpr2.cxx	ScGetMin	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+SECOND		interpr2.cxx	ScGetSec	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+SIGN		interpr2.cxx	ScPlusMinus	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+ABS		interpr1.cxx	ScAbs	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+INT		interpr2.cxx	ScInt	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+PHI		interpr3.cxx	ScPhi	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+GAUSS		interpr3.cxx	ScGauss	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+ISBLANK		interpr1.cxx	ScIsEmpty	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; ODF 1.4: empty-cell semantics (see semantics audit).
+ISTEXT		interpr1.cxx	ScIsString	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+ISNONTEXT		interpr1.cxx	ScIsNonString	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+ISLOGICAL		interpr1.cxx	ScIsLogical	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; ODF 1.4: complex-number case impl-defined.
+TYPE		interpr1.cxx	ScType	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+CELL		interpr1.cxx	ScCell	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+ISREF		interpr1.cxx	ScIsRef	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+ISNUMBER		interpr1.cxx	ScIsValue	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; ODF 1.4: complex-number case impl-defined.
+ISFORMULA		interpr1.cxx	ScIsFormula	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; ODF 1.4: non-reference case impl-defined.
+ISNA		interpr1.cxx	ScIsNV	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+ISERR		interpr1.cxx	ScIsErr	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+ISERROR		interpr1.cxx	ScIsError	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+ISEVEN		interpr1.cxx	ScIsEven	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; ODF 1.4: logical case impl-defined.
+ISODD		interpr1.cxx	ScIsOdd	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; ODF 1.4: logical case impl-defined.
+N		interpr1.cxx	ScN	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; ODF 1.4: text case impl-defined.
+DATEVALUE		interpr2.cxx	ScGetDateValue	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+TIMEVALUE		interpr2.cxx	ScGetTimeValue	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+CODE		interpr1.cxx	ScCode	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; ODF 1.4: >127 impl-defined.
+TRIM		interpr1.cxx	ScTrim	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+UPPER		interpr1.cxx	ScUpper	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Locale-sensitive.
+PROPER		interpr1.cxx	ScPropper	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Locale-sensitive.
+LOWER		interpr1.cxx	ScLower	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Locale-sensitive.
+LEN		interpr1.cxx	ScLen	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+T		interpr1.cxx	ScT	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+VALUE		interpr1.cxx	ScValue	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; ODF 1.4: non-text impl-defined.
+CLEAN		interpr1.cxx	ScClean	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+CHAR		interpr1.cxx	ScChar	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+JIS		interpr1.cxx	ScJis	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+ASC		interpr1.cxx	ScAsc	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+UNICODE		interpr1.cxx	ScUnicode	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+UNICHAR		interpr1.cxx	ScUnichar	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+LOG10		interpr1.cxx	ScLog10	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+EVEN		interpr2.cxx	ScEven	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+ODD		interpr2.cxx	ScOdd	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+LEGACY.NORMSDIST		interpr3.cxx	ScStdNormDist	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard name NORMSDIST; AOO writes LEGACY.NORMSDIST.
+FISHER		interpr3.cxx	ScFisher	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+FISHERINV		interpr3.cxx	ScFisherInv	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+LEGACY.NORMSINV		interpr3.cxx	ScSNormInv	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard name NORMSINV; AOO writes LEGACY.NORMSINV.
+GAMMALN		interpr3.cxx	ScLogGamma	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+ORG.OPENOFFICE.ERRORTYPE		151		interpr1.cxx:ScErrorType							IMPLEMENTED_UNREVIEWED	Group: Large; MAPPING
+ZellError		interpr1.cxx	ScErrCell	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Ancient legacy only.
+FORMULA		interpr1.cxx	ScFormula	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+ATAN2		interpr2.cxx	ScArcTan2	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; ODF 1.4: ATAN2(0,0) impl-defined.
+CEILING		interpr2.cxx	ScCeil	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+FLOOR		interpr2.cxx	ScFloor	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+ROUND		interpr2.cxx	ScRound	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+ROUNDUP		interpr2.cxx	ScRoundUp	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+ROUNDDOWN		interpr2.cxx	ScRoundDown	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+TRUNC		interpr2.cxx	ScTrunc	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+LOG		interpr2.cxx	ScLog	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+POWER		interpr2.cxx	ScPower	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; ODF 1.4: POWER(0,0) and negative base impl-defined.
+GCD		interpr5.cxx	ScGCD	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; ODF 1.4: GCD of zeros impl-defined.
+LCM		interpr5.cxx	ScLCM	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+MOD		interpr5.cxx	ScMod	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+SUMPRODUCT		interpr5.cxx	ScSumProduct	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Array evaluation.
+SUMSQ		interpr1.cxx	ScSumSQ	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+SUMX2MY2		interpr5.cxx	ScSumX2MY2	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+SUMX2PY2		interpr5.cxx	ScSumX2DY2	compiler.cxx							IMPLEMENTED_UNREVIEWED	"Group: Medium; Opcode SUM_X2DY2 but resource text ""SUMX2PY2""; name mapping consistent."
+SUMXMY2		interpr5.cxx	ScSumXMY2	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+DATE		interpr2.cxx	ScGetDate	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; ODF 1.4: pre-1583 impl-defined (#VALUE! before 1582-10-15).
+TIME		interpr2.cxx	ScGetTime	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+DAYS		interpr2.cxx	ScGetDiffDate	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+DAYS360		interpr2.cxx	ScGetDiffDate360	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+MIN		interpr1.cxx	ScMin	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; ODF 1.4: 0 parameters impl-defined.
+MINA		interpr1.cxx	ScMin(sal_True)	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+MAX		interpr1.cxx	ScMax	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; ODF 1.4: 0 parameters impl-defined.
+MAXA		interpr1.cxx	ScMax(sal_True)	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+SUM		interpr1.cxx	ScSum	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+PRODUCT		interpr1.cxx	ScProduct	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+AVERAGE		interpr1.cxx	ScAverage	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+AVERAGEA		interpr1.cxx	ScAverage(sal_True)	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+COUNT		interpr1.cxx	ScCount	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+COUNTA		interpr1.cxx	ScCount2	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; ODF 1.4: empty-cell semantics changed (see ODF 1.3/1.4 diff).
+NPV		interpr2.cxx	ScNPV	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; ODF 1.4 migration candidate.
+IRR		interpr2.cxx	ScIRR	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+MIRR		interpr2.cxx	ScMIRR	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+ISPMT		interpr2.cxx	ScISPMT	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+VAR		interpr3.cxx 	via Iterate	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+VARA		interpr3.cxx		compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; ODF 1.4: string constants impl-defined.
+VARP		interpr3.cxx		compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+VARPA		interpr3.cxx		compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; ODF 1.4: string constants impl-defined.
+STDEV		interpr3.cxx		compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+STDEVA		interpr3.cxx		compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; ODF 1.4: string constants impl-defined.
+STDEVP		interpr3.cxx		compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+STDEVPA		interpr3.cxx		compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; ODF 1.4: string constants impl-defined.
+B		interpr3.cxx	ScB	compiler.cxx							IMPLEMENTED_UNREVIEWED	"Group: Large; ODF 1.4: renamed BINOM.DIST.RANGE; AOO writes legacy ""B""."
+NORMDIST		interpr3.cxx	ScNormDist	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+EXPONDIST		interpr3.cxx	ScExpDist	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+BINOMDIST		interpr3.cxx	ScBinomDist	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+POISSON		interpr3.cxx	ScPoissonDist	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+COMBIN		interpr3.cxx	ScKombin	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+COMBINA		interpr3.cxx	ScKombin2	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+PERMUT		interpr3.cxx	ScVariationen	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+PERMUTATIONA		interpr3.cxx	ScVariationen2	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+PV		interpr2.cxx	ScBW	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+SYD		interpr2.cxx	ScDIA	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+DDB		interpr2.cxx	ScGDA	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+DB		interpr2.cxx	ScGDA2	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+VDB		interpr2.cxx	ScVDB	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+PDURATION		interpr2.cxx	ScLaufz	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; ODF 1.3 addition.
+SLN		interpr2.cxx	ScLIA	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+PMT		interpr2.cxx	ScRMZ	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; ODF 1.4 migration candidate.
+COLUMNS		interpr1.cxx	ScColumns	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+ROWS		interpr1.cxx	ScRows	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+SHEETS		interpr1.cxx	ScTables	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+COLUMN		interpr1.cxx	ScColumn	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+ROW		interpr1.cxx	ScRow	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+SHEET		interpr1.cxx	ScTable	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+RRI		interpr2.cxx 	ZGZ	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; ODF 1.3 addition; maps to RRI.
+FV		interpr2.cxx	ScZW	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+NPER		interpr2.cxx	ScZZR	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; ODF 1.4 migration candidate; trailing-empty-param rule.
+RATE		interpr2.cxx	ScZins	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+IPMT		interpr2.cxx	ScZinsZ	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+PPMT		interpr2.cxx	ScKapz	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+CUMIPMT		interpr2.cxx	ScKumZinsZ	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+CUMPRINC		interpr2.cxx	ScKumKapZ	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+EFFECT		interpr2.cxx	ScEffektiv	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; ODF 1.2: writes EFFECTIVE (ENUS), EFFECT (ODFF).
+NOMINAL		interpr2.cxx	ScNominal	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+SUBTOTAL		interpr1.cxx	ScSubTotal	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+DSUM		interpr1.cxx	ScDBSum	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+DCOUNT		interpr1.cxx	ScDBCount	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+DCOUNTA		interpr1.cxx	ScDBCount2	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+DAVERAGE		interpr1.cxx	ScDBAverage	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+DGET		interpr1.cxx	ScDBGet	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+DMAX		interpr1.cxx	ScDBMax	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+DMIN		interpr1.cxx	ScDBMin	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+DPRODUCT		interpr1.cxx	ScDBProduct	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+DSTDEV		interpr1.cxx	ScDBStdDev	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+DSTDEVP		interpr1.cxx	ScDBStdDevP	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+DVAR		interpr1.cxx	ScDBVar	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+DVARP		interpr1.cxx	ScDBVarP	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+INDIRECT		interpr1.cxx	ScIndirect	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+ADDRESS		interpr1.cxx	ScAddressFunc	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+MATCH		interpr1.cxx	ScMatch	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+COUNTBLANK		interpr1.cxx	ScCountEmptyCells	compiler.cxx							IMPLEMENTED_UNREVIEWED	"Group: Small; ODF 1.4: """" case impl-defined."
+COUNTIF		interpr1.cxx	ScCountIf	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+SUMIF		interpr1.cxx	ScSumIf	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+AVERAGEIF		interpr1.cxx	ScAverageIf	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+SUMIFS		interpr1.cxx	ScSumIfs	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+AVERAGEIFS		interpr1.cxx	ScAverageIfs	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+COUNTIFS		interpr1.cxx	ScCountIfs	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+LOOKUP		interpr1.cxx	ScLookup	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+VLOOKUP		interpr1.cxx	ScVLookup	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; ODF 1.4: unsorted data impl-defined.
+HLOOKUP		interpr1.cxx	ScHLookup	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; ODF 1.4: unsorted data impl-defined.
+MULTIRANGE		interpr1.cxx	ScMultiArea	compiler.cxx							IMPLEMENTED_UNREVIEWED	"Group: Large; Legacy union; AOO writes MULTIRANGE not standard ""~""."
+OFFSET		interpr1.cxx	ScOffset	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+INDEX		interpr1.cxx	ScIndex	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; ODF 1.4: row-vector single-arg now error (was column).
+AREAS		interpr1.cxx	ScAreas	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+DOLLAR		interpr1.cxx	ScCurrency	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Locale-sensitive.
+REPLACE		interpr1.cxx	ScReplace	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+FIXED		interpr1.cxx	ScFixed	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Locale-sensitive.
+FIND		interpr1.cxx	ScFind	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+EXACT		interpr1.cxx	ScExact	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+LEFT		interpr1.cxx	ScLeft	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+RIGHT		interpr1.cxx	ScRight	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+SEARCH		interpr1.cxx	ScSearch	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Locale-sensitive / RegExp option.
+MID		interpr1.cxx	ScMid	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+LENB		interpr3.cxx	ScLenB	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+RIGHTB		interpr3.cxx	ScRightB	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+LEFTB		interpr1.cxx / interpr3.cxx		compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+MIDB		interpr3.cxx	ScMidB	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+TEXT		interpr1.cxx	ScText	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; ODF 1.4: format-code meaning impl-defined / locale.
+SUBSTITUTE		interpr1.cxx	ScSubstitute	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+REPT		interpr1.cxx	ScRept	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+CONCATENATE		interpr1.cxx	ScConcat	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+MVALUE		interpr5.cxx	ScMatValue	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Legacy matrix value.
+MDETERM		interpr5.cxx	ScMatDet	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+MINVERSE		interpr5.cxx	ScMatInv	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+MMULT		interpr5.cxx	ScMatMult	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Array evaluation.
+TRANSPOSE		interpr5.cxx	ScMatTrans	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Array evaluation.
+MUNIT		interpr5.cxx 	unit matrix	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+GOALSEEK		interpr2.cxx	ScBackSolver	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Legacy name.
+HYPGEOMDIST		interpr3.cxx	ScHypGeomDist	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+LOGNORMDIST		interpr3.cxx	ScLogNormDist	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+TDIST		interpr3.cxx	ScTDist	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+LEGACY.FDIST		interpr3.cxx	ScFDist	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard name FDIST; AOO writes LEGACY.FDIST.
+LEGACY.CHIDIST		interpr3.cxx	ScChiDist	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard name CHIDIST; AOO writes LEGACY.CHIDIST.
+WEIBULL		interpr3.cxx	ScWeibull	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+NEGBINOMDIST		interpr3.cxx	ScNegBinomDist	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+CRITBINOM		interpr3.cxx	ScCritBinom	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+KURT		interpr3.cxx	ScKurt	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+HARMEAN		interpr3.cxx	ScHarMean	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+GEOMEAN		interpr3.cxx	ScGeoMean	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+STANDARDIZE		interpr3.cxx	ScStandard	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+AVEDEV		interpr3.cxx	ScAveDev	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+SKEW		interpr3.cxx	ScSkew	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Sample skewness; distinct from SKEWP.
+DEVSQ		interpr3.cxx	ScDevSq	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+MEDIAN		interpr3.cxx	ScMedian	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+MODE		interpr3.cxx	ScModalValue	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+ZTEST		interpr3.cxx	ScZTest	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+TTEST		interpr3.cxx	ScTTest	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+RANK		interpr3.cxx	ScRank	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+PERCENTILE		interpr3.cxx	ScPercentile	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+PERCENTRANK		interpr3.cxx	ScPercentrank	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+LARGE		interpr3.cxx	ScLarge	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+SMALL		interpr3.cxx	ScSmall	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+FREQUENCY		interpr3.cxx	ScFrequency	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+QUARTILE		interpr3.cxx	ScQuartile	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+NORMINV		interpr3.cxx	ScNormInv	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+CONFIDENCE		interpr3.cxx	ScConfidence	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+FTEST		interpr3.cxx	ScFTest	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+TRIMMEAN		interpr3.cxx	ScTrimMean	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+PROB		interpr3.cxx	ScProbability	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+CORREL		interpr3.cxx	ScCorrel	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+COVAR		interpr3.cxx	ScCovar	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+PEARSON		interpr3.cxx	ScPearson	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+RSQ		interpr3.cxx	ScRSQ	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+STEYX		interpr3.cxx	ScSTEXY	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+SLOPE		interpr3.cxx	ScSlope	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+INTERCEPT		interpr2.cxx	ScIntercept	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+TREND		interpr5.cxx	CalculateTrendGrowth	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+GROWTH		interpr5.cxx	CalculateTrendGrowth	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+LINEST		interpr5.cxx	ScRGP	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+LOGEST		interpr5.cxx	ScRKP	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+FORECAST		interpr5.cxx	ScForecast	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+LEGACY.CHIINV		interpr3.cxx	ScChiInv	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard name CHIINV; AOO writes LEGACY.CHIINV.
+GAMMADIST		interpr3.cxx	ScGammaDist	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+GAMMAINV		interpr3.cxx	ScGammaInv	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+TINV		interpr3.cxx	ScTInv	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+LEGACY.FINV		interpr3.cxx	ScFInv	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard name FINV; AOO writes LEGACY.FINV.
+LEGACY.CHITEST		interpr3.cxx	ScChiTest	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard name CHITEST; AOO writes LEGACY.CHITEST.
+LOGINV		interpr3.cxx 	LogInv	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+MULTIPLE.OPERATIONS		interpr1.cxx	ScTableOp	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+BETADIST		interpr3.cxx	ScBetaDist	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+BETAINV		interpr3.cxx	ScBetaInv	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+ISOWEEKNUM		interpr2.cxx	ScGetWeekOfYear	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+EASTERSUNDAY		interpr2.cxx	ScEasterSunday	compiler.cxx:2542							IMPLEMENTED_UNREVIEWED	Group: Medium; ODF 1.4 6.10.8; year 1583-9956; ORG.OPENOFFICE.EASTERSUNDAY legacy read-alias (compiler.cxx:2542).
+WEEKDAY		interpr2.cxx	ScGetDayOfWeek	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Small; Standard.
+#NAME!		-		compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Error constant.
+ORG.OPENOFFICE.STYLE		368		interpr1.cxx:ScStyle							IMPLEMENTED_UNREVIEWED	Group: Large; MAPPING
+DDE		interpr2.cxx	ScDde	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+BASE		interpr2.cxx	ScBase	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+DECIMAL		interpr2.cxx	ScDecimal	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; ODF 1.3 addition.
+CONVERT		interpr2.cxx	ScConvert	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; ODF 1.4: unit table changed (atm 101325 Pa vs 1.0132510E+5).
+ROMAN		interpr2.cxx	ScRoman	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+ARABIC		interpr1.cxx	ScArabic	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+HYPERLINK		interpr1.cxx	ScHyperLink	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; ODF 1.4: text syntax impl-defined.
+INFO		interpr3.cxx	ScInfo	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+COM.MICROSOFT.BAHTTEXT		interpr1.cxx	ScBahtText	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Microsoft extension name.
+GETPIVOTDATA		interpr1.cxx	ScGetPivotData	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Large; Standard.
+EUROCONVERT		interpr2.cxx	ScEuroConvert	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+NUMBERVALUE		interpr1.cxx 	via ScValue path	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; ODF 1.3 addition; locale-sensitive.
+GAMMA		interpr3.cxx	ScGamma	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; ODF 1.3 addition.
+CHISQDIST		interpr3.cxx	ScChiSqDist	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+CHISQINV		interpr3.cxx	ScChiSqInv	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Standard.
+BITAND		interpr1.cxx	ScBitAnd	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Exactly 2 params enforced; ODF 1.4 semantics verify.
+BITOR		interpr1.cxx	ScBitOr	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Exactly 2 params enforced; ODF 1.4 semantics verify.
+BITXOR		interpr1.cxx	ScBitXor	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Exactly 2 params enforced; ODF 1.4 semantics verify.
+BITLSHIFT		interpr1.cxx	ScBitLShift	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Negative shift handling inverted in interpr1.cxx:1231-1234 (verify vs ODF 1.4).
+BITRSHIFT		interpr1.cxx	ScBitRShift	compiler.cxx							IMPLEMENTED_UNREVIEWED	Group: Medium; Negative shift handling inverted in interpr1.cxx:1231-1234 (verify vs ODF 1.4).
+IFNA	6.15.6	main/sc/source/core/tool/interpr1.cxx	ScIfna	main/formula/source/core/api/FormulaCompiler.cxx:ocIfna							IMPLEMENTED_UNREVIEWED	Group: Medium; Implemented Milestone B; ODF 1.3/1.4 §6.15.6; Large Group only, not Small Group; Excel-filter stub replaced with real opcode at xlformula.cxx.
+SKEWP	6.18.68	main/sc/source/core/tool/interpr3.cxx	ScSkewP	main/formula/source/core/api/FormulaCompiler.cxx:ocSkewP							IMPLEMENTED_UNREVIEWED	Group: Medium; Implemented Milestone B; ODF 1.3/1.4 §6.18.68; Medium Group, not Small Group; Excel-filter stub replaced with real opcode at xlformula.cxx.
