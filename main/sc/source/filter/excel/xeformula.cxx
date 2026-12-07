@@ -1694,6 +1694,17 @@ void XclExpFmlaCompImpl::AppendTrailingParam( XclExpFuncData& rFuncData )
             }
         break;
 
+        case ocCeil:
+        case ocFloor:
+            if( nParamCount == 1 )
+            {
+                // CEILING and FLOOR need 2 parameters in Excel, where Significance 1 rounds like the ODF default
+                PrepareParam( rFuncData );
+                AppendIntToken( 1 );
+                FinishParam( rFuncData );
+            }
+        break;
+
         case ocIndex:
             if( nParamCount == 1 )
             {
