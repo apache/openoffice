@@ -21,9 +21,8 @@
 
 """client.py against the fake worker: normal replies, error replies, and every way a worker can go wrong."""
 import os
-import time
-
 import signal
+import time
 
 import pytest
 
