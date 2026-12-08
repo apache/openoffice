@@ -220,27 +220,56 @@ sub AddDownloadRequest ($$)
 
 =head3 GetChecksum()
 
-    When either MD5 or SHA1 are variables in the current scope then return
-    a reference to a hash with two entries:
-        'type' is either 'MD5' or 'SHA1', the type or algorithm of the checksum,
-        'value' is the actual checksum
+    When SHA512, SHA256, SHA1, or MD5 is set in the current scope, return
+    a reference to a hash with two entries (preferring the strongest hash):
+        'type' is one of 'SHA512', 'SHA256', 'SHA1', or 'MD5',
+        'value' is the actual hex checksum.
     Otherwise undef is returned.
 
 =cut
 sub GetChecksum()
 {
-    my $checksum = GetValue("MD5");
-    if (defined $checksum && $checksum ne "")
+    for my $type ("SHA512", "SHA256", "SHA1", "MD5")
     {
-        return { 'type' => 'MD5', 'value' => $checksum };
+        my $checksum = GetValue($type);
+        if (defined $checksum && $checksum ne "")
+        {
+            return { 'type' => $type, 'value' => $checksum };
+        }
     }
-    elsif (defined ($checksum=GetValue("SHA1")) && $checksum ne "")
+    return undef;
+}
+
+
+
+
+=head3 CreateDigest($type)
+
+    Return a Digest object for SHA512, SHA256, SHA1, or MD5.
+
+=cut
+sub CreateDigest($)
+{
+    my ($type) = @_;
+    if ($type eq "SHA512")
     {
-        return { 'type' => 'SHA1', 'value' => $checksum };
+        return Digest::SHA->new(512);
+    }
+    elsif ($type eq "SHA256")
+    {
+        return Digest::SHA->new(256);
+    }
+    elsif ($type eq "SHA1")
+    {
+        return Digest::SHA->new(1);
+    }
+    elsif ($type eq "MD5")
+    {
+        return Digest::MD5->new();
     }
     else
     {
-        return undef;
+        die "unsupported checksum type '$type' (expected SHA512, SHA256, SHA1, or MD5)";
     }
 }
 
@@ -409,23 +438,14 @@ sub IsPresent ($$)
         print "no checksum given, can not verify\n";
         return 1;
     }
-    elsif ($given_checksum->{'type'} eq "MD5")
-    {
-        my $md5 = Digest::MD5->new();
-        open my $in, $filename;
-        $md5->addfile($in);
-        $checksum = $md5->hexdigest();
-    }
-    elsif ($given_checksum->{'type'} eq "SHA1")
-    {
-        my $sha1 = Digest::SHA->new("1");
-        open my $in, $filename;
-        $sha1->addfile($in);
-        $checksum = $sha1->hexdigest();
-    }
     else
     {
-        die "unsupported checksum type (not MD5 or SHA1)";
+        my $digest = CreateDigest($given_checksum->{'type'});
+        open my $in, "<", $filename or die "can not open $filename: $!";
+        binmode($in);
+        $digest->addfile($in);
+        close($in);
+        $checksum = $digest->hexdigest();
     }
 
     if ($given_checksum->{'value'} ne $checksum)
@@ -517,21 +537,7 @@ sub DownloadFile ($$$)
     binmode($out);
 
     # Prepare checksum
-    my $digest;
-    if (defined $checksum && $checksum->{'type'} eq "SHA1")
-    {
-        # Use SHA1 only when explicitly requested (by the presence of a "SHA1=..." line.)
-        $digest = Digest::SHA->new("1");
-    }
-    elsif ( ! defined $checksum || $checksum->{'type'} eq "MD5")
-    {
-        # Use MD5 when explicitly requested or when no checksum type is given.
-        $digest = Digest::MD5->new();
-    }
-    else
-    {
-        die "checksum type ".$checksum->{'type'}." is not supported";
-    }
+    my $digest = CreateDigest(defined $checksum ? $checksum->{'type'} : "MD5");
 
     # Download the extension.
     my $success = 0;
