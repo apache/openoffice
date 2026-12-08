@@ -15,7 +15,7 @@
 # specific language governing permissions and limitations
 # under the License.
 
-# Multi-arch (amd64 + arm64) Ubuntu 24.04 development container for Apache OpenOffice 5 (trunk).
+# Multi-arch (amd64 + arm64) Ubuntu 24.04 development container for Apache OpenOffice (trunk).
 FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04
 
 ARG DEBIAN_FRONTEND=noninteractive
@@ -29,14 +29,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ccache \
     curl \
     default-jdk \
+    fakeroot \
     flex \
     gawk \
     gperf \
+    junit4 \
     libarchive-zip-perl \
     libcups2-dev \
     libfontconfig1-dev \
     libfreetype-dev \
-    libgtk-3-dev \
+    libgdk-pixbuf-xlib-2.0-dev \
+    libgtk2.0-dev \
     libpam0g-dev \
     libx11-dev \
     libxaw7-dev \
@@ -61,5 +64,8 @@ RUN python3 -m venv /opt/aoo-venv \
     && /opt/aoo-venv/bin/pip install --no-cache-dir --upgrade pip \
     && /opt/aoo-venv/bin/pip install --no-cache-dir codespell pre-commit "pytest>=8.0"
 
+# Persistent ccache directory (mounted from a named volume in devcontainer.json)
+RUN mkdir -p /ccache && chown vscode:vscode /ccache
+
 ENV PATH="/opt/aoo-venv/bin:${PATH}"
-ENV CCACHE_DIR="/tmp/aoo-ccache"
+ENV CCACHE_DIR="/ccache"

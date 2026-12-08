@@ -1,10 +1,13 @@
 {
-  "name": "Apache OpenOffice 5 (Ubuntu 24.04)",
+  "name": "Apache OpenOffice (Ubuntu 24.04)",
   "build": {
     "dockerfile": "Dockerfile",
     "context": ".."
   },
   "remoteUser": "vscode",
+  "mounts": [
+    "source=aoo-ccache,target=/ccache,type=volume"
+  ],
   "hostRequirements": {
     "cpus": 4,
     "memory": "8gb",
