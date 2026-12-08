@@ -599,12 +599,20 @@
 <paragraph xml-lang="en-US" id="hd_id3152518" role="heading" level="2" l10n="U">CEILING</paragraph>
 <paragraph xml-lang="en-US" id="par_id3153422" role="paragraph" l10n="CHG"><ahelp hid="HID_FUNC_OBERGRENZE">Rounds a number up to the nearest multiple of Significance.</ahelp></paragraph>
 <paragraph xml-lang="en-US" id="hd_id3153440" role="heading" level="3" l10n="U">Syntax</paragraph>
-<paragraph xml-lang="en-US" id="par_id3153454" role="code" l10n="CHG">CEILING(Number; Significance; Mode)</paragraph>
+<paragraph xml-lang="en-US" id="par_id3153454" role="code" l10n="CHG">CEILING(Number [; Significance [; Mode]])</paragraph>
 <paragraph xml-lang="en-US" id="par_id3153467" role="paragraph" l10n="U"><emph>Number</emph> is the number that is to be rounded up.</paragraph>
-<paragraph xml-lang="en-US" id="par_id3155000" role="paragraph" l10n="CHG"><emph>Significance</emph> is the number to whose multiple the value is to be rounded up.</paragraph>
+<paragraph xml-lang="en-US" id="par_id3155000" role="paragraph" l10n="CHG"><emph>Significance</emph> is the number to whose multiple the value is to be rounded up. It is optional: if it is omitted, or left empty as in CEILING(-4.2;;1), it is -1 for a negative Number and 1 otherwise. An omitted Significance is saved as 1 when exporting to MS Excel.</paragraph>
 <paragraph xml-lang="en-US" id="par_id3155020" role="paragraph" l10n="CHG"><emph>Mode</emph> is an optional value. If the Mode value is given and not equal to zero, and if Number and Significance are negative, then rounding is done based on the absolute value of Number. This parameter is ignored when exporting to MS Excel as Excel does not know any third parameter.</paragraph>
 <paragraph xml-lang="en-US" id="par_id3163792" role="warning" l10n="CHG">If both parameters Number and Significance are negative and the Mode value is equal to zero or is not given, the results in $[officename] and Excel will differ after the import has been completed. If you export the spreadsheet to Excel, use Mode=1 to see the same results in Excel as in Calc.</paragraph>
 <paragraph xml-lang="en-US" id="hd_id3145697" role="heading" level="3" l10n="U">Example</paragraph>
+<paragraph xml-lang="en-US" id="par_id3145741" role="paragraph" l10n="NEW">
+<item type="input">=CEILING(4.2)</item> returns 5</paragraph>
+<paragraph xml-lang="en-US" id="par_id3145742" role="paragraph" l10n="NEW">
+<item type="input">=CEILING(-4.2)</item> returns -4</paragraph>
+<paragraph xml-lang="en-US" id="par_id3145743" role="paragraph" l10n="NEW">
+<item type="input">=CEILING(-4.2;;1)</item> returns -5</paragraph>
+<paragraph xml-lang="en-US" id="par_id3145744" role="paragraph" l10n="NEW">
+<item type="input">=CEILING(4.2;2)</item> returns 6</paragraph>
 <paragraph xml-lang="en-US" id="par_id3145710" role="paragraph" l10n="CHG">
 <item type="input">=CEILING(-11;-2)</item> returns -10</paragraph>
 <paragraph xml-lang="en-US" id="par_id3145725" role="paragraph" l10n="CHG">
@@ -1136,12 +1144,20 @@
 <paragraph xml-lang="en-US" id="hd_id3157404" role="heading" level="2" l10n="U">FLOOR</paragraph>
 <paragraph xml-lang="en-US" id="par_id3157432" role="paragraph" l10n="U"><ahelp hid="HID_FUNC_UNTERGRENZE">Rounds a number down to the nearest multiple of Significance.</ahelp></paragraph>
 <paragraph xml-lang="en-US" id="hd_id3157451" role="heading" level="3" l10n="U">Syntax</paragraph>
-<paragraph xml-lang="en-US" id="par_id3157464" role="code" l10n="U">FLOOR(Number; Significance; Mode)</paragraph>
+<paragraph xml-lang="en-US" id="par_id3157464" role="code" l10n="U">FLOOR(Number [; Significance [; Mode]])</paragraph>
 <paragraph xml-lang="en-US" id="par_id3157478" role="paragraph" l10n="U"><emph>Number</emph> is the number that is to be rounded down.</paragraph>
-<paragraph xml-lang="en-US" id="par_id3157497" role="paragraph" l10n="U"><emph>Significance</emph> is the value to whose multiple the number is to be rounded down.</paragraph>
+<paragraph xml-lang="en-US" id="par_id3157497" role="paragraph" l10n="CHG"><emph>Significance</emph> is the value to whose multiple the number is to be rounded down. It is optional: if it is omitted, or left empty as in FLOOR(-4.2;;1), it is -1 for a negative Number and 1 otherwise. An omitted Significance is saved as 1 when exporting to MS Excel.</paragraph>
 <paragraph xml-lang="en-US" id="par_id3157517" role="paragraph" l10n="CHG"><emph>Mode</emph> is an optional value. If the Mode value is given and not equal to zero, and if Number and Significance are negative, then rounding is done based on the absolute value of the number. This parameter is ignored when exporting to MS Excel as Excel does not know any third parameter.</paragraph>
 <paragraph xml-lang="en-US" id="par_id3163894" role="warning" l10n="CHG">If both parameters Number and Significance are negative, and if the Mode value is equal to zero or is not specified, then the results in $[officename] Calc and Excel will differ after exporting. If you export the spreadsheet to Excel, use Mode=1 to see the same results in Excel as in Calc.</paragraph>
 <paragraph xml-lang="en-US" id="hd_id3163932" role="heading" level="3" l10n="U">Example</paragraph>
+<paragraph xml-lang="en-US" id="par_id3163989" role="paragraph" l10n="NEW">
+<item type="input">=FLOOR(4.2)</item> returns 4</paragraph>
+<paragraph xml-lang="en-US" id="par_id3163990" role="paragraph" l10n="NEW">
+<item type="input">=FLOOR(-4.2)</item> returns -5</paragraph>
+<paragraph xml-lang="en-US" id="par_id3163991" role="paragraph" l10n="NEW">
+<item type="input">=FLOOR(-4.2;;1)</item> returns -4</paragraph>
+<paragraph xml-lang="en-US" id="par_id3163992" role="paragraph" l10n="NEW">
+<item type="input">=FLOOR(4.2;2)</item> returns 4</paragraph>
 <paragraph xml-lang="en-US" id="par_id3163945" role="paragraph" l10n="CHG">
 <item type="input">=FLOOR( -11;-2)</item> returns -12</paragraph>
 <paragraph xml-lang="en-US" id="par_id3163966" role="paragraph" l10n="CHG">
