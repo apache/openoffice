@@ -388,7 +388,7 @@ endef
 
 # GoogleTest class
 
-gb_GoogleTest_GTESTPRECOMMAND := LD_LIBRARY_PATH=$(OUTDIR)/lib
+gb_GoogleTest_GTESTPRECOMMAND := LD_LIBRARY_PATH=$(OUTDIR)/lib UNO_TYPES=file://$(OUTDIR)/bin/types.rdb
 gb_GoogleTest_get_filename = $(1)$(gb_Executable_EXT)
 
 define gb_GoogleTest_GoogleTest_platform
