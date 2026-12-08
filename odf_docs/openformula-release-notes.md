@@ -19,7 +19,7 @@
 
 # OpenFormula release notes (draft)
 
-As-of 2026-11-18.
+As-of 2026-12-07.
 
 ## What's new
 
@@ -44,6 +44,7 @@ As-of 2026-11-18.
 - A string literal in a formula can be 32767 characters long. It used to stop at 1021 (1022 or more gave `Err:513`). A literal of 32768 or more still gives `Err:513`.
 - BITAND, BITOR, BITXOR, BITLSHIFT and BITRSHIFT give `Err:502` when an operand is 2^48 or more. They used to hand back a number.
 - COUNTBLANK counts a cell whose formula returns `""` as blank. It didn't before.
+- CEILING and FLOOR work with Number alone: Significance is -1 for a negative Number and 1 otherwise, as ODF says, so `CEILING(-4.2)` is -4 and `FLOOR(-4.2)` is -5. An empty Significance means the same, so `CEILING(-4.2;;1)` gives -5; it gave 0 before.
 - DCOUNT and DCOUNTA without a field argument now count every matching record. Before, they could miss a record that had empty cells (the criterion `<>5` skipped a record with an empty Score), and an inline array as the database always counted 0. A row with nothing in the database columns isn't a record.
 
 - HYPGEOMDIST gave wrong results for some large arguments: `HYPGEOMDIST(900;1828;2033;4167)` gave 3.2E+181 instead of 0.0219.
@@ -63,6 +64,7 @@ As-of 2026-11-18.
 - xls: DATEDIF is read and saved. FINDB, SEARCHB and REPLACEB are saved as Excel's own functions, ISOWEEKNUM as `_xlfn.ISOWEEKNUM`, and F.DIST and F.INV as `_xlfn.F.DIST` and `_xlfn.F.INV`; Excel calculates them. `_xlfnodf.FDIST` and `_xlfnodf.FINV`, which older versions wrote for FDIST and FINV, are still read as FDIST and FINV.
 - xls and xlsx: ERROR.TYPE in an Excel file is read as ERROR.TYPE. It used to be read as ERRORTYPE and gave the internal error number. ERRORTYPE is still saved as ERROR.TYPE, so in an xls it comes back as ERROR.TYPE.
 - xlsx: we read DATEDIF, FINDB, SEARCHB and REPLACEB.
+- xls: CEILING and FLOOR without a Significance are saved with Significance 1, which rounds the same way in Excel. They used to be saved as `NA()`.
 - xlsx: we read `_xlfn.BITAND` and plain `BITAND`, and the same for the other four bit functions. They gave #NAME? before.
 - xlsx: we read `_xlfn.F.DIST`, `_xlfn.F.INV`, `_xlfn.NUMBERVALUE`, `_xlfn.RRI` and `_xlfn.ISOWEEKNUM`. They gave #NAME? before.
 
@@ -75,6 +77,8 @@ As-of 2026-11-18.
 - SKEWP of symmetric data can return a tiny leftover like 3.7E-17 instead of 0.
 - DCOUNT and DCOUNTA with field 0 count all the matching records instead of giving an error. An empty criteria cell is ignored, so `DCOUNT(R1:T6;"Age";W1:W2)` counts all 5 records.
 - xls: HYPGEOMDIST with five arguments is saved as `NA()`; the xls function only takes four. NUMBERVALUE and RRI are saved under ODF names that we read back but Excel shows as #NAME?. F.DIST with three arguments is saved as `_xlfn.F.DIST`, which Excel shows as #N/A because it wants four.
+- xls: when we read back CEILING or FLOOR saved without a Significance, a negative Number gives `Err:502`. The xls import adds Mode 1, and Significance 1 has the wrong sign for it.
+- xls: an empty Significance in CEILING or FLOOR means -1 or 1, so `CEILING(4.2,)` in an xls file gives 5; Excel gives 0. xlsx files give 0, as Excel does.
 - ERROR.TYPE gives an `Err:` error the number Excel gets when the file is saved as xls, so `ERROR.TYPE(SQRT(-1))` is 3 (`Err:502` becomes #VALUE!). Excel gives 6.
 - NUMBERVALUE of empty text is an error, as ODF says; Excel gives 0. An empty GroupSeparator is fine here and an error in Excel.
 - DATEDIF "yd" from February 29, 2020 to March 1, 2023 gives 1; Excel gives 0.

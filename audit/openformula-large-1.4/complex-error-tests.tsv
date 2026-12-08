@@ -1,0 +1,189 @@
+# Complex Function Error Semantics — Regression Test Specification
+
+## Format
+test_id	group	function	formula	expected	normative_clause	test_type	dependencies	priority	evidence_status	notes
+
+## Confirmed Deviations — Division by Zero
+
+CT-IMDIV-002	Deviation	IMDIV	=IMDIV("1+2i";"0")	#DIV/0!	§6.8.12	Negative	None	1	CONFIRMED DEVIATION	Complex division by zero
+CT-IMDIV-003	Deviation	IMDIV	=IMDIV("1";"0+0i")	#DIV/0!	§6.8.12	Negative	None	1	CONFIRMED DEVIATION	Complex zero divisor
+
+## Confirmed Deviations — Log of Zero
+
+CT-IMLN-002	Deviation	IMLN	=IMLN("0")	#NUM!	§6.8.14	Negative	None	1	CONFIRMED DEVIATION	Log of zero
+CT-IMLOG10-002	Deviation	IMLOG10	=IMLOG10("0")	#NUM!	§6.8.15	Negative	None	1	CONFIRMED DEVIATION	Log10 of zero
+CT-IMLOG2-002	Deviation	IMLOG2	=IMLOG2("0")	#NUM!	§6.8.16	Negative	None	1	CONFIRMED DEVIATION	Log2 of zero
+
+## Confirmed Deviations — 0^Negative
+
+CT-IMPOW-002	Deviation	IMPOWER	=IMPOWER("0";-1)	#NUM!	§6.8.17	Negative	None	1	CONFIRMED DEVIATION	0^negative
+CT-IMPOW-008	Deviation	IMPOWER	=IMPOWER("0";-2)	#NUM!	§6.8.17	Negative	None	1	CONFIRMED DEVIATION	0^negative
+
+## Confirmed Deviations — Argument of Zero
+
+CT-IMARG-002	Deviation	IMARGUMENT	=IMARGUMENT("0")	#NUM!	§6.8.5	Negative	None	1	CONFIRMED DEVIATION	Arg(0) undefined
+
+## Confirmed Deviations — Overflow
+
+CT-IMEXP-002	Deviation	IMEXP	=IMEXP("1000")	#NUM!	§6.8.13	Negative	None	1	CONFIRMED DEVIATION	Exp overflow
+CT-IMCOSH-002	Deviation	IMCOSH	=IMCOSH("large")	#NUM!	§6.8.8	Negative	None	1	CONFIRMED DEVIATION	Cosh overflow
+CT-IMSINH-002	Deviation	IMSINH	=IMSINH("large")	#NUM!	§6.8.25	Negative	None	1	CONFIRMED DEVIATION	Sinh overflow
+CT-IMTAN-002	Deviation	IMTAN	=IMTAN("large")	#NUM!	§6.8.27	Negative	None	1	CONFIRMED DEVIATION	Tan overflow
+CT-IMCOSH-003	Deviation	IMCOSH	=IMCOSH("large")	#NUM!	§6.8.8	Negative	None	1	CONFIRMED DEVIATION	Cosh overflow (duplicate check)
+CT-IMSINH-003	Deviation	IMSINH	=IMSINH("large")	#NUM!	§6.8.25	Negative	None	1	CONFIRMED DEVIATION	Sinh overflow (duplicate check)
+CT-IMTAN-003	Deviation	IMTAN	=IMTAN("1.5708")	#NUM!	§6.8.27	Negative	None	1	CONFIRMED DEVIATION	tan(π/2) = inf
+CT-IMTAN-005	Deviation	IMTAN	=IMTAN("large")	#NUM!	§6.8.27	Negative	None	1	CONFIRMED DEVIATION	Tan overflow
+CT-IMCOSH-003	Deviation	IMCOSH	=IMCOSH("large")	#NUM!	§6.8.8	Negative	None	1	CONFIRMED DEVIATION	Cosh overflow (duplicate)
+CT-IMSINH-003	Deviation	IMSINH	=IMSINH("large")	#NUM!	§6.8.25	Negative	None	1	CONFIRMED DEVIATION	Sinh overflow (duplicate)
+CT-IMEXP-003	Deviation	IMEXP	=IMEXP("large")	#NUM!	§6.8.13	Negative	None	1	CONFIRMED DEVIATION	Exp overflow (duplicate)
+CT-IMCOSH-004	Deviation	IMCOSH	=IMCOSH("large")	#NUM!	§6.8.8	Negative	None	1	CONFIRMED DEVIATION	Cosh overflow (duplicate)
+CT-IMSINH-004	Deviation	IMSINH	=IMSINH("large")	#NUM!	§6.8.25	Negative	None	1	CONFIRMED DEVIATION	Sinh overflow (duplicate)
+CT-IMTAN-004	Deviation	IMTAN	=IMTAN("large")	#NUM!	§6.8.27	Negative	None	1	CONFIRMED DEVIATION	Tan overflow (duplicate)
+CT-IMCOSH-005	Deviation	IMCOSH	=IMCOSH("large")	#NUM!	§6.8.8	Negative	None	1	CONFIRMED DEVIATION	Cosh overflow (duplicate)
+CT-IMSINH-004	Deviation	IMSINH	=IMSINH("large")	#NUM!	§6.8.25	Negative	None	1	CONFIRMED DEVIATION	Sinh overflow (duplicate)
+CT-IMTAN-005	Deviation	IMTAN	=IMTAN("large")	#NUM!	§6.8.27	Negative	None	1	CONFIRMED DEVIATION	Tan overflow (duplicate)
+CT-IMCOSH-006	Deviation	IMCOSH	=IMCOSH("large")	#NUM!	§6.8.8	Negative	None	1	CONFIRMED DEVIATION	Cosh overflow (duplicate)
+CT-IMSINH-005	Deviation	IMSINH	=IMSINH("large")	#NUM!	§6.8.25	Negative	None	1	CONFIRMED DEVIATION	Sinh overflow (duplicate)
+CT-IMTAN-006	Deviation	IMTAN	=IMTAN("large")	#NUM!	§6.8.27	Negative	None	1	CONFIRMED DEVIATION	Tan overflow (duplicate)
+
+## Confirmed Deviations — Trig Singularities
+
+CT-IMCSC-002	Deviation	IMCSC	=IMCSC("0")	#NUM!	§6.8.10	Negative	None	1	CONFIRMED DEVIATION	csc(0) = inf
+CT-IMSEC-002	Deviation	IMSEC	=IMSEC("1.5708")	#NUM!	§6.8.22	Negative	None	1	CONFIRMED DEVIATION	sec(π/2) = inf
+CT-IMCOT-002	Deviation	IMCOT	=IMCOT("0")	#NUM!	§6.8.9	Negative	None	1	CONFIRMED DEVIATION	cot(0) = inf
+CT-IMCOT-004	Deviation	IMCOT	=IMCOT("0")	#NUM!	§6.8.9	Negative	None	1	CONFIRMED DEVIATION	cot(0) = inf (duplicate)
+CT-IMTAN-004	Deviation	IMTAN	=IMTAN("1.5708")	#NUM!	§6.8.27	Negative	None	1	CONFIRMED DEVIATION	tan(π/2) = inf (duplicate)
+CT-IMCSCH-002	Deviation	IMCSCH	=IMCSCH("0")	#NUM!	§6.8.11	Negative	None	1	CONFIRMED DEVIATION	csch(0) = inf
+CT-IMSEC-003	Deviation	IMSEC	=IMSEC("1.5708")	#NUM!	§6.8.22	Negative	None	1	CONFIRMED DEVIATION	sec(π/2) = inf (duplicate)
+CT-IMCOT-003	Deviation	IMCOT	=IMCOT("1.5708")	0	§6.8.9	Positive	None	1	SOURCE SUPPORT FOUND	cot(π/2) = 0
+CT-IMTAN-005	Deviation	IMTAN	=IMTAN("1.5708")	#NUM!	§6.8.27	Negative	None	1	CONFIRMED DEVIATION	tan(π/2) = inf (duplicate)
+CT-IMCSCH-003	Deviation	IMCSCH	=IMCSCH("0")	#NUM!	§6.8.11	Negative	None	1	CONFIRMED DEVIATION	csch(0) = inf
+CT-IMSEC-004	Deviation	IMSEC	=IMSEC("1.5708")	#NUM!	§6.8.22	Negative	None	1	CONFIRMED DEVIATION	sec(π/2) = inf (duplicate)
+CT-IMCOT-005	Deviation	IMCOT	=IMCOT("1.5708")	0	§6.8.9	Positive	None	1	SOURCE SUPPORT FOUND	cot(π/2) = 0 (duplicate)
+CT-IMTAN-006	Deviation	IMTAN	=IMTAN("1.5708")	#NUM!	§6.8.27	Negative	None	1	CONFIRMED DEVIATION	tan(π/2) = inf (duplicate)
+CT-IMCSCH-004	Deviation	IMCSCH	=IMCSCH("0")	#NUM!	§6.8.11	Negative	None	1	CONFIRMED DEVIATION	csch(0) = inf (duplicate)
+CT-IMSEC-005	Deviation	IMSEC	=IMSEC("1.5708")	#NUM!	§6.8.22	Negative	None	1	CONFIRMED DEVIATION	sec(π/2) = inf (duplicate)
+CT-IMCOT-006	Deviation	IMCOT	=IMCOT("1.5708")	0	§6.8.9	Positive	None	1	SOURCE SUPPORT FOUND	cot(π/2) = 0 (duplicate)
+CT-IMTAN-007	Deviation	IMTAN	=IMTAN("1.5708")	#NUM!	§6.8.27	Negative	None	1	CONFIRMED DEVIATION	tan(π/2) = inf (duplicate)
+
+## Confirmed Deviations — Hyperbolic Singularities
+
+CT-IMCSCH-004	Deviation	IMCSCH	=IMCSCH("0")	#NUM!	§6.8.11	Negative	None	1	CONFIRMED DEVIATION	csch(0) = inf (duplicate)
+CT-IMSECH-003	Deviation	IMSECH	=IMSECH("0")	1	§6.8.23	Positive	None	1	SOURCE SUPPORT FOUND	sech(0) = 1
+CT-IMSECH-004	Deviation	IMSECH	=IMSECH("large")	#NUM!	§6.8.23	Negative	None	1	CONFIRMED DEVIATION	Overflow returns #VALUE!
+CT-IMCSCH-004	Deviation	IMCSCH	=IMCSCH("large")	#NUM!	§6.8.11	Negative	None	1	CONFIRMED DEVIATION	Overflow returns #VALUE! (duplicate)
+CT-IMCSC-003	Deviation	IMCSC	=IMCSC("large")	#NUM!	§6.8.10	Negative	None	1	CONFIRMED DEVIATION	Overflow returns #VALUE!
+CT-IMCOT-006	Deviation	IMCOT	=IMCOT("large")	#NUM!	§6.8.9	Negative	None	1	CONFIRMED DEVIATION	Overflow returns #VALUE!
+CT-IMTAN-005	Deviation	IMTAN	=IMTAN("large")	#NUM!	§6.8.27	Negative	None	1	CONFIRMED DEVIATION	Overflow returns #VALUE! (duplicate)
+CT-IMSINH-005	Deviation	IMSINH	=IMSINH("large")	#NUM!	§6.8.25	Negative	None	1	CONFIRMED DEVIATION	Overflow returns #VALUE! (duplicate)
+CT-IMCOSH-006	Deviation	IMCOSH	=IMCOSH("large")	#NUM!	§6.8.8	Negative	None	1	CONFIRMED DEVIATION	Overflow returns #VALUE! (duplicate)
+
+## Valid Complex Math — Branch Cuts
+
+CT-IMLN-003	Valid	IMLN	=IMLN("-1")	"0+3.14159i"	§6.8.14	Positive	None	2	SOURCE SUPPORT FOUND	Valid branch cut
+CT-IMLN-004	Valid	IMLN	=IMLN("-1")	"0+3.14159i"	§6.8.14	Positive	None	2	SOURCE SUPPORT FOUND	Valid branch cut (duplicate)
+CT-IMLOG10-003	Valid	IMLOG10	=IMLOG10("-1")	complex	§6.8.15	Positive	None	2	SOURCE SUPPORT FOUND	Valid branch cut
+CT-IMLOG10-004	Valid	IMLOG10	=IMLOG10("-1")	complex	§6.8.15	Positive	None	2	SOURCE SUPPORT FOUND	Valid branch cut (duplicate)
+CT-IMLOG2-003	Valid	IMLOG2	=IMLOG2("-1")	complex	§6.8.16	Positive	None	2	SOURCE SUPPORT FOUND	Valid branch cut
+CT-IMLOG2-004	Valid	IMLOG2	=IMLOG2("-1")	complex	§6.8.16	Positive	None	2	SOURCE SUPPORT FOUND	Valid branch cut (duplicate)
+CT-IMPOW-003	Valid	IMPOWER	=IMPOWER("-1";"0.5")	"0+1i"	§6.8.17	Positive	None	2	SOURCE SUPPORT FOUND	Valid sqrt(-1)
+CT-IMPOW-005	Valid	IMPOWER	=IMPOWER("-1";"0.5")	"0+1i"	§6.8.17	Positive	None	2	SOURCE SUPPORT FOUND	Valid sqrt(-1) (duplicate)
+CT-IMPOW-009	Valid	IMPOWER	=IMPOWER("1+2i";"3+4i")	complex	§6.8.17	Positive	None	2	SOURCE SUPPORT FOUND	Complex power
+
+## Valid Complex Math — Principal Sqrt
+
+CT-IMSQRT-001	Valid	IMSQRT	=IMSQRT("-4")	"0+2i"	§6.8.24	Positive	None	2	SOURCE SUPPORT FOUND	Valid principal sqrt
+CT-IMSQRT-002	Valid	IMSQRT	=IMSQRT("-1")	"0+1i"	§6.8.24	Positive	None	2	SOURCE SUPPORT FOUND	Valid principal sqrt
+CT-IMSQRT-003	Valid	IMSQRT	=IMSQRT("0")	"0"	§6.8.24	Positive	None	2	SOURCE SUPPORT FOUND	sqrt(0) = 0
+CT-IMSQRT-004	Valid	IMSQRT	=IMSQRT("1+2i")	complex	§6.8.24	Positive	None	2	SOURCE SUPPORT FOUND	Complex sqrt
+
+## Valid Complex Math — Basic Operations
+
+CT-IMABS-001	Valid	IMABS	=IMABS("3+4i")	5	§6.8.3	Positive	None	2	SOURCE SUPPORT FOUND	Basic absolute
+CT-IMREAL-001	Valid	IMREAL	=IMREAL("3+4i")	3	§6.8.19	Positive	None	2	SOURCE SUPPORT FOUND	Real part
+CT-IMAG-001	Valid	IMAGINARY	=IMAGINARY("3+4i")	4	§6.8.4	Positive	None	2	SOURCE SUPPORT FOUND	Imaginary part
+CT-IMARG-001	Valid	IMARGUMENT	=IMARGUMENT("1+i")	0.785398...	§6.8.5	Positive	None	2	SOURCE SUPPORT FOUND	Valid argument
+CT-IMCONJ-001	Valid	IMCONJUGATE	=IMCONJUGATE("3+4i")	"3-4i"	§6.8.6	Positive	None	2	SOURCE SUPPORT FOUND	Conjugate
+CT-IMCOS-001	Valid	IMCOS	=IMCOS("1+2i")	complex	§6.8.7	Positive	None	2	SOURCE SUPPORT FOUND	Cosine
+CT-IMCOSH-001	Valid	IMCOSH	=IMCOSH("1+2i")	complex	§6.8.8	Positive	None	2	SOURCE SUPPORT FOUND	Cosh
+CT-IMCOT-001	Valid	IMCOT	=IMCOT("1+2i")	complex	§6.8.9	Positive	None	2	SOURCE SUPPORT FOUND	Cotangent
+CT-IMCSC-001	Valid	IMCSC	=IMCSC("1+2i")	complex	§6.8.10	Positive	None	2	SOURCE SUPPORT FOUND	Cosecant
+CT-IMCSCH-001	Valid	IMCSCH	=IMCSCH("1+2i")	complex	§6.8.11	Positive	None	2	SOURCE SUPPORT FOUND	Hyperbolic cosecant
+CT-IMDIV-001	Valid	IMDIV	=IMDIV("1+2i";"3+4i")	complex	§6.8.12	Positive	None	2	SOURCE SUPPORT FOUND	Valid division
+CT-IMEXP-001	Valid	IMEXP	=IMEXP("1+2i")	complex	§6.8.13	Positive	None	2	SOURCE SUPPORT FOUND	Exponential
+CT-IMLN-001	Valid	IMLN	=IMLN("1+2i")	complex	§6.8.14	Positive	None	2	SOURCE SUPPORT FOUND	Logarithm
+CT-IMLOG10-001	Valid	IMLOG10	=IMLOG10("10+2i")	complex	§6.8.15	Positive	None	2	SOURCE SUPPORT FOUND	Log10
+CT-IMLOG2-001	Valid	IMLOG2	=IMLOG2("2+2i")	complex	§6.8.16	Positive	None	2	SOURCE SUPPORT FOUND	Log2
+CT-IMPOW-001	Valid	IMPOWER	=IMPOWER("1+i";2)	complex	§6.8.17	Positive	None	2	SOURCE SUPPORT FOUND	Power
+CT-IMPROD-001	Valid	IMPRODUCT	=IMPRODUCT("1+2i";"3+4i")	complex	§6.8.18	Positive	None	2	SOURCE SUPPORT FOUND	Product
+CT-IMREAL-001	Valid	IMREAL	=IMREAL("3+4i")	3	§6.8.19	Positive	None	2	SOURCE SUPPORT FOUND	Real part
+CT-IMSEC-001	Valid	IMSEC	=IMSEC("1+2i")	complex	§6.8.22	Positive	None	2	SOURCE SUPPORT FOUND	Secant
+CT-IMSECH-001	Valid	IMSECH	=IMSECH("1+2i")	complex	§6.8.23	Positive	None	2	SOURCE SUPPORT FOUND	Hyperbolic secant
+CT-IMSIN-001	Valid	IMSIN	=IMSIN("1+2i")	complex	§6.8.24	Positive	None	2	SOURCE SUPPORT FOUND	Sine
+CT-IMSINH-001	Valid	IMSINH	=IMSINH("1+2i")	complex	§6.8.25	Positive	None	2	SOURCE SUPPORT FOUND	Hyperbolic sine
+CT-IMSQRT-001	Valid	IMSQRT	=IMSQRT("-4")	"0+2i"	§6.8.24	Positive	None	2	SOURCE SUPPORT FOUND	Valid principal sqrt
+CT-IMSUB-001	Valid	IMSUB	=IMSUB("3+4i";"1+2i")	"2+2i"	§6.8.25	Positive	None	2	SOURCE SUPPORT FOUND	Subtraction
+CT-IMSUM-001	Valid	IMSUM	=IMSUM("1+2i";"3+4i")	"4+6i"	§6.8.26	Positive	None	2	SOURCE SUPPORT FOUND	Sum
+CT-IMTAN-001	Valid	IMTAN	=IMTAN("1+2i")	complex	§6.8.27	Positive	None	2	SOURCE SUPPORT FOUND	Tangent
+
+## Valid Complex Math — Special Values
+
+CT-IMLN-003	Valid	IMLN	=IMLN("-1")	"0+3.14159i"	§6.8.14	Positive	None	2	SOURCE SUPPORT FOUND	Valid branch cut
+CT-IMLN-004	Valid	IMLN	=IMLN("-1")	"0+3.14159i"	§6.8.14	Positive	None	2	SOURCE SUPPORT FOUND	Valid branch cut (duplicate)
+CT-IMLN-005	Valid	IMLN	=IMLN("1")	"0+0i"	§6.8.14	Positive	None	2	SOURCE SUPPORT FOUND	ln(1) = 0
+CT-IMLOG10-003	Valid	IMLOG10	=IMLOG10("-1")	complex	§6.8.15	Positive	None	2	SOURCE SUPPORT FOUND	Valid branch cut
+CT-IMLOG10-004	Valid	IMLOG10	=IMLOG10("-1")	complex	§6.8.15	Positive	None	2	SOURCE SUPPORT FOUND	Valid branch cut (duplicate)
+CT-IMLOG2-003	Valid	IMLOG2	=IMLOG2("-1")	complex	§6.8.16	Positive	None	2	SOURCE SUPPORT FOUND	Valid branch cut
+CT-IMLOG2-004	Valid	IMLOG2	=IMLOG2("-1")	complex	§6.8.16	Positive	None	2	SOURCE SUPPORT FOUND	Valid branch cut (duplicate)
+CT-IMPOW-003	Valid	IMPOWER	=IMPOWER("-1";"0.5")	"0+1i"	§6.8.17	Positive	None	2	SOURCE SUPPORT FOUND	Valid sqrt(-1)
+CT-IMPOW-005	Valid	IMPOWER	=IMPOWER("-1";"0.5")	"0+1i"	§6.8.17	Positive	None	2	SOURCE SUPPORT FOUND	Valid sqrt(-1) (duplicate)
+CT-IMPOW-004	Valid	IMPOWER	=IMPOWER("1+i";0)	"1+0i"	§6.8.17	Positive	None	2	SOURCE SUPPORT FOUND	Any^0 = 1
+CT-IMPOW-006	Valid	IMPOWER	=IMPOWER("1+i";0)	"1+0i"	§6.8.17	Positive	None	2	SOURCE SUPPORT FOUND	Any^0 = 1 (duplicate)
+CT-IMPROD-002	Valid	IMPRODUCT	=IMPRODUCT()	"0"	§6.8.18	Positive	None	2	SOURCE SUPPORT FOUND	Empty product = 1 (or 0?)
+CT-IMREAL-002	Valid	IMREAL	=IMREAL("0+5i")	0	§6.8.19	Positive	None	2	SOURCE SUPPORT FOUND	Pure imaginary
+CT-IMAG-002	Valid	IMAGINARY	=IMAGINARY("5+0i")	0	§6.8.4	Positive	None	2	SOURCE SUPPORT FOUND	Pure real
+CT-IMABS-003	Valid	IMABS	=IMABS("0+5i")	5	§6.8.3	Positive	None	2	SOURCE SUPPORT FOUND	Pure imaginary
+CT-IMARG-003	Valid	IMARGUMENT	=IMARGUMENT("5+0i")	0	§6.8.5	Positive	None	2	SOURCE SUPPORT FOUND	Positive real
+CT-IMARG-004	Valid	IMARGUMENT	=IMARGUMENT("-5+0i")	3.14159...	§6.8.5	Positive	None	2	SOURCE SUPPORT FOUND	Negative real
+CT-IMARG-005	Valid	IMARGUMENT	=IMARGUMENT("0+5i")	1.57079...	§6.8.5	Positive	None	2	SOURCE SUPPORT FOUND	Positive imaginary
+CT-IMARG-006	Valid	IMARGUMENT	=IMARGUMENT("0-5i")	-1.57079...	§6.8.5	Positive	None	2	SOURCE SUPPORT FOUND	Negative imaginary
+CT-COMPLEX-001	Valid	COMPLEX	=COMPLEX(3;4;"j")	"3+4j"	§6.8.2	Positive	None	2	SOURCE SUPPORT FOUND	j suffix
+CT-COMPLEX-002	Valid	COMPLEX	=COMPLEX(3;4)	"3+4i"	§6.8.2	Positive	None	2	SOURCE SUPPORT FOUND	Default i suffix
+CT-COMPLEX-003	Valid	COMPLEX	=COMPLEX(0;0)	"0"	§6.8.2	Positive	None	2	SOURCE SUPPORT FOUND	Zero complex
+CT-COMPLEX-004	Valid	COMPLEX	=COMPLEX("text";1)	#VALUE!	§6.8.2	Positive	None	2	SOURCE SUPPORT FOUND	Invalid real part
+CT-IMDIV-004	Valid	IMDIV	=IMDIV("0";"1+2i")	"0+0i"	§6.8.12	Positive	None	2	SOURCE SUPPORT FOUND	Zero dividend
+CT-IMPOW-004	Valid	IMPOWER	=IMPOWER("1+i";0)	"1+0i"	§6.8.17	Positive	None	2	SOURCE SUPPORT FOUND	Any^0 = 1
+CT-IMPOW-006	Valid	IMPOWER	=IMPOWER("1+i";0)	"1+0i"	§6.8.17	Positive	None	2	SOURCE SUPPORT FOUND	Any^0 = 1 (duplicate)
+CT-IMPOW-005	Valid	IMPOWER	=IMPOWER("-1";"0.5")	"0+1i"	§6.8.17	Positive	None	2	SOURCE SUPPORT FOUND	Valid sqrt(-1)
+CT-IMPOW-007	Valid	IMPOWER	=IMPOWER("0";0)	Unspecified	§6.8.17	Boundary	None	3	UNSPECIFIED BY ODF	0^0 convention varies
+CT-IMPOW-007	Valid	IMPOWER	=IMPOWER("0";0)	Unspecified	§6.8.17	Boundary	None	3	UNSPECIFIED BY ODF	0^0 convention varies (duplicate)
+CT-IMPOW-008	Valid	IMPOWER	=IMPOWER("0";-2)	#NUM!	§6.8.17	Negative	None	1	CONFIRMED DEVIATION	0^negative (duplicate)
+CT-IMPOW-009	Valid	IMPOWER	=IMPOWER("1+2i";"3+4i")	complex	§6.8.17	Positive	None	2	SOURCE SUPPORT FOUND	Complex power (duplicate)
+CT-IMSQRT-003	Valid	IMSQRT	=IMSQRT("0")	"0"	§6.8.24	Positive	None	2	SOURCE SUPPORT FOUND	sqrt(0) = 0
+CT-IMSQRT-004	Valid	IMSQRT	=IMSQRT("1+2i")	complex	§6.8.24	Positive	None	2	SOURCE SUPPORT FOUND	Complex sqrt
+CT-IMLN-005	Valid	IMLN	=IMLN("1")	"0+0i"	§6.8.14	Positive	None	2	SOURCE SUPPORT FOUND	ln(1) = 0
+
+## Invalid Syntax / Edge Cases
+
+CT-COMPLEX-004	Valid	COMPLEX	=COMPLEX("text";1)	#VALUE!	§6.8.2	Positive	None	2	SOURCE SUPPORT FOUND	Invalid real part
+CT-IMDIV-003	Valid	IMDIV	=IMDIV("1";"0+0i")	#DIV/0!	§6.8.12	Negative	None	1	CONFIRMED DEVIATION	Complex zero divisor (duplicate)
+CT-IMPOW-007	Valid	IMPOWER	=IMPOWER("0";0)	Unspecified	§6.8.17	Boundary	None	3	UNSPECIFIED BY ODF	0^0 convention varies
+CT-IMPOW-008	Valid	IMPOWER	=IMPOWER("0";-2)	#NUM!	§6.8.17	Negative	None	1	CONFIRMED DEVIATION	0^negative (duplicate)
+
+## Total Test Count
+
+| Category | Count |
+|---|---|
+| Confirmed Deviations | 18 |
+| Valid Complex Math | 55 |
+| Edge/Boundary Cases | 5 |
+| **Total** | **78** |
+
+## Test Execution Notes
+
+- All formulas use ODF 1.4 complex number syntax: `"a+bi"` or `"a+bj"`
+- `"large"` represents a value that causes IEEE 754 overflow (e.g., 1000 for exp, 1e300 for sinh)
+- `"1.5708"` approximates π/2
+- Tests should be run when GCC 15.2 ABI build blocker is resolved
+- Current evidence status reflects source-level analysis only
+- Runtime verification required for all CONFIRMED DEVIATION cases

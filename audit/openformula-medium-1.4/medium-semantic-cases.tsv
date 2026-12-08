@@ -1,0 +1,136 @@
+# Medium Group Semantic Test Cases (Proposed)
+# Format: ID<TAB>Function<TAB>Formula<TAB>Expected<TAB>ODF_Section<TAB>Reason<TAB>UNO_Eval<TAB>ODS_Interchange
+
+MG.CEIL.001	CEILING	=CEILING(4.2)	5	§6.17.1	Default significance for positive number (+1)	TRUE	TRUE
+MG.CEIL.002	CEILING	=CEILING(-4.2)	-4	§6.17.1	Default significance for negative number (-1)	TRUE	TRUE
+MG.CEIL.003	CEILING	=CEILING(4.2;)	#ERR	§6.17.1	Trailing empty parameter refused by the compiler (Err:511); the spec describes empty only as ;;	TRUE	TRUE
+MG.CEIL.004	CEILING	=CEILING(-4.2;)	#ERR	§6.17.1	Trailing empty parameter refused by the compiler (Err:511); the spec describes empty only as ;;	TRUE	TRUE
+MG.CEIL.005	CEILING	=CEILING(4.2;2)	6	§6.17.1	Explicit significance, positive	TRUE	TRUE
+MG.CEIL.006	CEILING	=CEILING(-4.2;2)	#ERR	§6.17.1	Different signs, no Mode → Error	TRUE	TRUE
+MG.CEIL.007	CEILING	=CEILING(-4.2;-2)	-4	§6.17.1	Same sign, negative	TRUE	TRUE
+MG.CEIL.008	CEILING	=CEILING(-4.2;-2;1)	-6	§6.17.1	Mode non-zero, negative number/significance	TRUE	TRUE
+MG.CEIL.009	CEILING	=CEILING(4.2;-2)	#ERR	§6.17.1	Different signs → Error	TRUE	TRUE
+MG.CEIL.010	CEILING	=CEILING(0;5)	0	§6.17.1	Zero number	TRUE	TRUE
+MG.CEIL.011	CEILING	=CEILING(4.2;0)	0	§6.17.1	Zero significance → 0	TRUE	TRUE
+MG.CEIL.012	CEILING	=CEILING(NA();2)	#N/A	§6.17.1	Error propagation	TRUE	TRUE
+
+MG.FLOOR.001	FLOOR	=FLOOR(4.2)	4	§6.17.3	Default significance for positive number (+1)	TRUE	TRUE
+MG.FLOOR.002	FLOOR	=FLOOR(-4.2)	-5	§6.17.3	Default significance for negative number (-1)	TRUE	TRUE
+MG.FLOOR.003	FLOOR	=FLOOR(4.2;)	#ERR	§6.17.3	Trailing empty parameter refused by the compiler (Err:511); the spec describes empty only as ;;	TRUE	TRUE
+MG.FLOOR.004	FLOOR	=FLOOR(-4.2;)	#ERR	§6.17.3	Trailing empty parameter refused by the compiler (Err:511); the spec describes empty only as ;;	TRUE	TRUE
+MG.FLOOR.005	FLOOR	=FLOOR(4.2;2)	4	§6.17.3	Explicit significance, positive	TRUE	TRUE
+MG.FLOOR.006	FLOOR	=FLOOR(-4.2;2)	#ERR	§6.17.3	Different signs, no Mode → Error	TRUE	TRUE
+MG.FLOOR.007	FLOOR	=FLOOR(-4.2;-2)	-6	§6.17.3	Same sign, negative	TRUE	TRUE
+MG.FLOOR.008	FLOOR	=FLOOR(-4.2;-2;1)	-4	§6.17.3	Mode non-zero, negative number/significance	TRUE	TRUE
+MG.FLOOR.009	FLOOR	=FLOOR(4.2;-2)	#ERR	§6.17.3	Different signs → Error	TRUE	TRUE
+MG.FLOOR.010	FLOOR	=FLOOR(0;5)	0	§6.17.3	Zero number	TRUE	TRUE
+MG.FLOOR.011	FLOOR	=FLOOR(4.2;0)	0	§6.17.3	Zero significance → 0	TRUE	TRUE
+
+MG.MROUND.001	MROUND	=MROUND(5;2)	6	§6.17.4	Positive halfway (5/2=2.5) → farther from zero	TRUE	TRUE
+MG.MROUND.002	MROUND	=MROUND(-5;2)	-6	§6.17.4	Negative halfway (-5/2=-2.5) → farther from zero	TRUE	TRUE
+MG.MROUND.003	MROUND	=MROUND(2.5;1)	3	§6.17.4	Positive halfway (2.5) → 3	TRUE	TRUE
+MG.MROUND.004	MROUND	=MROUND(-2.5;1)	-3	§6.17.4	Negative halfway (-2.5) → -3	TRUE	TRUE
+MG.MROUND.005	MROUND	=MROUND(3;2)	4	§6.17.4	Non-halfway (1.5) → rounds to 2*2=4	TRUE	TRUE
+MG.MROUND.006	MROUND	=MROUND(7;2)	8	§6.17.4	Halfway 3.5 → 4*2=8 (banker's: 3.5→4)	TRUE	TRUE
+MG.MROUND.007	MROUND	=MROUND(1.5;1)	2	§6.17.4	Halfway 1.5 → 2	TRUE	TRUE
+MG.MROUND.008	MROUND	=MROUND(-1.5;1)	-2	§6.17.4	Halfway -1.5 → -2	TRUE	TRUE
+MG.MROUND.009	MROUND	=MROUND(0;5)	0	§6.17.4	Zero number	TRUE	TRUE
+MG.MROUND.010	MROUND	=MROUND(5;0)	0	§6.17.4	Zero multiple → 0	TRUE	TRUE
+MG.MROUND.011	MROUND	=MROUND(5;-2)	#ERR	§6.17.4	Different signs → Error	TRUE	TRUE
+MG.MROUND.012	MROUND	=MROUND(-5;-2)	-6	§6.17.4	Same sign negative	TRUE	TRUE
+MG.MROUND.013	MROUND	=MROUND(10.25;0.5)	10.5	§6.17.4	Fractional multiple	TRUE	TRUE
+MG.MROUND.014	MROUND	=MROUND(NA();2)	#N/A	§6.17.4	Error propagation	TRUE	TRUE
+
+MG.CONVERT.001	CONVERT	=CONVERT(1;"atm";"Pa")	101325.1	§6.16.18	Standard atmosphere per ODF 1.4 table	TRUE	TRUE
+MG.CONVERT.002	CONVERT	=CONVERT(1;"SI_at";"Pa")	98066.5	§6.16.18	Technical atmosphere	TRUE	TRUE
+MG.CONVERT.003	CONVERT	=CONVERT(1;"Torr";"Pa")	133.32236842105263	§6.16.18	Torr = 101325/760	TRUE	TRUE
+MG.CONVERT.004	CONVERT	=CONVERT(1;"km";"m")	1000	§6.16.18	SI prefix kilo	TRUE	TRUE
+MG.CONVERT.005	CONVERT	=CONVERT(1;"cm2";"m2")	0.0001	§6.16.18	Squared unit with prefix	TRUE	TRUE
+MG.CONVERT.006	CONVERT	=CONVERT(1;"Kibyte";"bit")	8192	§6.16.18	Kibi prefix (1024 bytes)	TRUE	TRUE
+MG.CONVERT.007	CONVERT	=CONVERT(1;"km";"Pa")	#ERR	§6.16.18	Invalid conversion (different unit groups)	TRUE	TRUE
+MG.CONVERT.008	CONVERT	=CONVERT(1;"ATM";"Pa")	#ERR	§6.16.18	Case-sensitive unit names	TRUE	TRUE
+MG.CONVERT.009	CONVERT	=CONVERT(1;"nosuchunit";"Pa")	#ERR	§6.16.18	Unknown unit → Error	TRUE	TRUE
+MG.CONVERT.010	CONVERT	=CONVERT(101325.1;"Pa";"atm")	1	§6.16.18	Round-trip Pa to atm	TRUE	TRUE
+
+MG.SKEWP.001	SKEWP	=SKEWP(1;2;3;4;5)	0	§6.18.68	Symmetric data → population skewness 0	TRUE	TRUE
+MG.SKEWP.002	SKEWP	=SKEWP(1;2;3)	0	§6.18.68	Three symmetric points	TRUE	TRUE
+MG.SKEWP.003	SKEWP	=SKEWP(1;1;1)	#ERR	§6.18.68	All values same → Err:502	TRUE	TRUE
+MG.SKEWP.004	SKEWP	=SKEWP(5)	#ERR	§6.18.68	Single value → Err:502	TRUE	TRUE
+MG.SKEWP.005	SKEWP	=SKEWP("text";2;3)	#ERR	§6.18.68	Text argument → Error (impl-defined)	TRUE	TRUE
+
+MG.BITAND.001	BITAND	=BITAND(6;3)	2	§6.6.2	Binary 110 & 011 = 010	TRUE	TRUE
+MG.BITOR.001	BITOR	=BITOR(6;3)	7	§6.6.3	Binary 110 | 011 = 111	TRUE	TRUE
+MG.BITXOR.001	BITXOR	=BITXOR(6;3)	5	§6.6.4	Binary 110 ^ 011 = 101	TRUE	TRUE
+MG.BITLSHIFT.001	BITLSHIFT	=BITLSHIFT(8;1)	16	§6.6.5	Left shift by 1	TRUE	TRUE
+MG.BITLSHIFT.002	BITLSHIFT	=BITLSHIFT(8;-1)	4	§6.6.5	Negative shift reverses direction	TRUE	TRUE
+MG.BITRSHIFT.001	BITRSHIFT	=BITRSHIFT(8;1)	4	§6.6.6	Right shift by 1	TRUE	TRUE
+MG.BITRSHIFT.002	BITRSHIFT	=BITRSHIFT(8;-1)	16	§6.6.6	Negative shift reverses direction	TRUE	TRUE
+MG.BITAND.002	BITAND	=BITAND(2^48;1)	#ERR	§6.6.2	Operand >= 2^48 → Err:502	TRUE	TRUE
+
+MG.IFNA.001	IFNA	=IFNA(NA();"x")	"x"	§6.15.6	#N/A replaced	TRUE	TRUE
+MG.IFNA.002	IFNA	=IFNA(5;"x")	5	§6.15.6	Non-error passes through	TRUE	TRUE
+MG.IFNA.003	IFNA	=IFNA(1/0;"x")	#ERR	§6.15.6	Other errors not caught	TRUE	TRUE
+MG.IFNA.004	IFNA	=IFNA(A1;"x")	depends	§6.15.6	Cell reference with #N/A	TRUE	TRUE
+
+MG.IFERROR.001	IFERROR	=IFERROR(1/0;"x")	"x"	§6.15.5	Any error caught	TRUE	TRUE
+MG.IFERROR.002	IFERROR	=IFERROR(5;"x")	5	§6.15.5	Non-error passes through	TRUE	TRUE
+MG.IFERROR.003	IFERROR	=IFERROR(NA();"x")	"x"	§6.15.5	#N/A also caught	TRUE	TRUE
+
+MG.ISOWEEKNUM.001	ISOWEEKNUM	=ISOWEEKNUM(DATE(2024;1;1))	1	§6.10.11	ISO week 1	TRUE	TRUE
+MG.ISOWEEKNUM.002	ISOWEEKNUM	=ISOWEEKNUM(DATE(2024;12;31))	1	§6.10.11	Dec 31 2024 is week 1 of 2025	TRUE	TRUE
+
+MG.NUMBERVALUE.001	NUMBERVALUE	=NUMBERVALUE("1.234";".";",")	1.234	§6.13.28	Custom separators	TRUE	TRUE
+MG.NUMBERVALUE.002	NUMBERVALUE	=NUMBERVALUE("")	#ERR	§6.13.28	Empty text → Error	TRUE	TRUE
+MG.NUMBERVALUE.003	NUMBERVALUE	=NUMBERVALUE("1,234";",";".")	1.234	§6.13.28	European format	TRUE	TRUE
+
+MG.FINDB.001	FINDB	=FINDB("b";"abc")	2	§6.7.2	Byte position (ASCII=1 byte)	TRUE	TRUE
+MG.FINDB.002	FINDB	=FINDB("中";"a中b")	2	§6.7.2	CJK = 2 bytes	TRUE	TRUE
+
+MG.SEARCHB.001	SEARCHB	=SEARCHB("b";"abc")	2	§6.7.8	Byte position	TRUE	TRUE
+MG.SEARCHB.002	SEARCHB	=SEARCHB("中";"a中b")	2	§6.7.8	CJK = 2 bytes	TRUE	TRUE
+
+MG.REPLACEB.001	REPLACEB	=REPLACEB("abc";2;1;"x")	"axc"	§6.7.6	Byte-based replace	TRUE	TRUE
+MG.REPLACEB.002	REPLACEB	=REPLACEB("a中b";2;2;"x")	"axb"	§6.7.6	Replace CJK (2 bytes)	TRUE	TRUE
+
+MG.DATEDIF.001	DATEDIF	=DATEDIF(DATE(2020;1;1);DATE(2024;1;1);"y")	4	§6.10.3	Year difference	TRUE	TRUE
+MG.DATEDIF.002	DATEDIF	=DATEDIF(DATE(2020;1;1);DATE(2024;1;1);"m")	48	§6.10.3	Month difference	TRUE	TRUE
+MG.DATEDIF.003	DATEDIF	=DATEDIF(DATE(2020;1;1);DATE(2024;1;1);"d")	1461	§6.10.3	Day difference	TRUE	TRUE
+MG.DATEDIF.004	DATEDIF	=DATEDIF(DATE(2024;1;1);DATE(2020;1;1);"y")	#ERR	§6.10.3	Start > End → Error	TRUE	TRUE
+MG.DATEDIF.005	DATEDIF	=DATEDIF(DATE(2020;2;29);DATE(2024;2;28);"yd")	-1	§6.10.3	Excel-compatible md borrow	TRUE	TRUE
+
+MG.FDIST.001	FDIST	=FDIST(1;5;10)	0.5	§6.18.22	Left-tailed F distribution	TRUE	TRUE
+MG.FDIST.002	FDIST	=FDIST(1;5;10;TRUE)	density	§6.18.22	Density function	TRUE	TRUE
+MG.FINV.001	FINV	=FINV(0.5;5;10)	1	§6.18.24	Left-tailed inverse	TRUE	TRUE
+
+MG.HYPGEOMDIST.001	HYPGEOMDIST	=HYPGEOMDIST(2;5;10;20)	PMF	§6.18.37	4 args → PMF (backward compat)	TRUE	TRUE
+MG.HYPGEOMDIST.002	HYPGEOMDIST	=HYPGEOMDIST(2;5;10;20;FALSE)	PMF	§6.18.37	5 args, Cumulative=FALSE	TRUE	TRUE
+MG.HYPGEOMDIST.003	HYPGEOMDIST	=HYPGEOMDIST(2;5;10;20;TRUE)	CDF	§6.18.37	5 args, Cumulative=TRUE	TRUE
+MG.HYPGEOMDIST.004	HYPGEOMDIST	=HYPGEOMDIST(900;1828;2033;4167)	0.0219	§6.18.37	Large args (was 3.2E+181)	TRUE	TRUE
+
+MG.ODDFPRICE.001	ODDFPRICE	=ODDFPRICE("2024-01-15";"2034-01-15";"2024-07-15";0.05;0.04;100;2;0)	price	§6.12.31	Odd first period price	TRUE	FALSE
+MG.ODDFYIELD.001	ODDFYIELD	=ODDFYIELD("2024-01-15";"2034-01-15";"2024-07-15";0.05;100;100;2;0)	yield	§6.12.32	Odd first period yield	TRUE	FALSE
+
+MG.RRI.001	RRI	=RRI(10;1000;2000)	0.071773	§6.12.44	Rate of return	TRUE	TRUE
+MG.RRI.002	RRI	=RRI(0;1000;2000)	#ERR	§6.12.44	Nper <= 0 → Error	TRUE	TRUE
+
+MG.ERROR.TYPE.001	ERROR.TYPE	=ERROR.TYPE(NA())	7	§6.13.11	#N/A → 7	TRUE	TRUE
+MG.ERROR.TYPE.002	ERROR.TYPE	=ERROR.TYPE(1/0)	2	§6.13.11	#DIV/0! → 2	TRUE	TRUE
+MG.ERROR.TYPE.003	ERROR.TYPE	=ERROR.TYPE(1/0)	2	§6.13.11	Error mapping	TRUE	TRUE
+
+MG.REFUNION.001	~	=SUM(A1:A2~C1:C2)	sum	§6.4.13	Basic union	TRUE	TRUE
+MG.REFUNION.002	~	=AREAS(A1:A2~C1:C2)	2	§6.4.13	Two areas	TRUE	TRUE
+MG.REFUNION.003	~	=INDEX(A1:B2~D1:E2;1;1;2)	D1	§6.4.13	INDEX with AreaNumber	TRUE	TRUE
+MG.REFUNION.004	~	=SUM(A1:C3~B2:D4)	sum	§6.4.13	Overlapping areas	TRUE	TRUE
+MG.REFUNION.005	~	=SUM(Sheet1.A1:A2~Sheet1.C1:C2)	sum	§6.4.13	Same-sheet cross-area	TRUE	TRUE
+MG.REFUNION.006	~	=SUM(A1:A2~B1:B2~C1:C2)	sum	§6.4.13	Nested union (left-assoc)	TRUE	TRUE
+MG.REFUNION.007	~	=SUM(A1:C3!B2:D4~E1:E2)	sum	§6.4.13	Intersection then union	TRUE	TRUE
+
+MG.INLINEARRAY.001	{}	={1,2;3,4}	matrix	§5.4	2x2 inline array	TRUE	TRUE
+MG.INLINEARRAY.002	{}	=SUM({1,2;3,4})	10	§5.4	Array in function	TRUE	TRUE
+MG.INLINEARRAY.003	{}	=INDEX({1,2;3,4};2;1)	3	§5.4	Array indexing	TRUE	TRUE
+MG.INLINEARRAY.004	{}	={1|2;3|4}	matrix	§5.4	Locale separators (pipe/semicolon)	TRUE	TRUE
+
+MG.CRITERIA.001	DCOUNT	=DCOUNT(R1:T6;;V1:V2)	4	§4.11.11	Criteria Age>=30	TRUE	TRUE
+MG.CRITERIA.002	DCOUNT	=DCOUNT(R1:T6;;W1:W2)	5	§4.11.11	Empty criteria cell	TRUE	TRUE
+MG.CRITERIA.003	DCOUNT	=DCOUNT(R1:T6;"Name";Y1:Y2)	1	§4.11.11	Text criteria "A"	TRUE	TRUE
+MG.CRITERIA.004	DSUM	=DSUM(R1:T6;"Score";V1:V2)	sum	§4.11.11	Criteria with DSUM	TRUE	TRUE

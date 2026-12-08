@@ -376,6 +376,12 @@ void FormulaFinalizer::appendEmptyParameter( const FunctionInfo& rFuncInfo, size
             if( (nParam == 1) || (nParam == 2) )
                 maTokens.append< double >( OPCODE_PUSH, 0.0 );
         break;
+        case BIFF_FUNC_FLOOR:
+        case BIFF_FUNC_CEILING:
+            // Excel counts an empty Significance as 0; in Calc it would mean the ODF default
+            if( nParam == 1 )
+                maTokens.append< double >( OPCODE_PUSH, 0.0 );
+        break;
         default:;
     }
 

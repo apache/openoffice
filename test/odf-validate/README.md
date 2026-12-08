@@ -189,6 +189,10 @@ expressions with expected values; `--capture <out.json>` records them instead.
 ODS, checks the saved `table:formula` strings, reloads it and checks that each
 formula and value comes back unchanged.
 
+`ceiling_rt.py <port> <outdir>` saves CEILING and FLOOR with Significance
+omitted or empty to ODS and to xls, reloads both and checks formulas and values.
+It also imports an xlsx file with an empty Significance.
+
 ## Formula evaluation baseline (calcval)
 
     ./start.sh calcval 2792
