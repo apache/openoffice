@@ -16,7 +16,11 @@
 # specific language governing permissions and limitations
 # under the License.
 
-"""Audit main/external_deps.lst for checksum hygiene, URL transport security, and syntax."""
+"""Audit main/external_deps.lst for checksum hygiene, URL transport security, and syntax.
+
+Note: `if (...)` blocks that only assign helper variables (containing no `name`, `URL1..URL9`,
+or checksum fields) are skipped rather than treated as malformed dependency blocks.
+"""
 
 from __future__ import annotations
 
@@ -93,10 +97,17 @@ def validate_entries(entries: list[DepEntry]) -> tuple[list[str], dict[str, obje
     """Validate structural integrity and gather security metrics."""
     errors: list[str] = []
     checksum_counts = {"SHA512": 0, "SHA256": 0, "SHA1": 0, "MD5": 0, "NONE": 0}
-    http_urls: list[tuple[str, str, str]] = []
+    http_urls: list[tuple[str, str, str, bool]] = []
     https_count = 0
+    dep_count = 0
+    skipped_var_blocks = 0
 
     for entry in entries:
+        if not entry.name and not entry.urls and not entry.checksums:
+            skipped_var_blocks += 1
+            continue
+
+        dep_count += 1
         label = entry.name or f"<unnamed at line {entry.line}>"
         if not entry.name:
             errors.append(f"Line {entry.line}: block missing 'name' field ({entry.condition})")
@@ -116,15 +127,17 @@ def validate_entries(entries: list[DepEntry]) -> tuple[list[str], dict[str, obje
                         f"Line {entry.line}: '{label}' has invalid {alg} checksum '{digest}'"
                     )
 
+        has_https_fallback = any(u.lower().startswith("https://") for u in entry.urls.values())
         for url_key, url_val in sorted(entry.urls.items()):
             lower = url_val.lower()
             if lower.startswith("https://"):
                 https_count += 1
             elif lower.startswith("http://"):
-                http_urls.append((label, url_key, url_val))
+                http_urls.append((label, url_key, url_val, has_https_fallback))
 
     stats = {
-        "total": len(entries),
+        "total": dep_count,
+        "skipped_var_blocks": skipped_var_blocks,
         "checksum_counts": checksum_counts,
         "https_count": https_count,
         "http_urls": http_urls,
@@ -136,18 +149,28 @@ def format_markdown(stats: dict[str, object], errors: list[str]) -> str:
     """Render a concise Markdown audit summary suitable for GITHUB_STEP_SUMMARY."""
     counts = stats["checksum_counts"]
     http_urls = stats["http_urls"]
+    with_fallback = sum(1 for _, _, _, fb in http_urls if fb)
     lines = [
         "## External Dependencies Audit (`main/external_deps.lst`)",
         "",
-        f"- **Total dependency blocks**: {stats['total']}",
+        f"- **Total dependency blocks**: {stats['total']} (variable-only blocks skipped: {stats['skipped_var_blocks']})",
         f"- **Strongest checksum per block**: SHA512={counts['SHA512']}, SHA256={counts['SHA256']}, SHA1={counts['SHA1']}, MD5={counts['MD5']}, Missing={counts['NONE']}",
-        f"- **Download URLs**: {stats['https_count']} HTTPS, {len(http_urls)} plaintext HTTP",
+        f"- **Download URLs**: {stats['https_count']} HTTPS, {len(http_urls)} plaintext HTTP ({with_fallback} with an HTTPS fallback)",
         f"- **Structural errors**: {len(errors)}",
     ]
     if http_urls:
-        lines.extend(["", "### Plaintext HTTP URLs (Upgrade Candidates)", ""])
-        for label, key, url in http_urls[:25]:
-            lines.append(f"- `{label}` ({key}): `{url}`")
+        lines.extend(
+            [
+                "",
+                "### Plaintext HTTP URLs (Upgrade Candidates)",
+                "",
+                "Note: the bootstrap download script verifies the pinned checksum on every download.",
+                "",
+            ]
+        )
+        for label, key, url, has_fb in http_urls[:25]:
+            suffix = " (has HTTPS fallback)" if has_fb else " (no HTTPS fallback)"
+            lines.append(f"- `{label}` ({key}): `{url}`{suffix}")
         if len(http_urls) > 25:
             lines.append(f"- ... and {len(http_urls) - 25} more")
     if errors:

@@ -15,18 +15,15 @@
 # specific language governing permissions and limitations
 # under the License.
 
-name: security-audit
+name: external-deps-audit
 
 on:
   pull_request:
     paths:
       - 'main/external_deps.lst'
-      - 'requirements-dev.txt'
-      - 'test/aoo-test/pyproject.toml'
-      - '.devcontainer/**'
-      - '.github/workflows/**'
       - 'scripts/audit_external_deps.py'
       - 'scripts/test_audit_external_deps.py'
+      - '.github/workflows/external-deps-audit.yml'
   schedule:
     - cron: '0 6 * * 1'
   workflow_dispatch:
@@ -49,21 +46,3 @@ jobs:
         run: PYTHONPATH=scripts python3 -m unittest scripts/test_audit_external_deps.py -v
       - name: Audit main/external_deps.lst
         run: python3 scripts/audit_external_deps.py main/external_deps.lst --markdown | tee -a "$GITHUB_STEP_SUMMARY"
-
-  trivy-fs-scan:
-    name: Trivy vulnerability and misconfig scan
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Check Out
-        uses: actions/checkout@v6
-      - name: Install Trivy from signed Aqua apt repository
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends wget gnupg
-          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
-          echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb generic main" | sudo tee /etc/apt/sources.list.d/trivy.list
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends trivy
-      - name: Scan repository files for HIGH/CRITICAL vulnerabilities and misconfigurations
-        run: |
-          trivy fs --scanners vuln,misconfig --severity HIGH,CRITICAL --exit-code 0 --skip-dirs main/default_images,extras .

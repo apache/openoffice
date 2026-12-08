@@ -19,7 +19,7 @@
 
 import unittest
 
-from audit_external_deps import parse_external_deps, validate_entries
+from audit_external_deps import format_markdown, parse_external_deps, validate_entries
 
 SAMPLE = """
 OOO_EXTRAS=https://example.org/mirror/
@@ -34,20 +34,28 @@ if ( BUILD_LEGACY == YES )
     MD5 = c21b94ccef7ef69364f0ecc8d35eaa5f
     name = legacy-0.9.tar.gz
     URL1 = http://insecure.example.org/$(name)
+    URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
+
+if ( SOME_FLAG == YES )
+    HELPER_VAR = custom-value
 """
 
 
 class TestAuditExternalDeps(unittest.TestCase):
-    def test_parses_and_validates_valid_entries(self):
+    def test_parses_validates_and_skips_variable_only_blocks(self):
         entries = parse_external_deps(SAMPLE)
-        self.assertEqual(len(entries), 2)
-        self.assertEqual(entries[0].urls["URL1"], "https://example.org/modern-1.0.tar.gz")
         errors, stats = validate_entries(entries)
         self.assertEqual(errors, [])
+        self.assertEqual(stats["total"], 2)
+        self.assertEqual(stats["skipped_var_blocks"], 1)
         self.assertEqual(stats["checksum_counts"]["SHA256"], 1)
         self.assertEqual(stats["checksum_counts"]["MD5"], 1)
-        self.assertEqual(stats["https_count"], 2)
+        self.assertEqual(stats["https_count"], 3)
         self.assertEqual(len(stats["http_urls"]), 1)
+        self.assertTrue(stats["http_urls"][0][3])
+        md = format_markdown(stats, errors)
+        self.assertIn("has HTTPS fallback", md)
+        self.assertIn("verifies the pinned checksum", md)
 
     def test_flags_invalid_checksum_and_missing_url(self):
         bad = """
