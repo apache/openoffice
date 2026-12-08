@@ -23,7 +23,8 @@ Thank you for your interest in contributing to Apache OpenOffice. As an Apache S
 
 ## Branches and Targets
 
-- **`trunk`**: Active development branch targeting Apache OpenOffice 5 (including native Windows 64-bit, macOS Apple Silicon `arm64`, and Python 3.10+). Submit new features and modernization work here.
+- **`trunk`**: Active development branch (currently building as Apache OpenOffice 5.1.0, including native Windows 64-bit, macOS Apple Silicon `arm64`, and Python 3.10+). Submit new development work here.
+- **`AOO50X`**: Release branch for the Apache OpenOffice 5.0 series.
 - **`AOO41X`**: Maintenance branch for the 4.1.x release series (targeted security and stability backports).
 
 ## Before You Start
@@ -39,10 +40,10 @@ Thank you for your interest in contributing to Apache OpenOffice. As an Apache S
    ```bash
    git remote add upstream https://github.com/apache/openoffice.git
    git fetch upstream --prune
-   git checkout -b feat/your-change upstream/trunk
+   git checkout -b fix/your-change upstream/trunk
    ```
 
-2. Keep commits small, focused, and descriptive. Where practical, follow Conventional Commit prefixes (`feat:`, `fix:`, `docs:`, `ci:`, `refactor:`, `test:`, `chore:`).
+2. Keep commits small, focused, and descriptive. On `trunk`, commit messages typically prefix the module or area being changed (for example, `sc:`, `beanshell:`, `tools:`, or `configure:`).
 3. Include the ASF Apache-2.0 license header in every new source, workflow, or documentation file (see `.github/workflows/license-templates/LICENSE.txt`).
 
 ## Running Local Checks and Tests

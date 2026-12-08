@@ -19,7 +19,7 @@
 
 # Apache OpenOffice Architecture Overview
 
-This document provides a high-level orientation to the repository layout, core runtime architecture, build pipeline, and test suites on `trunk`.
+This document provides a high-level orientation to the repository layout, core runtime architecture, build pipeline, and test suites on `trunk` (currently building as 5.1.0; `AOO50X` is the 5.0 release branch).
 
 ## Repository Layout
 
@@ -29,11 +29,11 @@ This document provides a high-level orientation to the repository layout, core r
 | `ext_libraries/` | Integration wrappers for bundled third-party libraries. |
 | `ext_sources/` | Staging directory for external dependency tarballs downloaded during `./bootstrap`. |
 | `extras/` | Localization and supplementary data assets. |
-| `test/` | Automated test suites: `aoo-test/` (pytest), `odf-validate/`, `testuno/`, `testgui/`, and `smoketestdoc/`. |
+| `test/` | Automated test suites, including `aoo-test/` (pytest), `odf-validate/`, `testuno/`, `testgui/`, `testcommon/`, `testassistant/`, and `smoketestdoc/`. |
 | `audit/` | Feature and conformance audit inventories (OpenFormula function gaps, OOXML export). |
 | `odf_docs/` | ODF specification and OpenFormula milestone design notes. |
 | `win10-msvc/` | Windows MSVC build support assets. |
-| `docs/` | Architecture documentation and Architecture Decision Records (`docs/adr/`). |
+| `docs/` | High-level architecture documentation. |
 
 ## Core Application and Runtime Layers
 
@@ -62,8 +62,4 @@ For platform-specific prerequisites and scripts, see the [Building Guide Wiki](h
 
 - **Offline unit and harness tests (`test/aoo-test/tests/selftest`, `tests/harness`)**: Pure Python (`pytest>=8.0`) checks that validate checkers, install discovery, and worker protocol without requiring a compiled office build.
 - **Installed-build conformance tests (`test/aoo-test/tests/smoke`, `tests/odf`)**: Drive an installed AOO 5+ instance over PyUNO to validate ODF 1.2/1.3/1.4 schemas, round-trip stability, decryption, and OpenFormula evaluation.
-- **Legacy Java suites (`test/testuno`, `test/testgui`, `test/smoketestdoc`)**: Ant-driven UNO and GUI functional verification tests.
-
-## Architecture Decision Records
-
-Significant technical decisions are documented in [docs/adr/0000-template.md](adr/0000-template.md) using the ADR template.
+- **Legacy Java suites (`test/testuno`, `test/testgui`, `test/testcommon`, `test/testassistant`, `test/smoketestdoc`)**: Ant-driven UNO and GUI functional verification tests.

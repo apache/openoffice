@@ -23,7 +23,7 @@ The Apache OpenOffice project (AOO) provides a full-featured office productivity
 
 For detailed information about Apache OpenOffice, visit the [Project Website](https://openoffice.apache.org/).
 
-Apache OpenOffice is a large project with many components, primarily implemented in C++ alongside Java, Perl, Python, and other languages.
+Apache OpenOffice is a large project with many components, primarily implemented in C++ alongside Java, Perl, Python, and other languages. Active development on `trunk` currently builds as 5.1.0, while `AOO50X` is the 5.0 branch and `AOO41X` is the 4.1.x maintenance branch.
 
 Currently supported platforms include:
 
@@ -70,7 +70,6 @@ Building OpenOffice from scratch can take several hours. The default build produ
 
 ## Documentation and Contributing
 
-- [CONTRIBUTING.md](CONTRIBUTING.md) — Contribution workflow, ASF licensing/ICLA requirements, and pull request checklist.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — Contribution workflow, ASF licensing/ICLA details, and pull request checklist.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — High-level repository layout, core modules, build pipeline, and test suites.
-- [docs/adr/0000-template.md](docs/adr/0000-template.md) — Architecture Decision Record template.
 - [Security Policy](https://www.apache.org/security/) — Responsible vulnerability reporting process.
