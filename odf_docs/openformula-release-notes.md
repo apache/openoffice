@@ -78,6 +78,7 @@ As-of 2026-12-07.
 - DCOUNT and DCOUNTA with field 0 count all the matching records instead of giving an error. An empty criteria cell is ignored, so `DCOUNT(R1:T6;"Age";W1:W2)` counts all 5 records.
 - xls: HYPGEOMDIST with five arguments is saved as `NA()`; the xls function only takes four. NUMBERVALUE and RRI are saved under ODF names that we read back but Excel shows as #NAME?. F.DIST with three arguments is saved as `_xlfn.F.DIST`, which Excel shows as #N/A because it wants four.
 - xls: when we read back CEILING or FLOOR saved without a Significance, a negative Number gives `Err:502`. The xls import adds Mode 1, and Significance 1 has the wrong sign for it.
+- xls: an empty Significance in CEILING or FLOOR means -1 or 1, so `CEILING(4.2,)` in an xls file gives 5; Excel gives 0. xlsx files give 0, as Excel does.
 - ERROR.TYPE gives an `Err:` error the number Excel gets when the file is saved as xls, so `ERROR.TYPE(SQRT(-1))` is 3 (`Err:502` becomes #VALUE!). Excel gives 6.
 - NUMBERVALUE of empty text is an error, as ODF says; Excel gives 0. An empty GroupSeparator is fine here and an error in Excel.
 - DATEDIF "yd" from February 29, 2020 to March 1, 2023 gives 1; Excel gives 0.

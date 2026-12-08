@@ -24,7 +24,8 @@
 # Excel has no default Significance, so the xls export writes 1 when it is omitted; the xls
 # import then adds Mode 1, which makes a negative Number an error (the sign check of the
 # 3-argument form). An empty Significance is saved as an empty argument and reads back as one.
-import sys, os
+# Excel counts an empty argument as 0, so the xlsx import reads it as 0 and not as the default.
+import sys, os, zipfile
 import uno
 from unohelp import connect, desktop, load, pv
 
@@ -47,7 +48,42 @@ CASES = [
     ("=FLOOR(-11;-2;1)", -10, "=FLOOR(-11;-2;1)", -10),
 ]
 
+# (formula in the xlsx file, formula after import, value)
+XLSX = [
+    ("CEILING(4.2,)", "=CEILING(4.2;0;1)", 0),
+    ("FLOOR(4.2,)", "=FLOOR(4.2;0;1)", 0),
+    ("CEILING(-4.2,)", "=CEILING(-4.2;0;1)", 0),
+    ("CEILING(4.2,1)", "=CEILING(4.2;1;1)", 5),
+    ("FLOOR(4.2,2)", "=FLOOR(4.2;2;1)", 4),
+    ("CEILING(,2)", "=CEILING(;2;1)", 0),
+]
+
 total = fails = 0
+
+
+def write_xlsx(path):
+    main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+    rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    pkg = "http://schemas.openxmlformats.org/package/2006/"
+    ct = "application/vnd.openxmlformats-officedocument.spreadsheetml."
+    rows = "".join('<row r="%d"><c r="A%d"><f>%s</f></c></row>' % (n, n, f)
+                   for n, (f, _, _) in enumerate(XLSX, 1))
+    parts = {
+        "[Content_Types].xml": '<Types xmlns="%scontent-types">'
+            '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            '<Override PartName="/xl/workbook.xml" ContentType="%ssheet.main+xml"/>'
+            '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="%sworksheet+xml"/></Types>' % (pkg, ct, ct),
+        "_rels/.rels": '<Relationships xmlns="%srelationships">'
+            '<Relationship Id="rId1" Type="%s/officeDocument" Target="xl/workbook.xml"/></Relationships>' % (pkg, rel),
+        "xl/workbook.xml": '<workbook xmlns="%s" xmlns:r="%s">'
+            '<sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets></workbook>' % (main, rel),
+        "xl/_rels/workbook.xml.rels": '<Relationships xmlns="%srelationships">'
+            '<Relationship Id="rId1" Type="%s/worksheet" Target="worksheets/sheet1.xml"/></Relationships>' % (pkg, rel),
+        "xl/worksheets/sheet1.xml": '<worksheet xmlns="%s"><sheetData>%s</sheetData></worksheet>' % (main, rows),
+    }
+    with zipfile.ZipFile(path, "w") as z:
+        for name, text in parts.items():
+            z.writestr(name, text)
 
 
 def check(what, ok, detail=""):
@@ -91,6 +127,16 @@ for ext, filt in (("ods", "calc8"), ("xls", "MS Excel 97")):
     check_sheet(d2, ext + " reload", ext == "xls")
     d2.close(True)
 doc.close(True)
+
+path = os.path.join(outdir, "ceiling.xlsx")
+write_xlsx(path)
+d3 = load(desk, path)
+d3.calculateAll()
+for i, (xf, want_f, want_v) in enumerate(XLSX):
+    c = d3.getSheets().getByIndex(0).getCellByPosition(0, i)
+    check("xlsx %s formula" % xf, c.getFormula() == want_f, "expected %s got %s" % (want_f, c.getFormula()))
+    check_value("xlsx %s value" % xf, c, want_v)
+d3.close(True)
 
 check("ran at least one check", total > 0)
 print("ceiling_rt: %d/%d match" % (total - fails, total))

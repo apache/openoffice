@@ -191,6 +191,7 @@ formula and value comes back unchanged.
 
 `ceiling_rt.py <port> <outdir>` saves CEILING and FLOOR with Significance
 omitted or empty to ODS and to xls, reloads both and checks formulas and values.
+It also imports an xlsx file with an empty Significance.
 
 ## Formula evaluation baseline (calcval)
 
