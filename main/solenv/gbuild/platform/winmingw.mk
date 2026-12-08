@@ -630,7 +630,7 @@ gb_Augment_Library_Path := PATH="$${PATH}:$(gb_InBuild_Library_Path)"
 
 # GoogleTest class
 
-gb_GoogleTest_GTESTPRECOMMAND := PATH="$${PATH}:$(OUTDIR)/bin"
+gb_GoogleTest_GTESTPRECOMMAND := PATH="$${PATH}:$(OUTDIR)/bin" UNO_TYPES=file:///$(subst \,\\,$(OUTDIR))/bin/types.rdb
 gb_GoogleTest_get_filename = $(1)$(gb_Executable_EXT)
 
 define gb_GoogleTest_GoogleTest_platform
