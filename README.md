@@ -19,12 +19,11 @@
 
 # Apache OpenOffice<sup>®</sup>
 
-The Apache OpenOffice project (AOO) provides a full featured office productivity suite based on open standards.
-It is the continuation of the OpenOffice.org project.
+The Apache OpenOffice project (AOO) provides a full-featured office productivity suite based on open standards. It is the continuation of the OpenOffice.org project.
 
-For detailed information about Apache OpenOffice please visit the [Project Website](https://openoffice.apache.org/).
+For detailed information about Apache OpenOffice, visit the [Project Website](https://openoffice.apache.org/).
 
-Apache OpenOffice is a very large project with many components and mainly implemented in C++ but also in Java, Perl, Python and other languages.
+Apache OpenOffice is a large project with many components, primarily implemented in C++ alongside Java, Perl, Python, and other languages. Active development on `trunk` currently builds as 5.1.0, while `AOO50X` is the 5.0 branch and `AOO41X` is the 4.1.x maintenance branch.
 
 Currently supported platforms include:
 
@@ -32,30 +31,27 @@ Currently supported platforms include:
 - macOS (OS X)
 - Linux variants
 - FreeBSD
-- OS/2
+- OS/2 (ArcaOS)
 
-OpenOffice is used by millions of users worldwide and with more than 400 million downloads it is one of the most successful open source projects.
+OpenOffice is used by millions of users worldwide and, with more than 400 million downloads, is one of the most widely used open-source productivity suites.
 
-# Getting the latest sources via Git
+## Getting the Latest Sources via Git
 
-You can always checkout the latest source via Git using the following command:
+Check out the latest source via Git:
 
-```
+```bash
 git clone https://gitbox.apache.org/repos/asf/openoffice.git aoo
 ```
 
-For further information visit [https://openoffice.apache.org/source.html](https://openoffice.apache.org/source.html).
+For further information, visit the [Apache OpenOffice Source Page](https://openoffice.apache.org/source.html).
 
-# Building Apache OpenOffice
+## Building Apache OpenOffice
 
-Apache OpenOffice is a big project and depends on several other external libraries.\
-The list of prerequisites varies for the different platforms.
+Apache OpenOffice depends on several external libraries, and prerequisites vary by platform. A comprehensive building guide is maintained on the [Project Wiki](https://wiki.openoffice.org/wiki/Documentation/Building_Guide_AOO).
 
-A comprehensive and complete building guide can be found in the [Project Wiki](https://wiki.openoffice.org/wiki/Documentation/Building_Guide_AOO).
+With all prerequisites in place, run:
 
-With having all prerequisites in place you can simply run
-
-```
+```bash
 cd aoo/main
 autoconf
 ./configure <configure_switches>
@@ -65,7 +61,15 @@ cd instsetoo_native
 build --all
 ```
 
-Note that building OpenOffice can take several hours.
+Building OpenOffice from scratch can take several hours. The default build produces both an installer package (setup executable on Windows, `.dmg` on macOS, `.rpm`/`.deb` on Linux) and an archived version under `instsetoo_native/<output_dir>/Apache_OpenOffice/`.
 
-The default build will produce a setup version (e.g. setup program on Windows, dmg on macOS, rpm and deb packages on Linux) and an archived version.\
-The output can be found in the <output> directory in instsetoo_native/<output_dir>/Apache_OpenOffice/...
+## Testing and Quality Checks
+
+- **Repository linters (`pre-commit`)**: Run `make check` to execute Gitleaks, codespell, markdownlint, and license header checks.
+- **Python test suite (`test/aoo-test`)**: Run `python3 -m pytest tests/selftest tests/harness` from `test/aoo-test/` (requires Python 3.10+ and `pytest>=8.0`; no office install needed). See [test/aoo-test/README.md](test/aoo-test/README.md) for installed-build smoke and ODF conformance testing.
+
+## Documentation and Contributing
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) — Contribution workflow, ASF licensing/ICLA details, and pull request checklist.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — High-level repository layout, core modules, build pipeline, and test suites.
+- [Security Policy](https://www.apache.org/security/) — Responsible vulnerability reporting process.
