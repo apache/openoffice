@@ -22,8 +22,6 @@ on:
     paths:
       - 'main/configure.ac'
       - 'main/set_soenv.in'
-      - 'main/solenv/**'
-      - 'test/aoo-test/**'
       - '.github/workflows/arm64-linux-check.yml'
       - 'docs/adr/0001-arm64-build-strategy.md'
   workflow_dispatch:
@@ -36,8 +34,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  arm64-readiness:
-    name: Linux ARM64 (ubuntu-24.04-arm)
+  arm64-configure:
+    name: Linux ARM64 configure (ubuntu-24.04-arm)
     runs-on: ubuntu-24.04-arm
     steps:
       - name: Check Out
@@ -47,19 +45,50 @@ jobs:
           ARCH=$(uname -m)
           echo "Runner architecture: ${ARCH}"
           test "${ARCH}" = "aarch64"
-      - name: Verify autoconf generation on aarch64
+      - name: Install Ubuntu 24.04 configure prerequisites
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends autoconf
-          cd main
-          autoconf
-          ./configure --help | head -n 30
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Run aoo-test selftest and harness on aarch64
-        working-directory: test/aoo-test
+          sudo apt-get install -y --no-install-recommends \
+            ant \
+            autoconf \
+            automake \
+            bison \
+            build-essential \
+            ccache \
+            curl \
+            default-jdk \
+            fakeroot \
+            flex \
+            gawk \
+            gperf \
+            junit4 \
+            libarchive-zip-perl \
+            libcups2-dev \
+            libfontconfig1-dev \
+            libfreetype-dev \
+            libgdk-pixbuf-xlib-2.0-dev \
+            libgtk2.0-dev \
+            libpam0g-dev \
+            libx11-dev \
+            libxaw7-dev \
+            libxext-dev \
+            libxml-parser-perl \
+            libxrandr-dev \
+            libxt-dev \
+            patch \
+            perl \
+            pkg-config \
+            python3 \
+            rpm \
+            unzip \
+            zip \
+            zlib1g-dev
+      - name: Run autoconf and ./configure on native aarch64
+        working-directory: main
         run: |
-          python -m pip install --upgrade pip "pytest>=8.0"
-          python -m pytest tests/selftest tests/harness -v
+          autoconf
+          ./configure \
+            --with-dmake-url=https://github.com/jimjag/dmake/archive/v4.13.2/dmake-4.13.2.tar.gz \
+            --with-epm-url=https://github.com/jimjag/epm/archive/refs/tags/v5.1.1.tar.gz \
+            --disable-odk --disable-gconf
+          ls -la *.Set.sh
