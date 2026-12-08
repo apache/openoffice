@@ -20,14 +20,16 @@
 import io
 import json
 import unittest
+import urllib.error
 
-from aoo_ai.client import ProviderConfig, complete_text
-from aoo_ai.uno_bridge import summarize_calc_rows, transform_writer_selection
+from aoo_ai.client import AIAssistantError, ProviderConfig, complete_text
+from aoo_ai.uno_bridge import summarize_calc_rows, transform_writer_document
 
 
 class FakeResponse:
-    def __init__(self, body: dict):
-        self._raw = io.BytesIO(json.dumps(body).encode("utf-8"))
+    def __init__(self, body: dict | str):
+        raw = json.dumps(body) if isinstance(body, dict) else body
+        self._raw = io.BytesIO(raw.encode("utf-8"))
 
     def read(self) -> bytes:
         return self._raw.read()
@@ -84,8 +86,44 @@ class FakeSheet:
 
 class TestAIAssistant(unittest.TestCase):
     def test_opt_in_guard_requires_env_vars(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(AIAssistantError):
             ProviderConfig.from_env({})
+
+    def test_bad_timeout_raises_readable_error(self):
+        env = {
+            "AOO_AI_ENDPOINT": "http://localhost:11434/v1/chat/completions",
+            "AOO_AI_MODEL": "llama3.2",
+            "AOO_AI_TIMEOUT": "not-a-number",
+        }
+        with self.assertRaisesRegex(AIAssistantError, "Invalid AOO_AI_TIMEOUT"):
+            ProviderConfig.from_env(env)
+
+    def test_input_length_cap_is_enforced(self):
+        cfg = ProviderConfig(
+            endpoint="http://localhost:11434/v1/chat/completions",
+            model="llama3.2",
+            max_input_chars=10,
+        )
+        with self.assertRaisesRegex(AIAssistantError, "exceeds limit"):
+            complete_text("Summarize", "01234567890", cfg)
+
+    def test_http_and_bad_json_errors_are_readable(self):
+        cfg = ProviderConfig(
+            endpoint="http://localhost:11434/v1/chat/completions",
+            model="llama3.2",
+        )
+
+        def fail_http(req, timeout=30.0):
+            raise urllib.error.HTTPError(req.full_url, 503, "Service Unavailable", {}, None)
+
+        with self.assertRaisesRegex(AIAssistantError, "HTTP 503"):
+            complete_text("Summarize", "Hi", cfg, opener=fail_http)
+
+        def bad_shape(req, timeout=30.0):
+            return FakeResponse({"unexpected": True})
+
+        with self.assertRaisesRegex(AIAssistantError, "unexpected response format"):
+            complete_text("Summarize", "Hi", cfg, opener=bad_shape)
 
     def test_complete_text_sends_expected_payload(self):
         captured = {}
@@ -107,11 +145,13 @@ class TestAIAssistant(unittest.TestCase):
         self.assertEqual(captured["auth"], "Bearer test-token")
         self.assertEqual(captured["body"]["model"], "llama3.2")
 
-    def test_writer_and_calc_bridges(self):
+    def test_writer_and_calc_bridges_respect_max_chars(self):
         doc = FakeWriterDoc("Draft paragraph.")
-        res = transform_writer_selection(doc, "Rewrite", lambda inst, txt: f"[{inst}] {txt}")
-        self.assertEqual(res, "[Rewrite] Draft paragraph.")
-        self.assertIn("[Rewrite] Draft paragraph.", doc.getText().getString())
+        res = transform_writer_document(
+            doc, "Rewrite", lambda inst, txt: f"[{inst}] {txt}", max_chars=5
+        )
+        self.assertEqual(res, "[Rewrite] Draft")
+        self.assertIn("[Rewrite] Draft", doc.getText().getString())
 
         sheet = FakeSheet([["Item", "Qty"], ["Apples", "5"]])
         summary = summarize_calc_rows(sheet, 2, 2, lambda inst, tsv: f"Rows:\n{tsv}")
