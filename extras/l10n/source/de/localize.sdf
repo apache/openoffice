@@ -2448,7 +2448,7 @@ cui	source\tabpages\measure.src	0	fixedtext	RID_SVXPAGE_MEASURE	FT_POSITION			11
 cui	source\tabpages\measure.src	0	tristatebox	RID_SVXPAGE_MEASURE	TSB_AUTOPOSV			101	de	Automatisch ~Vertikal				20200411 15:09:53
 cui	source\tabpages\measure.src	0	tristatebox	RID_SVXPAGE_MEASURE	TSB_AUTOPOSH			101	de	Automatisch ~Horizontal				20200411 15:09:53
 cui	source\tabpages\measure.src	0	tristatebox	RID_SVXPAGE_MEASURE	TSB_PARALLEL			110	de	~Parallel zur Hilfslinie				20200411 15:09:53
-cui	source\tabpages\measure.src	0	tristatebox	RID_SVXPAGE_MEASURE	TSB_SHOW_UNIT			64	de	~Maßeinheit anzeigen				20200411 15:09:53
+cui	source\tabpages\measure.src	0	tristatebox	RID_SVXPAGE_MEASURE	TSB_SHOW_UNIT			64	de	~Einheit anzeigen				20200411 15:09:53
 cui	source\tabpages\measure.src	0	string	RID_SVXPAGE_MEASURE	STR_MEASURE_AUTOMATIC			248	de	Automatisch				20200411 15:09:53
 cui	source\tabpages\measure.src	0	tabpage	RID_SVXPAGE_MEASURE		HID_PAGE_MEASURE		260	de	Bemaßung				20200411 15:09:53
 cui	source\tabpages\tabline.src	0	fixedline	RID_SVXPAGE_LINE	FL_LINE			112	de	Linieneigenschaften				20200411 15:09:53
@@ -71517,7 +71517,7 @@ swext	mediawiki\help\wikiaccount.xhp	0	help	par_id7631458				0	de	\<ahelp hid=\"
 swext	mediawiki\help\wikiaccount.xhp	0	help	par_id7862483				0	de	\<ahelp hid=\".\" visibility=\"hidden\"\>Geben Sie Ihren Nutzernamen für den MediaWiki-Server ein. Bei anonymen Zugriff lassen Sie das Feld leer.\</ahelp\>				20200411 15:09:53
 swext	mediawiki\help\wikiaccount.xhp	0	help	par_id1113010				0	de	\<ahelp hid=\".\" visibility=\"hidden\"\>Geben Sie Ihr Passwort für den MediaWiki-Server ein. Bei anonymen Zugriff lassen Sie das Feld leer.\</ahelp\>				20200411 15:09:53
 swext	mediawiki\help\wikiaccount.xhp	0	help	par_id656758				0	de	\<ahelp hid=\".\" visibility=\"hidden\"\>Aktivieren, um das Passwort dauerhaft zu speichern. Das Master-Passwort muss gesetzt sein, siehe \<item type=\"menuitem\"\>Extras - Einstellungen - %PRODUCTNAME - Sicherheit\</item\>.\</ahelp\>				20200411 15:09:53
-swext	mediawiki\help\wikiaccount.xhp	0	help	par_id3112582				0	de	Geben Sie die Internet-Adresse des Wiki-Servers in der Form https://wiki.openoffice.org/wiki/ ein oder kopieren Sie die URL aus dem Webbrowser.				20200411 15:09:53
+swext	mediawiki\help\wikiaccount.xhp	0	help	par_id3112582				0	de	Geben Sie die Internet-Adresse des Wiki-Servers in der Form https://wiki.openoffice.org/wiki ein oder kopieren Sie die URL aus dem Webbrowser.				20200411 15:09:53
 swext	mediawiki\help\wikiaccount.xhp	0	help	par_id628070				0	de	Sofern das Wiki anonymen Zugriff gestattet, können Sie die Textfelder für die Kontoinformationen frei lassen. Anderenfalls geben Sie Nutzername und Passwort ein.				20200411 15:09:53
 swext	mediawiki\help\wikiaccount.xhp	0	help	par_id9046601				0	de	Wenn Sie das Master-Passwort im Register Sicherheit unter Extras - Einstellungen - %PRODUCTNAME aktiviert haben, kann die Software das Passwort speichern und automatisch Ihre Kontodaten einfügen, wenn nötig. Aktivieren Sie das Markierfeld "Passwort speichern", um Ihr Passwort zu speichern.				20200411 15:09:53
 swext	mediawiki\src\registry\data\org\openoffice\Office\OptionsDialog.xcu	0	value	.OptionsDialog.Nodes.Internet.Leaves.com.sun.star.wiki.options	Label			0	de	MediaWiki				20200411 15:09:53
