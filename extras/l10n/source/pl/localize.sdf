@@ -11945,7 +11945,7 @@ sc	source\ui\cctrl\dpcontrol.src	0	string	RID_POPUP_FILTER	STR_BTN_TOGGLE_ALL			
 sc	source\ui\cctrl\dpcontrol.src	0	string	RID_POPUP_FILTER	STR_BTN_SELECT_CURRENT			0	pl	Pokaż tylko bieżący element.				20200411 15:09:53
 sc	source\ui\cctrl\dpcontrol.src	0	string	RID_POPUP_FILTER	STR_BTN_UNSELECT_CURRENT			0	pl	Ukryj tylko bieżący element.				20200411 15:09:53
 sc	source\core\src\compiler.src	0	string	RID_FUNCTION_CATEGORIES	1			0	pl	Baza danych				20200411 15:09:53
-sc	source\core\src\compiler.src	0	string	RID_FUNCTION_CATEGORIES	2			0	pl	Data i czas				20200411 15:09:53
+sc	source\core\src\compiler.src	0	string	RID_FUNCTION_CATEGORIES	2			0	pl	Data i godzina				20200411 15:09:53
 sc	source\core\src\compiler.src	0	string	RID_FUNCTION_CATEGORIES	3			0	pl	Finanse				20200411 15:09:53
 sc	source\core\src\compiler.src	0	string	RID_FUNCTION_CATEGORIES	4			0	pl	Informacja				20200411 15:09:53
 sc	source\core\src\compiler.src	0	string	RID_FUNCTION_CATEGORIES	5			0	pl	Logiczne				20200411 15:09:53
@@ -16707,7 +16707,7 @@ wizards	source\formwizard\dbwizres.src	0	string	RID_DB_QUERY_WIZARD_START + 4			
 wizards	source\formwizard\dbwizres.src	0	string	RID_DB_QUERY_WIZARD_START + 5				0	pl	Nazwa ~kwerendy				20200411 15:09:53
 wizards	source\formwizard\dbwizres.src	0	string	RID_DB_QUERY_WIZARD_START + 6				0	pl	Wyświetl kwerendę				20200411 15:09:53
 wizards	source\formwizard\dbwizres.src	0	string	RID_DB_QUERY_WIZARD_START + 7				0	pl	~Modyfikuj kwerendę				20200411 15:09:53
-wizards	source\formwizard\dbwizres.src	0	string	RID_DB_QUERY_WIZARD_START + 8				0	pl	~Co chcesz zrobić po utworzeniu kwerendy?				20200411 15:09:53
+wizards	source\formwizard\dbwizres.src	0	string	RID_DB_QUERY_WIZARD_START + 8				0	pl	Co chcesz zrobić po utworzeniu kwerendy?				20200411 15:09:53
 wizards	source\formwizard\dbwizres.src	0	string	RID_DB_QUERY_WIZARD_START + 9				0	pl	Dop~asuj do wszystkich poniższych				20200411 15:09:53
 wizards	source\formwizard\dbwizres.src	0	string	RID_DB_QUERY_WIZARD_START + 10				0	pl	Dopasuj do j~ednego z poniższych				20200411 15:09:53
 wizards	source\formwizard\dbwizres.src	0	string	RID_DB_QUERY_WIZARD_START + 11				0	pl	~Kwerenda szczegółowa (wyświetla wszystkie rekordy)				20200411 15:09:53
@@ -71893,7 +71893,7 @@ dbaccess	source\ui\misc\dbumiscres.src	0	string	STR_UNKNOWN_TYPE_FOUND				0	pl	N
 dbaccess	source\ui\misc\dbumiscres.src	0	string	STR_FILE_DOES_NOT_EXIST				0	pl	Plik "$file$" nie istnieje.				20200411 15:09:53
 dbaccess	source\ui\misc\dbumiscres.src	0	string	STR_WARNINGS_DURING_CONNECT				0	pl	Podczas łączenia ze źródłem danych wystąpiły ostrzeżenia. Aby je wyświetlić, naciśnij przycisk "$buttontext$".				20200411 15:09:53
 dbaccess	source\ui\misc\dbumiscres.src	0	string	STR_NAMED_OBJECT_ALREADY_EXISTS				0	pl	Nazwa '$#$' już istnieje.\nProszę wprowadzić inną nazwę.				20200411 15:09:53
-dbaccess	source\ui\misc\dbumiscres.src	0	string	RID_STR_EXTENSION_NOT_PRESENT				0	pl	Raport "$file$" wymaga Oracle Report Builder.				20200411 15:09:53
+dbaccess	source\ui\misc\dbumiscres.src	0	string	RID_STR_EXTENSION_NOT_PRESENT				0	pl	Raport "$file$" wymaga rozszerzenia Oracle Report Builder.				20200411 15:09:53
 dbaccess	source\ui\app\app.src	0	string	RID_STR_NEW_FORM				0	pl	Utwórz projekt formularza...				20200411 15:09:53
 dbaccess	source\ui\app\app.src	0	string	RID_STR_NEW_FORM_AUTO				0	pl	Użyj kreatora, aby utworzyć formularz...				20200411 15:09:53
 dbaccess	source\ui\app\app.src	0	string	RID_STR_NEW_REPORT_AUTO				0	pl	Użyj kreatora, aby utworzyć raport...				20200411 15:09:53
