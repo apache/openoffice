@@ -697,7 +697,7 @@ instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ER
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_32				0	ca	No hi ha suficient espai de disc per instal·lar el fitxer [2]. Allibereu espai en disc i feu clic a Reintenta o bé feu clic a Cancel·la per sortir.				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_33				0	ca	No s'ha pogut trobar el fitxer font: [2]. Verifiqueu que el fitxer existeix i que hi podeu accedir.				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_34				0	ca	S'ha produït un error en llegir del fitxer: [3]. {{ Error del sistema [2].}} Verifiqueu que el fitxer existeix i que hi podeu accedir.				20200411 15:09:53
-instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_35				0	ca	S'ha produït un error en escriure del fitxer: [3]. {{ Error del sistema [2].}} Verifiqueu que teniu accés al directori.				20200411 15:09:53
+instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_35				0	ca	Error en escriure a l'arxiu: [3]. {{ Error del sistema [2].}} Verifiqueu que teniu accés a aquest directori.				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_36				0	ca	No s'ha trobat el fitxer font{{(cabinet)}}: [2]. Verifiqueu que el fitxer existeix i que hi podeu accedir.				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_37				0	ca	No es pot crear el directori [2]. Existeix un fitxer amb el mateix nom. Canvieu de nom o elimineu el fitxer i feu clic a Reintenta, o feu clic a Cancel·la per eixir.				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_38				0	ca	El volum [2] no es troba disponible. Seleccioneu-ne un altre.				20200411 15:09:53
@@ -16607,8 +16607,8 @@ wizards	source\formwizard\dbwizres.src	0	string	RID_COMMON_START + 20				0	ca	La
 wizards	source\formwizard\dbwizres.src	0	string	RID_COMMON_START + 21				0	ca	No s'ha pogut executar l'auxiliar perquè no s'han trobat fitxers importants.\nFeu clic al botó 'Per defecte' a 'Eines - Opcions - %PRODUCTNAME - Camins' per reinicialitzar els camins als paràmetres originals per defecte.\nAleshores, torneu a executar l'auxiliar.				20200411 15:09:53
 wizards	source\formwizard\dbwizres.src	0	string	RID_DB_COMMON_START + 0				0	ca	C~rea				20200411 15:09:53
 wizards	source\formwizard\dbwizres.src	0	string	RID_DB_COMMON_START + 1				0	ca	~Cancel·la				20200411 15:09:53
-wizards	source\formwizard\dbwizres.src	0	string	RID_DB_COMMON_START + 2				0	ca	<< ~Enrere				20200411 15:09:53
-wizards	source\formwizard\dbwizres.src	0	string	RID_DB_COMMON_START + 3				0	ca	~Següent >>				20200411 15:09:53
+wizards	source\formwizard\dbwizres.src	0	string	RID_DB_COMMON_START + 2				0	ca	< ~Enrere				20200411 15:09:53
+wizards	source\formwizard\dbwizres.src	0	string	RID_DB_COMMON_START + 3				0	ca	~Següent >				20200411 15:09:53
 wizards	source\formwizard\dbwizres.src	0	string	RID_DB_COMMON_START + 4				0	ca	Base de ~dades				20200411 15:09:53
 wizards	source\formwizard\dbwizres.src	0	string	RID_DB_COMMON_START + 5				0	ca	~Nom de la taula				20200411 15:09:53
 wizards	source\formwizard\dbwizres.src	0	string	RID_DB_COMMON_START + 6				0	ca	S'ha produït un error durant l'execució de l'auxiliar. Es tancarà l'auxiliar.				20200411 15:09:53
@@ -17144,7 +17144,7 @@ wizards	source\formwizard\dbwizres.src	0	string	RID_WEBWIZARDDIALOG_START + 144	
 wizards	source\formwizard\dbwizres.src	0	string	RID_WEBWIZARDDIALOG_START + 145				0	ca	<sense conjunt d'icones>				20200411 15:09:53
 wizards	source\formwizard\dbwizres.src	0	string	RID_WEBWIZARDDIALOG_START + 146				0	ca	El directori FTP '%FILENAME' no es pot crear.				20200411 15:09:53
 wizards	source\formwizard\dbwizres.src	0	string	RID_WEBWIZARDDIALOG_START +147				0	ca	El directori FTP '%FILENAME' no existeix. \nVoleu crear ara el directori?				20200411 15:09:53
-wizards	source\formwizard\dbwizres.src	0	string	RID_WEBWIZARDDIALOG_START + 148				0	ca	El fitxer Zip '%FILENAME' no es pot crear: ja existeix un directori amb el mateix nom.				20200411 15:09:53
+wizards	source\formwizard\dbwizres.src	0	string	RID_WEBWIZARDDIALOG_START + 148				0	ca	L'arxiu ZIP '%FILENAME' no es pot crear: un directori amb el mateix nom ja existeix.				20200411 15:09:53
 wizards	source\formwizard\dbwizres.src	0	string	RID_WEBWIZARDDIALOG_START +149				0	ca	No s'ha pogut crear el directori local '%FILENAME'. \nVerifiqueu els permisos d'escriptura.				20200411 15:09:53
 wizards	source\formwizard\dbwizres.src	0	string	RID_WEBWIZARDDIALOG_START +150				0	ca	El directori local '%FILENAME' no existeix. \nVoleu crear el directori ara?				20200411 15:09:53
 wizards	source\formwizard\dbwizres.src	0	string	RID_WEBWIZARDDIALOG_START + 151				0	ca	Mida: %NUMBERKB				20200411 15:09:53
@@ -22227,7 +22227,7 @@ connectivity	source\resource\conn_shared_res.src	0	string	STR_COULD_NOT_RETRIEVE
 connectivity	source\resource\conn_shared_res.src	0	string	STR_COULD_NOT_GET_DIRECTORY_NAME				0	ca	No s'ha pogut recuperar un nom de directori de llibreta d'adreces; s'ha produït un error desconegut.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_TIMEOUT_WAITING				0	ca	S'ha excedit el temps tot esperant el resultat.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_ERR_EXECUTING_QUERY				0	ca	S'ha produït un error en executar la consulta.				20200411 15:09:53
-connectivity	source\resource\conn_shared_res.src	0	string	STR_MOZILLA_IS_RUNNIG_NO_CHANGES				0	ca	No podeu fer canvis a la llibreta d'adreces del Mozilla mentre aquest s'està executant.				20200411 15:09:53
+connectivity	source\resource\conn_shared_res.src	0	string	STR_MOZILLA_IS_RUNNIG_NO_CHANGES				0	ca	No podeu fer cap canvi a la llibreta d'adreces de Mozilla quan Mozilla s'està executant.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_FOREIGN_PROCESS_CHANGED_AB				0	ca	Un procés extern ha canviat la llibreta d'adreces del Mozilla; en aquest estat no la podem modificar.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_CANT_FIND_ROW				0	ca	No es pot trobar la fila sol·licitada.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_CANT_FIND_CARD_FOR_ROW				0	ca	No es pot trobar la targeta de la fila sol·licitada.				20200411 15:09:53
@@ -69376,7 +69376,7 @@ cui	source\dialogs\svuidlg.src	0	pushbutton	MD_UPDATE_BASELINKS	PB_UPDATE_NOW			
 cui	source\dialogs\svuidlg.src	0	pushbutton	MD_UPDATE_BASELINKS	PB_OPEN_SOURCE			60	ca	~Obre				20200411 15:09:53
 cui	source\dialogs\svuidlg.src	0	pushbutton	MD_UPDATE_BASELINKS	PB_CHANGE_SOURCE			60	ca	~Modifica...				20200411 15:09:53
 cui	source\dialogs\svuidlg.src	0	pushbutton	MD_UPDATE_BASELINKS	PB_BREAK_LINK			60	ca	~Trenca l'enllaç				20200411 15:09:53
-cui	source\dialogs\svuidlg.src	0	fixedtext	MD_UPDATE_BASELINKS	FT_FILES2			61	ca	Fitxer font				20200411 15:09:53
+cui	source\dialogs\svuidlg.src	0	fixedtext	MD_UPDATE_BASELINKS	FT_FILES2			61	ca	Arxiu d'origen: 				20200411 15:09:53
 cui	source\dialogs\svuidlg.src	0	fixedtext	MD_UPDATE_BASELINKS	FT_SOURCE2			61	ca	Element:				20200411 15:09:53
 cui	source\dialogs\svuidlg.src	0	fixedtext	MD_UPDATE_BASELINKS	FT_TYPE2			61	ca	Tipus:				20200411 15:09:53
 cui	source\dialogs\svuidlg.src	0	fixedtext	MD_UPDATE_BASELINKS	FT_UPDATE			61	ca	Actualització:				20200411 15:09:53
@@ -69440,7 +69440,7 @@ cui	source\dialogs\insrc.src	0	modaldialog	DLG_INS_ROW_COL				136	ca	Insereix			
 cui	source\dialogs\passwdomdlg.src	0	fixedline	RID_DLG_PASSWORD_TO_OPEN_MODIFY	FL_FILE_ENCRYPTION			165	ca	Contrasenya de xifratge del fitxer				20200411 15:09:53
 cui	source\dialogs\passwdomdlg.src	0	fixedtext	RID_DLG_PASSWORD_TO_OPEN_MODIFY	FT_PASSWD_TO_OPEN			159	ca	~Introduïu la contrasenya per obrir				20200411 15:09:53
 cui	source\dialogs\passwdomdlg.src	0	fixedtext	RID_DLG_PASSWORD_TO_OPEN_MODIFY	FT_REENTER_PASSWD_TO_OPEN			159	ca	Confirmeu la contrasenya				20200411 15:09:53
-cui	source\dialogs\passwdomdlg.src	0	fixedtext	RID_DLG_PASSWORD_TO_OPEN_MODIFY	FT_PASSWD_NOTE			159	ca	Nota: després que establiu una contrasenya, només es podrà obrir el document amb aquesta contrasenya. Si mai perdeu la contrasenya, no hi haurà cap via per a recuperar el document. Tingueu en compte que la contrasenya distingeix majúscules i minúscules.				20200411 15:09:53
+cui	source\dialogs\passwdomdlg.src	0	fixedtext	RID_DLG_PASSWORD_TO_OPEN_MODIFY	FT_PASSWD_NOTE			159	ca	Nota: Una vegada la contrasenya hagi estat establerta, el document només s'obrira amb contrasenya. En cas de perdre la contrasenya, no hi haurà cap manera de recuperar el document. La contrasenya pot contenir majúscules i minúscules.				20200411 15:09:53
 cui	source\dialogs\passwdomdlg.src	0	fixedline	RID_DLG_PASSWORD_TO_OPEN_MODIFY	FL_FILE_SHARING_OPTIONS			165	ca	Contrasenya per compartir el fitxer				20200411 15:09:53
 cui	source\dialogs\passwdomdlg.src	0	checkbox	RID_DLG_PASSWORD_TO_OPEN_MODIFY	CB_OPEN_READONLY	HID_DLG_PASSWORD_TO_OPEN_MODIFY_FILE_READONLY		159	ca	Obre el fitxer en mode només de lectura				20200411 15:09:53
 cui	source\dialogs\passwdomdlg.src	0	fixedtext	RID_DLG_PASSWORD_TO_OPEN_MODIFY	FT_PASSWD_TO_MODIFY			159	ca	Introduïu la contrasenya per permetre'n l'edició				20200411 15:09:53
@@ -71885,7 +71885,7 @@ dbaccess	source\ui\misc\dbumiscres.src	0	string	STR_UNKNOWN_TYPE_FOUND				0	ca	N
 dbaccess	source\ui\misc\dbumiscres.src	0	string	STR_FILE_DOES_NOT_EXIST				0	ca	El fitxer "$file$" no existeix.				20200411 15:09:53
 dbaccess	source\ui\misc\dbumiscres.src	0	string	STR_WARNINGS_DURING_CONNECT				0	ca	S'han trobat advertències mentre es connectava a la font de base de dades. Feu clic a "$buttontext$" per veure-les.				20200411 15:09:53
 dbaccess	source\ui\misc\dbumiscres.src	0	string	STR_NAMED_OBJECT_ALREADY_EXISTS				0	ca	El nom '$#$' ja existeix.\nIntroduïu un altre nom.				20200411 15:09:53
-dbaccess	source\ui\misc\dbumiscres.src	0	string	RID_STR_EXTENSION_NOT_PRESENT				0	ca	L'informe "$file$" requereix l'extensió Constructor d'informes d'Oracle.				20200411 15:09:53
+dbaccess	source\ui\misc\dbumiscres.src	0	string	RID_STR_EXTENSION_NOT_PRESENT				0	ca	L'informe, "$file$", requereix l'extensió Report Builder. 				20200411 15:09:53
 dbaccess	source\ui\app\app.src	0	string	RID_STR_NEW_FORM				0	ca	Crea un formulari en vista de disseny...				20200411 15:09:53
 dbaccess	source\ui\app\app.src	0	string	RID_STR_NEW_FORM_AUTO				0	ca	Crea un formulari utilitzant l'auxiliar...				20200411 15:09:53
 dbaccess	source\ui\app\app.src	0	string	RID_STR_NEW_REPORT_AUTO				0	ca	Crea un informe utilitzant l'auxiliar...				20200411 15:09:53
