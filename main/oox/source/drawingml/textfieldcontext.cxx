@@ -45,7 +45,7 @@ TextFieldContext::TextFieldContext( ContextHandler& rParent,
 }
 
 void TextFieldContext::endFastElement( sal_Int32 aElementToken )
-{
+{ ::oox::core::ContextHandler::endFastElement( aElementToken );
     if( aElementToken == (A_TOKEN( t )) )
     {
         mbIsInText = false;
@@ -62,6 +62,10 @@ void TextFieldContext::characters( const OUString& aChars )
 
 Reference< XFastContextHandler > TextFieldContext::createFastChildContext( sal_Int32 aElementToken, const Reference< XFastAttributeList >& xAttribs )
 {
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( aElementToken, xAttribs );
+    if ( xMce.is() ) return xMce;
+
     Reference< XFastContextHandler > xRet;
     switch( aElementToken )
     {

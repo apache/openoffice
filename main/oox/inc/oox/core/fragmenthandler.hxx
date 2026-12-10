@@ -52,6 +52,15 @@ struct FragmentBaseData
                         mxLocator;
     RelationsRef        mxRelations;
 
+    /** Namespace declarations in scope across the whole fragment, pushed
+        and popped as elements start/end in ContextHandler (old-style)
+        frames and FragmentHandler frames. Shared via this base data so
+        every context of the fragment can access the in-scope declarations
+        (needed for mc:Requires resolution). ContextHandler2 frames use
+        their own element-info stack instead; see contexthandler2. */
+    std::vector< std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > > >
+                        maNamespaceStack;
+
     explicit            FragmentBaseData(
                             XmlFilterBase& rFilter,
                             const ::rtl::OUString& rFragmentPath,

@@ -25,6 +25,7 @@
 #define OOX_VML_VMLSHAPECONTAINER_HXX
 
 #include <com/sun/star/awt/Rectangle.hpp>
+#include "oox/dllapi.h"
 #include "oox/helper/refmap.hxx"
 #include "oox/helper/refvector.hxx"
 
@@ -50,7 +51,7 @@ struct ShapeParentAnchor
 // ============================================================================
 
 /** Container that holds a list of shapes and shape templates. */
-class ShapeContainer
+class OOX_DLLPUBLIC ShapeContainer
 {
 public:
     explicit            ShapeContainer( Drawing& rDrawing );

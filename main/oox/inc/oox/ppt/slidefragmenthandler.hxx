@@ -25,6 +25,7 @@
 #define OOX_PPT_SLIDEFRAGMENTHANDLER
 
 #include <com/sun/star/drawing/XDrawPage.hpp>
+#include "oox/dllapi.h"
 #include "oox/helper/propertymap.hxx"
 #include "oox/core/fragmenthandler.hxx"
 #include "oox/ppt/slidepersist.hxx"
@@ -35,7 +36,7 @@
 
 namespace oox { namespace ppt {
 
-class SlideFragmentHandler : public ::oox::core::FragmentHandler
+class OOX_DLLPUBLIC SlideFragmentHandler : public ::oox::core::FragmentHandler
 {
 public:
     SlideFragmentHandler( ::oox::core::XmlFilterBase& rFilter, const ::rtl::OUString& rFragmentPath, SlidePersistPtr pPersistPtr, const ShapeLocation eShapeLocation ) throw();

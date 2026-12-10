@@ -59,7 +59,7 @@ public:
 
     virtual Reference< XFastContextHandler > SAL_CALL
 	createFastChildContext( sal_Int32 aElementToken,
-							const Reference< XFastAttributeList >& /*xAttribs*/ )
+							const Reference< XFastAttributeList >& xAttribs )
 		{
 			Reference< XFastContextHandler > xRet;
 
@@ -145,7 +145,7 @@ public:
 
     virtual Reference< XFastContextHandler > SAL_CALL
 	createFastChildContext( sal_Int32 aElementToken,
-							const Reference< XFastAttributeList >& /*xAttribs*/ )
+							const Reference< XFastAttributeList >& xAttribs )
 		{
 			Reference< XFastContextHandler > xRet;
 
@@ -287,8 +287,12 @@ DataModelContext::~DataModelContext()
 
 Reference< XFastContextHandler > SAL_CALL
 DataModelContext::createFastChildContext( ::sal_Int32 aElement,
-										  const Reference< XFastAttributeList >& /*xAttribs*/ )
+										  const Reference< XFastAttributeList >& xAttribs )
 {
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( aElement, xAttribs );
+    if ( xMce.is() ) return xMce;
+
 	Reference< XFastContextHandler > xRet;
 
 	switch( aElement )

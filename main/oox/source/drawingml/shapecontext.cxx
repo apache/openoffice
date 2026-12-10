@@ -66,12 +66,16 @@ ShapePtr ShapeContext::getShape()
 	return mpShapePtr;
 }
 
-void ShapeContext::endFastElement( sal_Int32 /* aElementToken */ )
-{
+void ShapeContext::endFastElement( sal_Int32 aElement ) { ::oox::core::ContextHandler::endFastElement( aElement );
 }
 
 Reference< XFastContextHandler > ShapeContext::createFastChildContext( sal_Int32 aElementToken, const Reference< XFastAttributeList >& xAttribs )
 {
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( aElementToken, xAttribs );
+    if ( xMce.is() )
+        return xMce;
+
 	Reference< XFastContextHandler > xRet;
 
     switch( getBaseToken( aElementToken ) )

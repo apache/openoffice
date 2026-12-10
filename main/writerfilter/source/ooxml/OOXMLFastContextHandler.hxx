@@ -28,6 +28,8 @@
 
 #include <string>
 #include <set>
+#include <utility>
+#include <vector>
 #include "sal/config.h"
 #include "com/sun/star/uno/XComponentContext.hpp"
 #include "cppuhelper/implbase1.hxx"
@@ -102,6 +104,17 @@ public:
     // local
 
     void setStream(Stream * pStream);
+
+    /**
+       Collects the namespace declarations in scope for a child element at
+       this handler, as a stack of per-element declaration sets ordered
+       root-first (outermost ancestor first). Used to seed the MCE
+       namespace stack so mc:Choice/@Requires can resolve prefixes bound
+       on ancestors. Each handler stores the declarations of its own
+       element (captured in startFastElement/startUnknownElement).
+      */
+    void collectMceNamespaceStack(
+        std::vector< std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > > > & rStack ) const;
 
     /**
        Return value of this context(element).
@@ -233,6 +246,11 @@ protected:
 
     // the table depth of this context
     unsigned int mnTableDepth;
+
+    // Namespace declarations (prefix -> URI) made on this handler's own
+    // element, captured when the element started. See
+    // collectMceNamespaceStack().
+    std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > > maMceNamespaceDecls;
 
     virtual void lcl_startFastElement
     (sal_Int32 Element,

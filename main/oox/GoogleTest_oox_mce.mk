@@ -27,10 +27,12 @@ $(eval $(call gb_GoogleTest_add_exception_objects,oox_mce, \
 	oox/qa/gtest/mce_recording_delegate \
 	oox/qa/gtest/mce_processor_test \
 	oox/qa/gtest/mce_alternatecontext_test \
+	oox/qa/gtest/mce_calc_impress_parser_test \
 ))
 
 $(eval $(call gb_GoogleTest_add_linked_libs,oox_mce,\
 	oox \
+	comphelper \
 	sax \
 	cppu \
 	cppuhelper \
@@ -48,4 +50,10 @@ $(eval $(call gb_GoogleTest_set_include,oox_mce,\
 	$$(INCLUDE) \
 	-I$(SRCDIR)/oox/inc \
 	-I$(SRCDIR)/oox/qa/gtest \
+	-I$(SRCDIR)/oox/source/core \
+	-I$(SRCDIR)/oox/source/drawingml \
+	-I$(SRCDIR)/oox/source/helper \
+	-I$(SRCDIR)/oox/source/ppt \
+	-I$(SRCDIR)/oox/source/vml \
+	-I$(SRCDIR)/oox/source/xls \
 ))

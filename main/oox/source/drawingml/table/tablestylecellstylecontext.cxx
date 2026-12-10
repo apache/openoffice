@@ -51,6 +51,10 @@ TableStyleCellStyleContext::~TableStyleCellStyleContext()
 uno::Reference< xml::sax::XFastContextHandler > SAL_CALL
 TableStyleCellStyleContext::createFastChildContext( ::sal_Int32 aElementToken, const uno::Reference< xml::sax::XFastAttributeList >& xAttribs )
 {
+    // MCE interception from ContextHandler base.
+    uno::Reference< xml::sax::XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( aElementToken, xAttribs );
+    if ( xMce.is() ) return xMce;
+
 	uno::Reference< xml::sax::XFastContextHandler > xRet;
     AttributeList aAttribs( xAttribs );
 	switch( aElementToken )

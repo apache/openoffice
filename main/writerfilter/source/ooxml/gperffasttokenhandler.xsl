@@ -78,6 +78,15 @@ struct token { const char * name; sal_Int32 nToken; };
         <xsl:call-template name="fastlocalname"/>
       </xsl:if>
     </xsl:for-each>
+    <!-- Markup Compatibility (mc) element/attribute local names are not part of
+         any RNG grammar in this model, but the parser must resolve them to
+         their fast tokens so mc:AlternateContent/Choice/Fallback dispatch as
+         namespace-qualified fast elements (see MCE support in
+         OOXMLFastContextHandler). Token constants come from oox tokens.txt. -->
+    <xsl:text>&#xa;AlternateContent, OOXML_AlternateContent</xsl:text>
+    <xsl:text>&#xa;Choice, OOXML_Choice</xsl:text>
+    <xsl:text>&#xa;Fallback, OOXML_Fallback</xsl:text>
+    <xsl:text>&#xa;Requires, OOXML_Requires</xsl:text>
     <xsl:text>
 %%&#xa;</xsl:text>
 }}}&#xa;</xsl:template>

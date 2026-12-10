@@ -75,6 +75,10 @@ SlideTransitionContext::~SlideTransitionContext() throw()
 
 Reference< XFastContextHandler > SlideTransitionContext::createFastChildContext( sal_Int32 aElementToken, const Reference< XFastAttributeList >& xAttribs )
 {
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( aElementToken, xAttribs );
+    if ( xMce.is() ) return xMce;
+
 	Reference< XFastContextHandler > xRet;
 
 	switch( aElementToken )
@@ -180,7 +184,7 @@ Reference< XFastContextHandler > SlideTransitionContext::createFastChildContext(
 }
 
 void SlideTransitionContext::endFastElement( sal_Int32 aElement )
-{
+{ ::oox::core::ContextHandler::endFastElement( aElement );
 	if( aElement == (PPT_TOKEN( transition )) )
 	{
 		if( mbHasTransition )

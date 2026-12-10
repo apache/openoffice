@@ -166,8 +166,7 @@ TextParagraphPropertiesContext::~TextParagraphPropertiesContext()
 
 // --------------------------------------------------------------------
 
-void TextParagraphPropertiesContext::endFastElement( sal_Int32 )
-{
+void TextParagraphPropertiesContext::endFastElement( sal_Int32 aElement ) { ::oox::core::ContextHandler::endFastElement( aElement );
 }
 
 
@@ -176,6 +175,10 @@ void TextParagraphPropertiesContext::endFastElement( sal_Int32 )
 
 Reference< XFastContextHandler > TextParagraphPropertiesContext::createFastChildContext( sal_Int32 aElementToken, const Reference< XFastAttributeList >& rXAttributes )
 {
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( aElementToken, rXAttributes );
+    if ( xMce.is() ) return xMce;
+
     AttributeList aAttribs( rXAttributes );
 	Reference< XFastContextHandler > xRet;
 	switch( aElementToken )

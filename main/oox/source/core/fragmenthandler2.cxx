@@ -153,11 +153,23 @@ void FragmentHandler2::finalizeImport()
 
 std::vector< ::rtl::OUString > FragmentHandler2::getSupportedNamespacesForMCE() const
 {
-    // SpreadsheetML (Calc) namespace
+    // SpreadsheetML (Calc) and DrawingML namespaces. DrawingML parts in
+    // Calc (drawings) are handled by drawingml fragment handlers, but
+    // AlternateContent wrapping drawing content can appear in Calc
+    // fragments routed here, so accept both.
     std::vector< ::rtl::OUString > aNamespaces;
     aNamespaces.push_back(
         ::rtl::OUString::createFromAscii(
             "http://schemas.openxmlformats.org/spreadsheetml/2006/main" ) );
+    aNamespaces.push_back(
+        ::rtl::OUString::createFromAscii(
+            "http://schemas.openxmlformats.org/drawingml/2006/main" ) );
+    aNamespaces.push_back(
+        ::rtl::OUString::createFromAscii(
+            "urn:schemas-microsoft-com:vml" ) );
+    aNamespaces.push_back(
+        ::rtl::OUString::createFromAscii(
+            "urn:schemas-microsoft-com:office:office" ) );
     return aNamespaces;
 }
 

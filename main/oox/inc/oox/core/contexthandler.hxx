@@ -99,6 +99,10 @@ protected:
 
     void                implSetLocator( const ::com::sun::star::uno::Reference< ::com::sun::star::xml::sax::XLocator >& rxLocator );
 
+    /** Returns the shared base data of this fragment (for derived
+        FragmentHandler classes that need access beyond ContextHandler). */
+    const FragmentBaseDataRef& getBaseData() const { return mxBaseData; }
+
 private:
     ContextHandler&     operator=( const ContextHandler& );
 

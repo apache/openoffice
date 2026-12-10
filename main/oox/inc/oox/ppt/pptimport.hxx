@@ -25,6 +25,7 @@
 #define OOX_POWERPOINT_POWERPOINTIMPORT_HXX
 
 #include "oox/core/xmlfilterbase.hxx"
+#include "oox/dllapi.h"
 
 #include <com/sun/star/animations/XAnimationNode.hpp>
 #include <oox/drawingml/theme.hxx>
@@ -37,7 +38,7 @@ namespace oox { namespace ppt {
 
 // ---------------------------------------------------------------------
 
-class PowerPointImport : public oox::core::XmlFilterBase
+class OOX_DLLPUBLIC PowerPointImport : public oox::core::XmlFilterBase
 {
 public:
 

@@ -39,13 +39,16 @@ namespace oox { namespace drawingml {
 		maSpacing.bHasValue = sal_True;
 	}
 
-    void TextSpacingContext::endFastElement( sal_Int32 /*nElement*/ )
-	{
+    void TextSpacingContext::endFastElement( sal_Int32 aElement ) { ::oox::core::ContextHandler::endFastElement( aElement );
 	}
 
 	Reference< XFastContextHandler > TextSpacingContext::createFastChildContext( ::sal_Int32 aElement,
             const Reference< XFastAttributeList >& xAttribs )
 	{
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( aElement, xAttribs );
+    if ( xMce.is() ) return xMce;
+
 		Reference< XFastContextHandler > xRet;
 		switch( aElement )
 		{

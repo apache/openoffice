@@ -31,6 +31,11 @@
 #include <com/sun/star/registry/XSimpleRegistry.hpp>
 #include <iostream>
 
+// Bootstrap component context (with type registry already registered),
+// stashed here so parser-level tests can create UNO services
+// (e.g. com.sun.star.xml.sax.FastParser) on the same context.
+::com::sun::star::uno::Reference< ::com::sun::star::uno::XComponentContext > g_mceTestContext;
+
 int main(int argc, char **argv)
 {
     // Set UNO_TYPES from environment if provided by build system
@@ -49,6 +54,7 @@ int main(int argc, char **argv)
 
     // Initialize UNO component context
     ::com::sun::star::uno::Reference< ::com::sun::star::uno::XComponentContext > xContext = ::cppu::defaultBootstrap_InitialComponentContext();
+    g_mceTestContext = xContext;
     
     // Verify service manager
     ::com::sun::star::uno::Reference< ::com::sun::star::lang::XMultiComponentFactory > xSMgr;

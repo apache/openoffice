@@ -30,6 +30,7 @@
 #include <com/sun/star/xml/sax/XFastDocumentHandler.hpp>
 #include <resourcemodel/WW8ResourceModel.hxx>
 #include <ooxml/OOXMLDocument.hxx>
+#include <WriterFilterDllApi.hxx>
 #include "OOXMLParserState.hxx"
 
 namespace writerfilter {
@@ -39,7 +40,7 @@ using namespace ::com::sun::star;
 
 class OOXMLFastContextHandler;
 
-class OOXMLFastDocumentHandler:
+class WRITERFILTER_DLLPUBLIC OOXMLFastDocumentHandler:
     public ::cppu::WeakImplHelper1<
         xml::sax::XFastDocumentHandler>
 {

@@ -47,14 +47,17 @@ TextListStyleContext::~TextListStyleContext()
 
 // --------------------------------------------------------------------
 
-void TextListStyleContext::endFastElement( sal_Int32 )
-{
+void TextListStyleContext::endFastElement( sal_Int32 aElement ) { ::oox::core::ContextHandler::endFastElement( aElement );
 }
 
 // --------------------------------------------------------------------
 
 Reference< XFastContextHandler > TextListStyleContext::createFastChildContext( sal_Int32 aElementToken, const Reference< XFastAttributeList >& rxAttributes )
 {
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( aElementToken, rxAttributes );
+    if ( xMce.is() ) return xMce;
+
 	Reference< XFastContextHandler > xRet;
 	switch( aElementToken )
 	{

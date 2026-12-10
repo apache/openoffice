@@ -47,7 +47,7 @@ namespace oox { namespace ppt {
 
 
 	void SAL_CALL TimeAnimValueListContext::endFastElement( sal_Int32 aElement )
-	{
+	{ ::oox::core::ContextHandler::endFastElement( aElement );
 		if( aElement == PPT_TOKEN( tav ) )
 		{
 			mbInValue = false;
@@ -58,6 +58,10 @@ namespace oox { namespace ppt {
 	Reference< XFastContextHandler > SAL_CALL TimeAnimValueListContext::createFastChildContext( ::sal_Int32 aElementToken,
 																																															const Reference< XFastAttributeList >& xAttribs )
 	{
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( aElementToken, xAttribs );
+    if ( xMce.is() ) return xMce;
+
 		Reference< XFastContextHandler > xRet;
 
 		switch ( aElementToken )
