@@ -421,8 +421,8 @@ editeng	source\items\svxitems.src	0	string	RID_SVXITEMS_ULSPACE_LOWER				0	lt	Nu
 editeng	source\items\svxitems.src	0	string	RID_SVXITEMS_LINES				0	lt	%1 linijos				20200411 15:09:53
 editeng	source\items\svxitems.src	0	string	RID_SVXITEMS_WIDOWS_COMPLETE				0	lt	Paskutinių liekšių valdymas				20200411 15:09:53
 editeng	source\items\svxitems.src	0	string	RID_SVXITEMS_ORPHANS_COMPLETE				0	lt	Pirmutinių liekšių valdymas				20200411 15:09:53
-editeng	source\items\svxitems.src	0	string	RID_SVXITEMS_HYPHEN_MINLEAD				0	lt	ar daugiau raidžių eilutės pabaigoje				20200411 15:09:53
-editeng	source\items\svxitems.src	0	string	RID_SVXITEMS_HYPHEN_MINTRAIL				0	lt	ar daugiau raidžių į kitą eilutę				20200411 15:09:53
+editeng	source\items\svxitems.src	0	string	RID_SVXITEMS_HYPHEN_MINLEAD				0	lt	Daugiau raidžių eilutės pabaigoje				20200411 15:09:53
+editeng	source\items\svxitems.src	0	string	RID_SVXITEMS_HYPHEN_MINTRAIL				0	lt	Daugiau raidžių į kitą eilutę				20200411 15:09:53
 editeng	source\items\svxitems.src	0	string	RID_SVXITEMS_HYPHEN_MAX				0	lt	Brūkšneliai				20200411 15:09:53
 editeng	source\items\svxitems.src	0	string	RID_SVXITEMS_PAGEMODEL_COMPLETE				0	lt	Puslapio stilius: 				20200411 15:09:53
 editeng	source\items\svxitems.src	0	string	RID_SVXITEMS_KERNING_COMPLETE				0	lt	Sanglauda 				20200411 15:09:53
@@ -430,7 +430,7 @@ editeng	source\items\svxitems.src	0	string	RID_SVXITEMS_KERNING_EXPANDED				0	lt
 editeng	source\items\svxitems.src	0	string	RID_SVXITEMS_KERNING_CONDENSED				0	lt	Suglausta 				20200411 15:09:53
 editeng	source\items\svxitems.src	0	string	RID_SVXITEMS_GRAPHIC				0	lt	Piešinys				20200411 15:09:53
 editeng	source\items\svxitems.src	0	string	RID_SVXITEMS_EMPHASIS_NONE_STYLE				0	lt	jokio				20200411 15:09:53
-editeng	source\items\svxitems.src	0	string	RID_SVXITEMS_EMPHASIS_DOT_STYLE				0	lt	Taškai				20200411 15:09:53
+editeng	source\items\svxitems.src	0	string	RID_SVXITEMS_EMPHASIS_DOT_STYLE				0	lt	Taškai 				20200411 15:09:53
 editeng	source\items\svxitems.src	0	string	RID_SVXITEMS_EMPHASIS_CIRCLE_STYLE				0	lt	Apskritimas 				20200411 15:09:53
 editeng	source\items\svxitems.src	0	string	RID_SVXITEMS_EMPHASIS_DISC_STYLE				0	lt	Užpildytas apskritimas 				20200411 15:09:53
 editeng	source\items\svxitems.src	0	string	RID_SVXITEMS_EMPHASIS_ACCENT_STYLE				0	lt	Kirtis 				20200411 15:09:53
@@ -566,7 +566,7 @@ uui	source\ids.src	0	string	RID_UUI_ERRHDL	(ERRCODE_UUI_IO_ABORT & ERRCODE_RES_M
 uui	source\ids.src	0	string	RID_UUI_ERRHDL	(ERRCODE_UUI_IO_ACCESSDENIED & ERRCODE_RES_MASK)			0	lt	Kreiptis į $(ARG1) atmesta.				20200411 15:09:53
 uui	source\ids.src	0	string	RID_UUI_ERRHDL	(ERRCODE_UUI_IO_ALREADYEXISTS & ERRCODE_RES_MASK)			0	lt	Toks $(ARG1) jau yra.				20200411 15:09:53
 uui	source\ids.src	0	string	RID_UUI_ERRHDL	(ERRCODE_UUI_IO_TARGETALREADYEXISTS & ERRCODE_RES_MASK)			0	lt	Toks tikslinis objektas jau yra.				20200411 15:09:53
-uui	source\ids.src	0	string	RID_UUI_ERRHDL	(ERRCODE_UUI_IO_MODULESIZEEXCEEDED & ERRCODE_RES_MASK)			0	lt	Rengiatės saugoti arba eksportuoti slaptažodžiu apsaugotą pagrindinę biblioteką, kurioje yra modulis\n$(ARG1).\nŠie moduliai yra per dideli saugoti dvejetainiu formatu. Jei norite, kad naudotojai, nežinantys bibliotekos slaptažodžio, galėtų vykdyti modulių makrokomandas, turite skaidyti šiuos modulius į mažesnius. Ar tęsti bibliotekos saugojimą arba eksportavimą?				20200411 15:09:53
+uui	source\ids.src	0	string	RID_UUI_ERRHDL	(ERRCODE_UUI_IO_MODULESIZEEXCEEDED & ERRCODE_RES_MASK)			0	lt	Rengiatės saugoti arba eksportuoti slaptažodžiu apsaugotą BASIC biblioteką, kurioje yra moduliai\n$(ARG1)\nŠie moduliai yra per dideli saugoti dvejetainiu formatu. Jei norite, kad naudotojai, nežinantys bibliotekos slaptažodžio, galėtų vykdyti modulių makrokomandas, turite skaidyti šiuos modulius į smulkesnius. Ar toliau saugoti arba eksportuoti biblioteką?				20200411 15:09:53
 uui	source\ids.src	0	string	RID_UUI_ERRHDL	(ERRCODE_UUI_IO_BADCRC & ERRCODE_RES_MASK)			0	lt	Duomenys iš $(ARG1) turi neteisingą kontrolinę sumą.				20200411 15:09:53
 uui	source\ids.src	0	string	RID_UUI_ERRHDL	(ERRCODE_UUI_IO_CANTCREATE & ERRCODE_RES_MASK)			0	lt	Objekto $(ARG1) negalima sukurti kataloge $(ARG2).				20200411 15:09:53
 uui	source\ids.src	0	string	RID_UUI_ERRHDL	(ERRCODE_UUI_IO_CANTREAD & ERRCODE_RES_MASK)			0	lt	$(ARG1) duomenų skaityti nepavyko.				20200411 15:09:53
@@ -797,10 +797,10 @@ instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ER
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_128				0	lt	„Windows“ diegiklis negali naujinti „Windows“ sistemos apsaugotos bylos [2]. {{Paketo laida: [3], OS apsaugota laida: [4], SFP klaida: [5]}}				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_129				0	lt	Diegikliui reikalinga „Internet Information Server“ 4.0 ar paskesnė laida, kad būtų galima surinkti programinius IIS katalogus. Įsitikinkite, ar turite IIS 4.0 arba naujesnę laidą.				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_130				0	lt	Diegikliui reikalingos tvarkytojo teisės, kad būtų galima surinkti programinius IIS katalogus.				20200411 15:09:53
-instsetoo_native	inc_openoffice\windows\msi_languages\CustomAc.ulf	0	LngText	OOO_CUSTOMACTION_1				0	lt	Rasta naujesnė „[ProductName]“ laida. Norint diegti senesnę laidą, pirmiau reikia pašalinti naujesnę.				20200411 15:09:53
-instsetoo_native	inc_openoffice\windows\msi_languages\CustomAc.ulf	0	LngText	OOO_CUSTOMACTION_2				0	lt	Tokia pati programos laida jau įdiegta.				20200411 15:09:53
-instsetoo_native	inc_openoffice\windows\msi_languages\CustomAc.ulf	0	LngText	OOO_CUSTOMACTION_3				0	lt	Rasta senesnė „[ProductName]“ laida. Norint diegti naujesnę laidą, pirmiau reikia šalinti senesniąją.				20200411 15:09:53
-instsetoo_native	inc_openoffice\windows\msi_languages\CustomAc.ulf	0	LngText	OOO_CUSTOMACTION_4				0	lt	Prieš tęsdami stabdykite sparčiąją „[DEFINEDPRODUCT] [DEFINEDVERSION]“ ir „[DEFINEDPRODUCT] [DEFINEDVERSION]“ paleistį. Jeigu naudojatės ne vieno naudotojo sistema, kartu įsitikinkite, kad joks naudotojas šiuo metu nesinaudotų „[DEFINEDPRODUCT] [DEFINEDVERSION]“.				20200411 15:09:53
+instsetoo_native	inc_openoffice\windows\msi_languages\CustomAc.ulf	0	LngText	OOO_CUSTOMACTION_1				0	lt	Rasta naujesnė „[DEFINEDPRODUCT]“ laida. Norint diegti senesniąją, pirmiau šalintina naujesnioji.				20200411 15:09:53
+instsetoo_native	inc_openoffice\windows\msi_languages\CustomAc.ulf	0	LngText	OOO_CUSTOMACTION_2				0	lt	Tokia „[DEFINEDPRODUCT]“ laida jau įdiegta.				20200411 15:09:53
+instsetoo_native	inc_openoffice\windows\msi_languages\CustomAc.ulf	0	LngText	OOO_CUSTOMACTION_3				0	lt	Rasta senesnė „[DEFINEDPRODUCT]“ laida. Norint diegti naujesniąją, pirmiau šalintina senesnioji.				20200411 15:09:53
+instsetoo_native	inc_openoffice\windows\msi_languages\CustomAc.ulf	0	LngText	OOO_CUSTOMACTION_4				0	lt	Norėdami tęsdami, stabdykite „[DEFINEDPRODUCT]“ ir „[DEFINEDPRODUCT]“ sparčiąją paleistį. Jei jūsų sistema turi daugiau naudotojų, kartu įsitikinkite, kad nė vienas naudotojų nėra paleidęs „[DEFINEDPRODUCT]“.				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Property.ulf	0	LngText	OOO_ARPCOMMENTSTEMPLATE				0	lt	Pastaba programų pridėjimo ir šalinimo programėlėje				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Property.ulf	0	LngText	OOO_ARPCONTACTTEMPLATE				0	lt	Apache Software Foundation				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Property.ulf	0	LngText	OOO_ARPHELPLINKTEMPLATE				0	lt	https://www.openoffice.org				20200411 15:09:53
@@ -1000,7 +1000,7 @@ instsetoo_native	inc_openoffice\windows\msi_languages\Nsis.ulf	0	LngText	DirSubT
 instsetoo_native	inc_openoffice\windows\msi_languages\Nsis.ulf	0	LngText	SpaceRequired				0	lt	Reikalinga vietos: 				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Nsis.ulf	0	LngText	SpaceAvailable				0	lt	Laisvos vietos: 				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Nsis.ulf	0	LngText	MUI_TEXT_INSTALLING_TITLE				0	lt	Išpakuojama				20200411 15:09:53
-instsetoo_native	inc_openoffice\windows\msi_languages\Nsis.ulf	0	LngText	MUI_TEXT_INSTALLING_SUBTITLE				0	lt	Luktelėkite, kol bus išpakuotos diegimo bylos				20200411 15:09:53
+instsetoo_native	inc_openoffice\windows\msi_languages\Nsis.ulf	0	LngText	MUI_TEXT_INSTALLING_SUBTITLE				0	lt	Luktelėkite, kol bus išpakuotos diegimo bylos.				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Nsis.ulf	0	LngText	Extract				0	lt	Išskleisti: 				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Nsis.ulf	0	LngText	MUI_TEXT_ABORTWARNING				0	lt	Ar tikrai nutraukti ruošimąsi „%PRODUCTNAME %PRODUCTVERSION“ diegimui?				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Control.ulf	0	LngText	OOO_CONTROL_3				0	lt	Nutraukti				20200411 15:09:53
@@ -1213,7 +1213,7 @@ instsetoo_native	inc_openoffice\windows\msi_languages\Control.ulf	0	LngText	OOO_
 instsetoo_native	inc_openoffice\windows\msi_languages\Control.ulf	0	LngText	OOO_CONTROL_255				0	lt	Diegiami pagrindiniai sandai. Siūloma daugumai naudotojų.				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Control.ulf	0	LngText	OOO_CONTROL_256				0	lt	Leidžiama rinktis norimus diegti sandus ir jų diegimo vietą. Siūloma žinovams.				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Control.ulf	0	LngText	OOO_CONTROL_257				0	lt	Rinktis diegimo atmainą, atitinkančią poreikius.				20200411 15:09:53
-instsetoo_native	inc_openoffice\windows\msi_languages\Control.ulf	0	LngText	OOO_CONTROL_258				0	lt	Žymėti nustatymo atmainą: 				20200411 15:09:53
+instsetoo_native	inc_openoffice\windows\msi_languages\Control.ulf	0	LngText	OOO_CONTROL_258				0	lt	Žymėti nustatymo rūšį.				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Control.ulf	0	LngText	OOO_CONTROL_259				0	lt	{&MSSansBold8}Diegimo atmaina				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Control.ulf	0	LngText	OOO_CONTROL_260				0	lt	&Toliau >				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Control.ulf	0	LngText	OOO_CONTROL_262				0	lt	< &Atgal				20200411 15:09:53
@@ -1614,8 +1614,8 @@ readlicense_oo	docs\readme\readme.xrm	0	readmeitem	Welcome	Welcome			0	lt	„${P
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	LatestUpdates	LatestUpdates			0	lt	Žr. atnaujintą įvado bylą <a href="https://www.openoffice.org/welcome/readme.html">https://www.openoffice.org/welcome/readme.html</a>				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	A6	A6			0	lt	Šioje byloje pateikiama svarbi informacija apie programą. Prieš pradedant darbą, šią informaciją būtina atidžiai perskaityti.				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	A7	A7			0	lt	„Apache OpenOffice“ plėtojanti bendruomenė kviečia jus tapti nariu. Apsilankykite „${PRODUCTNAME}“ bendruomenės tinklavietėje adresu <a href="https://openoffice.apache.org">https://openoffice.apache.org</a>, kur rasite naudingos informacijos.				20200411 15:09:53
-readlicense_oo	docs\readme\readme.xrm	0	readmeitem	A9	A9			0	lt	Skaitykite toliau apie galimybę įsitraukti į „Apache OpenOffice“ projektą. 				20200411 15:09:53
-readlicense_oo	docs\readme\readme.xrm	0	readmeitem	A10	A10			0	lt	Ar tikrai „${PRODUCTNAME}“ naudotojams nemokamas? 				20200411 15:09:53
+readlicense_oo	docs\readme\readme.xrm	0	readmeitem	A9	A9			0	lt	Skaitykite toliau apie galimybę įsitraukti į „Apache OpenOffice“ projektą.				20200411 15:09:53
+readlicense_oo	docs\readme\readme.xrm	0	readmeitem	A10	A10			0	lt	Ar tikrai „${PRODUCTNAME}“ naudotojams nemokamas?				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	A11	A11			0	lt	Programa „${PRODUCTNAME}“ gali nemokamai naudotis visi. Šį „${PRODUCTNAME}“ egzempliorių galite diegti neribotame skaičiuje kompiuterių, naudodami įvairiais tikslais (įskaitant komercinį, vyriausybinį, viešojo administravimo ir šviečiamąjį naudojimą). Išsamiau žr. licencijos tekstą, pridėtą prie „${PRODUCTNAME}“ arba adresu <a href="https://www.openoffice.org/license.html">https://www.openoffice.org/license.html</a>				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	A12	A12			0	lt	Kodėl programa „${PRODUCTNAME}“ visiems naudotojams nemokama?				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	A13	A13			0	lt	Programa „${PRODUCTNAME}“ nemokamai galite naudotis todėl, kad tiek fiziniai, tiek juridiniai asmenys, vieni talkindami, kiti remdami, ją kūrė, plėtojo, bandė, vertė, aprašė, rėmė, reklamavo ir dar daugybe kitų būdų padėjo „${PRODUCTNAME}“ padaryti tuo, kuo programa šiandien yra – raštinei skirtų atvirojo kodo programų pirmūne visame pasaulyje.				20200411 15:09:53
@@ -1628,7 +1628,7 @@ readlicense_oo	docs\readme\readme.xrm	0	readmeitem	macxicpu	macxicpu			0	lt	„I
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	macxiRAM	macxiRAM			0	lt	512 MB RAM				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	macxHardDiksSpace	macxHardDiksSpace			0	lt	Iki 1,5 GB laisvos vietos standžiajame diske				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	macxivideo	macxivideo			0	lt	1024 x 768 grafinis įrenginys su 256 spalvomis (rekomenduojama didesnė skyra)				20200411 15:09:53
-readlicense_oo	docs\readme\readme.xrm	0	readmeitem	s2s3sdf2	s2s3sdf2			0	lt	„Microsoft Windows XP“, „Vista“, „Windows 7“, „Windows 8“ arba „Windows 10“				20200411 15:09:53
+readlicense_oo	docs\readme\readme.xrm	0	readmeitem	s2s3sdf2	s2s3sdf2			0	lt	„Microsoft Windows XP, Vista, 7, 8, 8.1, 10 arba 11“				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	utzu6	utzu6			0	lt	„Pentium III“ arba naujesnis procesorius				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	ghuj67	ghuj67			0	lt	256 MB RAM (rekomenduojama 512 MB RAM)				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	jzjtzu6	jzjtzu6			0	lt	Iki 1,5 GB laisvos vietos standžiajame diske				20200411 15:09:53
@@ -1679,7 +1679,7 @@ readlicense_oo	docs\readme\readme.xrm	0	readmeitem	gfh6w	gfh6w			0	lt	Bylų užs
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	pji76w	pji76w			0	lt	Įjungtas bylų užsklendimo programoje „${PRODUCTNAME}“ yra numatytas. Tinkle, kuriame naudojamas protokolas „Network File System“ (NFS), turi veikti NFS klientui skirta užsklendimo tarnyba. Bylų užsklendimą išjungsite, scenarijuje „<tt>soffice</tt>“ eilutę „<tt>export SAL_ENABLE_FILE_LOCKING</tt>“ pakeitę eilute „<tt># export SAL_ENABLE_FILE_LOCKING</tt>“. Išjungus bylų užsklendimą, dokumento rašymo teisę įgyja ne tik naudotojas, pirmą kartą atsivertęs dokumentą.				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	pji76wsdf	pji76wsdf			0	lt	Įspėjimas: įjungta bylų užsklendimo ypatybė gali sukelti nesklandumų, „Solaris 2.5.1“ ir „2.7“ naudojant kartu su „Linux NFS 2.0“. Jei sistemai tokie parametrai yra būdingi, labai patariame vengti bylų užsklendimo ypatybės. Priešingu atveju, atverčiant bylas iš įrengto NFS katalogo, „${PRODUCTNAME}“ užstrigs.				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	gfh6w1	gfh6w1			0	lt	Nesklandumai iš „${PRODUCTNAME}“ siunčiant dokumentus e. paštu				20200411 15:09:53
-readlicense_oo	docs\readme\readme.xrm	0	readmeitem	pji76w1	pji76w1			0	lt	Siunčiant dokumentą veiksmais „Byla > Siųsti > E. paštu...“ arba „Dokumentą kaip PDF priedą“ gali kilti nesklandumų (programos griūčių ir strigčių). Priežastis – sisteminė „Windows“ byla „Mapi“ (Messaging Application Programming Interface), kelianti nesklandumų kai kuriose bylų laidose. Deja, nesklandumai neapsiriboja kuria nors viena laida. Išsamiau apie „mapi dll“ žr. „Microsoft“ žinyną adresu <a href="https://www.microsoft.com">https://www.microsoft.com</a>				20200411 15:09:53
+readlicense_oo	docs\readme\readme.xrm	0	readmeitem	pji76w1	pji76w1			0	lt	Siunčiant dokumentą veiksmais „Byla > Siųsti > E. paštu...“ arba „Dokumentą kaip PDF priedą“ gali kilti nesklandumų (programos griūčių ir strigčių). Priežastis – sisteminė „Windows“ byla „Mapi“ (Messaging Application Programming Interface), kelianti nesklandumų kai kuriose bylų laidose. Deja, nesklandumai neapsiriboja kuria nors viena laida. Išsamiau apie „mapi dll“ žr. „Microsoft“ žinyną adresu <a href="https://www.microsoft.com">https://www.microsoft.com</a>.				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	aw22	aw22			0	lt	Svarbios pritaikymo neįgaliesiems pastabos				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	access7	access7			0	lt	Išsamiau apie „${PRODUCTNAME}“ pritaikymo neįgaliesiems ypatybes žr. adresu <a href="https://www.openoffice.org/access/">https://www.openoffice.org/access/</a>				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	support	support			0	lt	Pagalba naudotojui				20200411 15:09:53
@@ -1689,7 +1689,7 @@ readlicense_oo	docs\readme\readme.xrm	0	readmeitem	reportbugs	reportbugs			0	lt	
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	reportbugs1	reportbugs1			0	lt	„${PRODUCTNAME}“ tinklalapis globoja <a href="https://issues.apache.org/ooo/">„BugZilla“</a>, mūsų priemonę riktams ir nesklandumams registruoti, sekti, spręsti. Raginame programos naudotojus pranešti apie nesklandumus, patiriamus savo platformoje. Greiti pranešimai apie nesklandumus – vienas svarbiausių būdų, kuriuo naudotojų bendruomenė talkina, plėtojant ir tobulinant programų rinkinį.				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	gettinginvolved1	gettinginvolved1			0	lt	Dalyvavimas				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	gettinginvolved2	gettinginvolved2			0	lt	Jūsų aktyvus dalyvavimas, plėtojant šį svarbų atvirojo kodo projektą, „${PRODUCTNAME}“ bendruomenei būtų labai naudingas.				20200411 15:09:53
-readlicense_oo	docs\readme\readme.xrm	0	readmeitem	gettingimvolved3	gettingimvolved3			0	lt	Naudodami programą, vertingai prisidėjote prie programų rinkinio plėtojimo. Raginame dar aktyviau dalyvauti, tampant ilgalaikiu bendruomenės talkininku. Kviečiame registruotis naudotojų  <a href="https://openoffice.apache.org/get-involved.html">puslapyje</a>.				20200411 15:09:53
+readlicense_oo	docs\readme\readme.xrm	0	readmeitem	gettingimvolved3	gettingimvolved3			0	lt	Naudodami programą, vertingai prisidėjote prie programų rinkinio plėtojimo. Raginame dar aktyviau dalyvauti, tampant ilgalaikiu bendruomenės talkininku. Kviečiame registruotis naudotojų <a href="https://openoffice.apache.org/get-involved.html">puslapyje</a>.				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	howtostart	howtostart			0	lt	Nuo ko pradėti				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	howtostart1	howtostart1			0	lt	Geriausiai pradėti, prenumeruojant vieną ar daugiau e. pašto grupių, kurį laiką ramiai stebėdami įvykius, o tada e. pašto archyvuose iš lėto susipažinti su gausybe temų, aptartų nuo 2000 m. spalio mėn., kai pirmąkart buvo išleistas pirminis programos „${PRODUCTNAME}“ tekstas. Apsipratę, išsiųskite e. laišką su asmeniniu prisistatymu ir tuojau pat nerkite į veiklą.				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	subscribe	subscribe			0	lt	Prenumeruoti				20200411 15:09:53
@@ -3928,7 +3928,7 @@ svx	source\svdraw\svdstr.src	0	string	STR_ObjNameSingulScene3d				0	lt	Trimatis 
 svx	source\svdraw\svdstr.src	0	string	STR_ObjNamePluralScene3d				0	lt	Trimačiai vaizdai				20200411 15:09:53
 svx	source\svdraw\svdstr.src	0	string	STR_ObjNameSingulSphere3d				0	lt	rutulys				20200411 15:09:53
 svx	source\svdraw\svdstr.src	0	string	STR_ObjNamePluralSphere3d				0	lt	rutuliai				20200411 15:09:53
-svx	source\svdraw\svdstr.src	0	string	STR_EditWithCopy				0	lt	su kopija				20200411 15:09:53
+svx	source\svdraw\svdstr.src	0	string	STR_EditWithCopy				0	lt	 su kopija				20200411 15:09:53
 svx	source\svdraw\svdstr.src	0	string	STR_EditPosSize				0	lt	Nustatyti %1 padėtį ir dydį				20200411 15:09:53
 svx	source\svdraw\svdstr.src	0	string	STR_EditDelete				0	lt	Trinti %1				20200411 15:09:53
 svx	source\svdraw\svdstr.src	0	string	STR_EditMovToTop				0	lt	Kelti %1 priekio link				20200411 15:09:53
@@ -5505,7 +5505,7 @@ sw	source\ui\app\error.src	0	string	RID_SW_ERRHDL	ERR_CODE ( ERRCODE_CLASS_NONE 
 sw	source\ui\app\error.src	0	string	RID_SW_ERRHDL	ERR_CODE ( ERRCODE_CLASS_NONE , ERR_TBLINSCOL_ERROR )			0	lt	Daugiau stulpelių terpti negalima.				20200411 15:09:53
 sw	source\ui\app\error.src	0	string	RID_SW_ERRHDL	ERR_CODE ( ERRCODE_CLASS_NONE , ERR_TBLDDECHG_ERROR )			0	lt	Susietos lentelės sąrangos keisti negalima.				20200411 15:09:53
 sw	source\ui\app\error.src	0	string	RID_SW_ERRHDL	WARN_CODE ( ERRCODE_CLASS_READ , WARN_SWG_NO_DRAWINGS )			0	lt	Nepavyko perskaityti brėžinių.				20200411 15:09:53
-sw	source\ui\app\error.src	0	string	RID_SW_ERRHDL	WARN_CODE ( ERRCODE_CLASS_READ , WARN_WW6_FASTSAVE_ERR )			0	lt	Ši byla įrašyta naudojant „WinWord“ greitojo įrašymo veikseną. Atžymėkite nuostatą „Leisti greitai įrašyti“ („Allow fast saves“) „Word“ programoje ir įrašykite bylą iš naujo.				20200411 15:09:53
+sw	source\ui\app\error.src	0	string	RID_SW_ERRHDL	WARN_CODE ( ERRCODE_CLASS_READ , WARN_WW6_FASTSAVE_ERR )			0	lt	Ši byla saugoma, pasitelkus „Word“ greitojo saugojimo veikseną. Atžymėkite nuostatą „Leisti greitai saugoti“ programoje „Word“ ir saugokite bylą iš naujo.				20200411 15:09:53
 sw	source\ui\app\error.src	0	string	RID_SW_ERRHDL	WARN_CODE ( ERRCODE_CLASS_READ , WARN_SWG_FEATURES_LOST )			0	lt	Nepavyko perskaityti visų požymių.				20200411 15:09:53
 sw	source\ui\app\error.src	0	string	RID_SW_ERRHDL	WARN_CODE ( ERRCODE_CLASS_WRITE , WARN_SWG_FEATURES_LOST )			0	lt	Nepavyko įrašyti visų požymių.				20200411 15:09:53
 sw	source\ui\app\error.src	0	string	RID_SW_ERRHDL	WARN_CODE ( ERRCODE_CLASS_READ , WARN_SWG_OLE )			0	lt	Kai kuriuos OLE objektus pavyko įkelti tik kaip piešinius.				20200411 15:09:53
@@ -12055,7 +12055,7 @@ swext	mediawiki\help\wikiaccount.xhp	0	help	par_id7631458				0	lt	\<ahelp hid=\"
 swext	mediawiki\help\wikiaccount.xhp	0	help	par_id7862483				0	lt	\<ahelp hid=\".\" visibility=\"hidden\"\>Įveskite naudotojo vardą „MediaWiki“ tarnybinėje stotyje. Palikite eilutę tuščią, jei jungiatės anonimu.\</ahelp\>				20200411 15:09:53
 swext	mediawiki\help\wikiaccount.xhp	0	help	par_id1113010				0	lt	\<ahelp hid=\".\" visibility=\"hidden\"\>Įveskite slaptažodį „MediaWiki“ tarnybinėje stotyje. Palikite eilutę tuščią, jei jungiatės anonimu.\</ahelp\>				20200411 15:09:53
 swext	mediawiki\help\wikiaccount.xhp	0	help	par_id656758				0	lt	\<ahelp hid=\".\" visibility=\"hidden\"\>Įjungę, saugosite slaptažodį tarp seansų. Turi būti įjungtas bendrasis slaptažodis, žr. \<item type=\"menuitem\"\>„Priemones > Nuostatas > „%PRODUCTNAME“ > Nuostatas“\</item\>.\</ahelp\>				20200411 15:09:53
-swext	mediawiki\help\wikiaccount.xhp	0	help	par_id3112582				0	lt	Įveskite internetinį vikio tarnybinės stoties adresą pagal formatą http://wiki.services.openoffice.org/wiki arba kopijuokite URL iš saityno naršyklės.				20200411 15:09:53
+swext	mediawiki\help\wikiaccount.xhp	0	help	par_id3112582				0	lt	Įveskite internetinį vikio tarnybinės stoties adresą pagal formatą https://wiki.openoffice.org/wiki arba kopijuokite URL iš saityno naršyklės.				20200411 15:09:53
 swext	mediawiki\help\wikiaccount.xhp	0	help	par_id628070				0	lt	Jei vikis leidžia jungtis anonimu, paskyros teksto langelį galite palikti tuščią. Antraip įveskite naudotojo vardą ir slaptažodį.				20200411 15:09:53
 swext	mediawiki\help\wikiaccount.xhp	0	help	par_id9046601				0	lt	Dialogo „Priemonės > Nuostatos > „%PRODUCTNAME“ kortelėje „Saugumas“ įjungus bendrojo slaptažodžio ypatybę, programa galės saugoti slaptažodį ir, esant reikalui, savaime įvesti duomenis. Pažymėję langelį „Saugoti slaptažodį“, saugosite slaptažodį.				20200411 15:09:53
 swext	mediawiki\src\registry\data\org\openoffice\Office\OptionsDialog.xcu	0	value	.OptionsDialog.Nodes.Internet.Leaves.com.sun.star.wiki.options	Label			0	lt	„MediaWiki“				20200411 15:09:53
@@ -15149,7 +15149,7 @@ officecfg	registry\data\org\openoffice\Office\UI\GenericCommands.xcu	0	value	..G
 officecfg	registry\data\org\openoffice\Office\UI\GenericCommands.xcu	0	value	..GenericCommands.UserInterface.Commands..uno:FontWork	Label			0	lt	Pieštinis šriftas				20200411 15:09:53
 officecfg	registry\data\org\openoffice\Office\UI\GenericCommands.xcu	0	value	..GenericCommands.UserInterface.Commands..uno:FontworkAlignmentFloater	Label			0	lt	Pieštinio šrifto lygiuotė				20200411 15:09:53
 officecfg	registry\data\org\openoffice\Office\UI\GenericCommands.xcu	0	value	..GenericCommands.UserInterface.Commands..uno:FontworkCharacterSpacingFloater	Label			0	lt	Pieštinio šrifto rašmenų tarpas				20200411 15:09:53
-officecfg	registry\data\org\openoffice\Office\UI\GenericCommands.xcu	0	value	..GenericCommands.UserInterface.Commands..uno:FontworkGalleryFloater	Label			0	lt	Pieštinių šriftų galerija				20200411 15:09:53
+officecfg	registry\data\org\openoffice\Office\UI\GenericCommands.xcu	0	value	..GenericCommands.UserInterface.Commands..uno:FontworkGalleryFloater	Label			0	lt	Pieštinių šriftų galerija…				20200411 15:09:53
 officecfg	registry\data\org\openoffice\Office\UI\GenericCommands.xcu	0	value	..GenericCommands.UserInterface.Commands..uno:FontworkSameLetterHeights	Label			0	lt	Vienodo aukščio pieštinis šriftas				20200411 15:09:53
 officecfg	registry\data\org\openoffice\Office\UI\GenericCommands.xcu	0	value	..GenericCommands.UserInterface.Commands..uno:FontworkShapeType	Label			0	lt	Pieštinio šrifto pavidalas				20200411 15:09:53
 officecfg	registry\data\org\openoffice\Office\UI\GenericCommands.xcu	0	value	..GenericCommands.UserInterface.Commands..uno:FontworkShapeType.fontwork-arch-down-curve	Label			0	lt	Lankas žemyn (kreivė)				20200411 15:09:53
@@ -19527,8 +19527,8 @@ sd	source\ui\dlg\dlgass.src	0	fixedtext	DLG_ASS	FT_PAGE4_ASKTOPIC			248	lt	Kokia
 sd	source\ui\dlg\dlgass.src	0	fixedtext	DLG_ASS	FT_PAGE4_ASKINFORMATION			248	lt	Kokios toliau dėstomos mintys?				20200411 15:09:53
 sd	source\ui\dlg\dlgass.src	0	fixedtext	DLG_ASS	FT_PAGE5_PAGELIST			132	lt	Rinktis puslapius				20200411 15:09:53
 sd	source\ui\dlg\dlgass.src	0	checkbox	DLG_ASS	CB_PAGE5_SUMMARY			132	lt	Kurti santrauką				20200411 15:09:53
-sd	source\ui\dlg\dlgass.src	0	pushbutton	DLG_ASS	BUT_LAST			50	lt	<< Grįžti				20200411 15:09:53
-sd	source\ui\dlg\dlgass.src	0	pushbutton	DLG_ASS	BUT_NEXT			50	lt	Tęsti >>				20200411 15:09:53
+sd	source\ui\dlg\dlgass.src	0	pushbutton	DLG_ASS	BUT_LAST			50	lt	< Grįžti				20200411 15:09:53
+sd	source\ui\dlg\dlgass.src	0	pushbutton	DLG_ASS	BUT_NEXT			50	lt	Tęsti >				20200411 15:09:53
 sd	source\ui\dlg\dlgass.src	0	okbutton	DLG_ASS	BUT_FINISH			50	lt	Kurti				20200411 15:09:53
 sd	source\ui\dlg\dlgass.src	0	string	DLG_ASS	STR_OPEN			50	lt	Atversti				20200411 15:09:53
 sd	source\ui\dlg\dlgass.src	0	string	DLG_ASS	STR_CREATE			50	lt	Kurti				20200411 15:09:53
@@ -19842,8 +19842,8 @@ sd	source\filter\html\pubdlg.src	0	pushbutton	DLG_PUBLISHING	PAGE6_LINK			72	lt	
 sd	source\filter\html\pubdlg.src	0	pushbutton	DLG_PUBLISHING	PAGE6_ALINK			72	lt	Veikiantis saitas				20200411 15:09:53
 sd	source\filter\html\pubdlg.src	0	pushbutton	DLG_PUBLISHING	PAGE6_VLINK			72	lt	Lankytas saitas				20200411 15:09:53
 sd	source\filter\html\pubdlg.src	0	pushbutton	DLG_PUBLISHING	PAGE6_BACK			60	lt	Fonas				20200411 15:09:53
-sd	source\filter\html\pubdlg.src	0	pushbutton	DLG_PUBLISHING	BUT_LAST			50	lt	<< Grįžti				20200411 15:09:53
-sd	source\filter\html\pubdlg.src	0	pushbutton	DLG_PUBLISHING	BUT_NEXT			50	lt	Tęsti >>				20200411 15:09:53
+sd	source\filter\html\pubdlg.src	0	pushbutton	DLG_PUBLISHING	BUT_LAST			50	lt	< Pirmiau				20200411 15:09:53
+sd	source\filter\html\pubdlg.src	0	pushbutton	DLG_PUBLISHING	BUT_NEXT			50	lt	Paskiau >				20200411 15:09:53
 sd	source\filter\html\pubdlg.src	0	okbutton	DLG_PUBLISHING	BUT_FINISH			50	lt	Kurti				20200411 15:09:53
 sd	source\filter\html\pubdlg.src	0	modaldialog	DLG_PUBLISHING				272	lt	HTML eksportavimas				20200411 15:09:53
 sd	source\filter\html\pubdlg.src	0	okbutton	DLG_DESIGNNAME	BTN_SAVE			50	lt	Saugoti				20200411 15:09:53
@@ -69041,7 +69041,7 @@ cui	source\dialogs\about.src	0	pushbutton	RID_DEFAULTABOUT	RID_CUI_ABOUT_BTN_REA
 cui	source\dialogs\about.src	0	string	RID_DEFAULTABOUT	RID_CUI_ABOUT_STR_COPYRIGHT_VENDOR			0	lt	%OOOVENDOR				20200411 15:09:53
 cui	source\dialogs\about.src	0	string	RID_DEFAULTABOUT	RID_CUI_ABOUT_STR_CREATED			0	lt	Programinę įrangą kūrė „Apache OpenOffice“ bendruomenė.				20200411 15:09:53
 cui	source\dialogs\about.src	0	string	RID_DEFAULTABOUT	RID_CUI_ABOUT_STR_CREATED_VENDOR			0	lt	Programinę įrangą kūrė %OOOVENDOR pagal „Apache OpenOffice“.				20200411 15:09:53
-cui	source\dialogs\about.src	0	string	RID_DEFAULTABOUT	RID_CUI_ABOUT_STR_ACKNOWLEDGE			0	lt	„Apache OpenOffice“ bendruomenė dėkoja visiems talkinusiems, ypač tiems, kurie minimi čia:				20200411 15:09:53
+cui	source\dialogs\about.src	0	string	RID_DEFAULTABOUT	RID_CUI_ABOUT_STR_ACKNOWLEDGE			0	lt	„Apache OpenOffice“ bendruomenė dėkoja visiems talkinusiems, ypač tiems, kurie minimi				20200411 15:09:53
 cui	source\dialogs\about.src	0	modaldialog	RID_DEFAULTABOUT				200	lt	Apie „%FULLPRODUCTNAME“				20200411 15:09:53
 cui	source\dialogs\about.src	0	pageitem	RID_CUI_README_DLG.RID_CUI_README_TBCTL	RID_CUI_READMEPAGE			0	lt	Įvadas				20200411 15:09:53
 cui	source\dialogs\about.src	0	pageitem	RID_CUI_README_DLG.RID_CUI_README_TBCTL	RID_CUI_LICENSEPAGE			0	lt	Licencija				20200411 15:09:53
@@ -69210,7 +69210,7 @@ cui	source\dialogs\grfflt.src	0	modaldialog	RID_SVX_GRFFILTER_DLG_EMBOSS		CMD_SI
 cui	source\dialogs\thesdlg.src	0	fixedtext	RID_SVXDLG_THESAURUS	FT_WORD			143	lt	Esamas žodis				20200411 15:09:53
 cui	source\dialogs\thesdlg.src	0	menubutton	RID_SVXDLG_THESAURUS	MB_LANGUAGE			60	lt	Kalba				20200411 15:09:53
 cui	source\dialogs\thesdlg.src	0	fixedtext	RID_SVXDLG_THESAURUS	FT_THES_ALTERNATIVES			255	lt	Pakaitalai				20200411 15:09:53
-cui	source\dialogs\thesdlg.src	0	fixedtext	RID_SVXDLG_THESAURUS	FT_REPL			255	lt	Kuo pakeisti:				20200411 15:09:53
+cui	source\dialogs\thesdlg.src	0	fixedtext	RID_SVXDLG_THESAURUS	FT_REPL			255	lt	Pakeisti				20200411 15:09:53
 cui	source\dialogs\thesdlg.src	0	okbutton	RID_SVXDLG_THESAURUS	BTN_THES_OK			60	lt	Pakeisti				20200411 15:09:53
 cui	source\dialogs\thesdlg.src	0	string	RID_SVXDLG_THESAURUS	STR_ERR_TEXTNOTFOUND			60	lt	Pakaitalų nerasta.				20200411 15:09:53
 cui	source\dialogs\thesdlg.src	0	modaldialog	RID_SVXDLG_THESAURUS		CMD_SID_THESAURUS		235	lt	Tezauras				20200411 15:09:53
@@ -69438,8 +69438,8 @@ cui	source\dialogs\insrc.src	0	radiobutton	DLG_INS_ROW_COL	CB_POS_AFTER			56	lt	
 cui	source\dialogs\insrc.src	0	fixedline	DLG_INS_ROW_COL	FL_INS			68	lt	Terpti				20200411 15:09:53
 cui	source\dialogs\insrc.src	0	fixedline	DLG_INS_ROW_COL	FL_POS			68	lt	Padėtis				20200411 15:09:53
 cui	source\dialogs\insrc.src	0	fixedtext	DLG_INS_ROW_COL	FT_COUNT			30	lt	Skaičius				20200411 15:09:53
-cui	source\dialogs\insrc.src	0	string	DLG_INS_ROW_COL	STR_ROW			30	lt	 eilučių				20200411 15:09:53
-cui	source\dialogs\insrc.src	0	string	DLG_INS_ROW_COL	STR_COL			30	lt	 stulpelių				20200411 15:09:53
+cui	source\dialogs\insrc.src	0	string	DLG_INS_ROW_COL	STR_ROW			30	lt	Terpti eilutes				20200411 15:09:53
+cui	source\dialogs\insrc.src	0	string	DLG_INS_ROW_COL	STR_COL			30	lt	Terpti stulpelius				20200411 15:09:53
 cui	source\dialogs\insrc.src	0	modaldialog	DLG_INS_ROW_COL				136	lt	Terpti				20200411 15:09:53
 cui	source\dialogs\passwdomdlg.src	0	fixedline	RID_DLG_PASSWORD_TO_OPEN_MODIFY	FL_FILE_ENCRYPTION			165	lt	Bylos šifravimo slaptažodis				20200411 15:09:53
 cui	source\dialogs\passwdomdlg.src	0	fixedtext	RID_DLG_PASSWORD_TO_OPEN_MODIFY	FT_PASSWD_TO_OPEN			159	lt	Norėdami atversti, įveskite slaptažodį				20200411 15:09:53
@@ -69457,7 +69457,7 @@ cui	source\dialogs\passwdomdlg.src	0	string	RID_DLG_PASSWORD_TO_OPEN_MODIFY	STR_
 cui	source\dialogs\passwdomdlg.src	0	string	RID_DLG_PASSWORD_TO_OPEN_MODIFY	STR_INVALID_STATE_FOR_OK_BUTTON			159	lt	Įvedę slaptažodį, galėsite atversti ir keisti, o pažymėję nuostatą „Atversti tik skaitymui“, galėsite tęsti.				20200411 15:09:53
 cui	source\dialogs\passwdomdlg.src	0	string	RID_DLG_PASSWORD_TO_OPEN_MODIFY	STR_INVALID_STATE_FOR_OK_BUTTON_V2			159	lt	Nustatykite slaptažodį, įvesdami tą patį slaptažodį abiejuose langeliuose.				20200411 15:09:53
 cui	source\dialogs\passwdomdlg.src	0	modaldialog	RID_DLG_PASSWORD_TO_OPEN_MODIFY		HID_DLG_PASSWORD_TO_OPEN_MODIFY		171	lt	Nustatyti slaptažodį				20200411 15:09:53
-cui	source\dialogs\fmsearch.src	0	fixedline	RID_SVXDLG_SEARCHFORM	FL_SEARCHFOR			232	lt	Ieškoti:				20200411 15:09:53
+cui	source\dialogs\fmsearch.src	0	fixedline	RID_SVXDLG_SEARCHFORM	FL_SEARCHFOR			232	lt	Ieškoti				20200411 15:09:53
 cui	source\dialogs\fmsearch.src	0	radiobutton	RID_SVXDLG_SEARCHFORM	RB_SEARCHFORTEXT			50	lt	Tekstas				20200411 15:09:53
 cui	source\dialogs\fmsearch.src	0	radiobutton	RID_SVXDLG_SEARCHFORM	RB_SEARCHFORNULL			207	lt	Tuščias laukelis				20200411 15:09:53
 cui	source\dialogs\fmsearch.src	0	radiobutton	RID_SVXDLG_SEARCHFORM	RB_SEARCHFORNOTNULL			207	lt	Netuščias laukelis				20200411 15:09:53
@@ -69799,9 +69799,9 @@ cui	source\options\optmemory.src	0	fixedtext	OFA_TP_MEMORY	FT_GRAPHICOBJECTTIME	
 cui	source\options\optmemory.src	0	fixedtext	OFA_TP_MEMORY	FT_GRAPHICOBJECTTIME_UNIT			0	lt	vv:mm				20200411 15:09:53
 cui	source\options\optmemory.src	0	fixedline	OFA_TP_MEMORY	GB_OLECACHE			0	lt	Podėlis įterptiems objektams				20200411 15:09:53
 cui	source\options\optmemory.src	0	fixedtext	OFA_TP_MEMORY	FT_OLECACHE			0	lt	Objektų skaičius				20200411 15:09:53
-cui	source\options\optmemory.src	0	fixedline	OFA_TP_MEMORY	FL_QUICKLAUNCH			0	lt	„%PRODUCTNAME“ spartusis paleidimas				20200411 15:09:53
+cui	source\options\optmemory.src	0	fixedline	OFA_TP_MEMORY	FL_QUICKLAUNCH			0	lt	„%PRODUCTNAME“ sparčioji paleistis				20200411 15:09:53
 cui	source\options\optmemory.src	0	checkbox	OFA_TP_MEMORY	CB_QUICKLAUNCH			0	lt	Įkelti „%PRODUCTNAME“ paleidžiant operacinę sistemą				20200411 15:09:53
-cui	source\options\optmemory.src	0	string	OFA_TP_MEMORY	STR_QUICKLAUNCH_UNX			0	lt	Įjungti spartųjį paleidimą sistemos juostoje				20200411 15:09:53
+cui	source\options\optmemory.src	0	string	OFA_TP_MEMORY	STR_QUICKLAUNCH_UNX			0	lt	Įjungti sparčiąją paleistį sistemos juostoje				20200411 15:09:53
 cui	source\options\optlingu.src	0	fixedline	RID_SVXDLG_EDIT_MODULES	FL_EDIT_MODULES_OPTIONS			240	lt	Nuostatos				20200411 15:09:53
 cui	source\options\optlingu.src	0	fixedtext	RID_SVXDLG_EDIT_MODULES	FT_EDIT_MODULES_LANGUAGE			68	lt	Kalba				20200411 15:09:53
 cui	source\options\optlingu.src	0	pushbutton	RID_SVXDLG_EDIT_MODULES	PB_EDIT_MODULES_PRIO_UP			0	lt	Aukštyn				20200411 15:09:53
@@ -70435,7 +70435,7 @@ cui	source\tabpages\measure.src	0	fixedtext	RID_SVXPAGE_MEASURE	FT_POSITION			11
 cui	source\tabpages\measure.src	0	tristatebox	RID_SVXPAGE_MEASURE	TSB_AUTOPOSV			101	lt	Savaime stačiai				20200411 15:09:53
 cui	source\tabpages\measure.src	0	tristatebox	RID_SVXPAGE_MEASURE	TSB_AUTOPOSH			101	lt	Savaime gulsčiai				20200411 15:09:53
 cui	source\tabpages\measure.src	0	tristatebox	RID_SVXPAGE_MEASURE	TSB_PARALLEL			110	lt	Lygiagrečiai linijos				20200411 15:09:53
-cui	source\tabpages\measure.src	0	tristatebox	RID_SVXPAGE_MEASURE	TSB_SHOW_UNIT			64	lt	Rodyti matavimo vienetus				20200411 15:09:53
+cui	source\tabpages\measure.src	0	tristatebox	RID_SVXPAGE_MEASURE	TSB_SHOW_UNIT			64	lt	Rodyti matavimo vienetą				20200411 15:09:53
 cui	source\tabpages\measure.src	0	string	RID_SVXPAGE_MEASURE	STR_MEASURE_AUTOMATIC			248	lt	Savaime				20200411 15:09:53
 cui	source\tabpages\measure.src	0	tabpage	RID_SVXPAGE_MEASURE		HID_PAGE_MEASURE		260	lt	Matavimas				20200411 15:09:53
 cui	source\tabpages\tabline.src	0	fixedline	RID_SVXPAGE_LINE	FL_LINE			112	lt	Linijų savybės				20200411 15:09:53
@@ -70807,12 +70807,12 @@ cui	source\tabpages\numpages.src	0	fixedtext	RID_SVXPAGE_PICK_BMP	FT_ERROR			242
 cui	source\tabpages\numpages.src	0	fixedtext	RID_SVXPAGE_NUM_OPTIONS	FT_LEVEL			50	lt	Lygis				20200411 15:09:53
 cui	source\tabpages\numpages.src	0	fixedline	RID_SVXPAGE_NUM_OPTIONS	FL_FORMAT			248	lt	Formatas				20200411 15:09:53
 cui	source\tabpages\numpages.src	0	fixedtext	RID_SVXPAGE_NUM_OPTIONS	FT_FMT			50	lt	Numeravimas				20200411 15:09:53
-cui	source\tabpages\numpages.src	0	stringlist	RID_SVXPAGE_NUM_OPTIONS.LB_FMT	1			0	lt	1, 2, 3, …				20200411 15:09:53
-cui	source\tabpages\numpages.src	0	stringlist	RID_SVXPAGE_NUM_OPTIONS.LB_FMT	2			0	lt	A, B, C, …				20200411 15:09:53
+cui	source\tabpages\numpages.src	0	stringlist	RID_SVXPAGE_NUM_OPTIONS.LB_FMT	1			0	lt	1, 2, 3, … 				20200411 15:09:53
+cui	source\tabpages\numpages.src	0	stringlist	RID_SVXPAGE_NUM_OPTIONS.LB_FMT	2			0	lt	A, B, C, … 				20200411 15:09:53
 cui	source\tabpages\numpages.src	0	stringlist	RID_SVXPAGE_NUM_OPTIONS.LB_FMT	3			0	lt	a, b, c, …				20200411 15:09:53
-cui	source\tabpages\numpages.src	0	stringlist	RID_SVXPAGE_NUM_OPTIONS.LB_FMT	4			0	lt	I, II, III, …				20200411 15:09:53
-cui	source\tabpages\numpages.src	0	stringlist	RID_SVXPAGE_NUM_OPTIONS.LB_FMT	5			0	lt	i, ii, iii, …				20200411 15:09:53
-cui	source\tabpages\numpages.src	0	stringlist	RID_SVXPAGE_NUM_OPTIONS.LB_FMT	6			0	lt	A, .., AA, .., AAA, …				20200411 15:09:53
+cui	source\tabpages\numpages.src	0	stringlist	RID_SVXPAGE_NUM_OPTIONS.LB_FMT	4			0	lt	I, II, III, … 				20200411 15:09:53
+cui	source\tabpages\numpages.src	0	stringlist	RID_SVXPAGE_NUM_OPTIONS.LB_FMT	5			0	lt	i, ii, iii, … 				20200411 15:09:53
+cui	source\tabpages\numpages.src	0	stringlist	RID_SVXPAGE_NUM_OPTIONS.LB_FMT	6			0	lt	A, .., AA, .., AAA, … 				20200411 15:09:53
 cui	source\tabpages\numpages.src	0	stringlist	RID_SVXPAGE_NUM_OPTIONS.LB_FMT	7			0	lt	a, .., aa, .., aaa, …				20200411 15:09:53
 cui	source\tabpages\numpages.src	0	stringlist	RID_SVXPAGE_NUM_OPTIONS.LB_FMT	8			0	lt	Ženkleliai				20200411 15:09:53
 cui	source\tabpages\numpages.src	0	stringlist	RID_SVXPAGE_NUM_OPTIONS.LB_FMT	9			0	lt	Piešiniai				20200411 15:09:53
@@ -72201,7 +72201,7 @@ dbaccess	source\ui\dlg\dbadminsetup.src	0	fixedtext	PAGE_DBWIZARD_AUTHENTIFICATI
 dbaccess	source\ui\dlg\dbadminsetup.src	0	fixedtext	PAGE_DBWIZARD_AUTHENTIFICATION	FT_GENERALUSERNAME			0	lt	Naudotojo vardas				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadminsetup.src	0	checkbox	PAGE_DBWIZARD_AUTHENTIFICATION	CB_GENERALPASSWORDREQUIRED	HID_PAGE_DBWIZARD_AUTHENTIFICATION_CB_GENERALPASSWORDREQUIRED		93	lt	Reikalingas slaptažodis				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadminsetup.src	0	pushbutton	PAGE_DBWIZARD_AUTHENTIFICATION	PB_TESTCONNECTION	HID_PAGE_DBWIZARD_AUTHENTIFICATION_PB_TESTCONNECTION		0	lt	Tikrinti ryšį				20200411 15:09:53
-dbaccess	source\ui\dlg\dbadminsetup.src	0	fixedtext	PAGE_DBWIZARD_FINAL	FT_FINALHEADER			0	lt	Ką daryti, įrašius duomenyną?				20200411 15:09:53
+dbaccess	source\ui\dlg\dbadminsetup.src	0	fixedtext	PAGE_DBWIZARD_FINAL	FT_FINALHEADER			0	lt	Spręsti, ką daryti, įrašius duomenyną				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadminsetup.src	0	fixedtext	PAGE_DBWIZARD_FINAL	FT_FINALHELPTEXT			0	lt	Ar registruoti duomenyną programoje „%PRODUCTNAME“?				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadminsetup.src	0	radiobutton	PAGE_DBWIZARD_FINAL	RB_REGISTERDATASOURCE	HID_PAGE_DBWIZARD_FINAL_RB_REGISTERDATASOURCE		205	lt	Taip, registruoti				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadminsetup.src	0	radiobutton	PAGE_DBWIZARD_FINAL	RB_DONTREGISTERDATASOURCE	HID_PAGE_DBWIZARD_FINAL_RB_DONTREGISTERDATASOURCE		208	lt	Ne, neregistruoti				20200411 15:09:53
@@ -72240,7 +72240,7 @@ dbaccess	source\ui\dlg\dbadminsetup.src	0	string	PAGE_DBWIZARD_ORACLE	STR_ORACLE
 dbaccess	source\ui\dlg\dbadminsetup.src	0	string	PAGE_DBWIZARD_ORACLE	STR_ORACLE_HELPTEXT			212	lt	Įvedę reikiamą informaciją, prisijungsite prie „Oracle“ duomenyno. Jūsų Įsidėmėtina, kad jūsų sistemoje įdiegtina ir programoje „%PRODUCTNAME“ registruotina JDBC tvarkyklių klasė.\nJei nesuprantate nuostatų, kreipkitės į sistemos tvarkytoją.				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadminsetup.src	0	string	PAGE_DBWIZARD_SPREADSHEET	STR_SPREADSHEET_HEADERTEXT			212	lt	Nustatyti ryšį su skaičiuotėmis				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadminsetup.src	0	string	PAGE_DBWIZARD_SPREADSHEET	STR_SPREADSHEET_HELPTEXT			212	lt	Spustelėję „Naršyti…“, pasirinksite „%PRODUCTNAME“ skaičiuotę arba „Microsoft Excel“ dokumentą.\nProgramoje „%PRODUCTNAME“ byla atsivers tik skaitymui.				20200411 15:09:53
-dbaccess	source\ui\dlg\dbadminsetup.src	0	string	PAGE_DBWIZARD_SPREADSHEET	STR_SPREADSHEETPATH			212	lt	Vieta ir bylos pavadinimas:				20200411 15:09:53
+dbaccess	source\ui\dlg\dbadminsetup.src	0	string	PAGE_DBWIZARD_SPREADSHEET	STR_SPREADSHEETPATH			212	lt	Vieta ir bylos pavadinimas				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadminsetup.src	0	checkbox	PAGE_DBWIZARD_SPREADSHEET	CB_SPREADSHEETPASSWORDREQUIRED	HID_PAGE_DBWIZARD_SPREADSHEET_CB_SPREADSHEETPASSWORDREQUIRED		93	lt	Reikalingas slaptažodis				20200411 15:09:53
 dbaccess	source\ui\dlg\UserAdmin.src	0	fixedline	TAB_PAGE_USERADMIN	FL_USER			0	lt	Naudotojo pasirinkimas				20200411 15:09:53
 dbaccess	source\ui\dlg\UserAdmin.src	0	fixedtext	TAB_PAGE_USERADMIN	FT_USER			90	lt	Naudotojas:				20200411 15:09:53
@@ -72302,7 +72302,7 @@ dbaccess	source\ui\dlg\advancedsettings.src	0	checkbox	AUTO_IGNOREINDEXAPPENDIX(
 dbaccess	source\ui\dlg\advancedsettings.src	0	checkbox	AUTO_DOSLINEENDS(AUTO_Y)	CB_DOSLINEENDS	HID_DSADMIN_DOSLINEENDS		0	lt	Teksto eilučių pabaigas žymėti CR+LF				20200411 15:09:53
 dbaccess	source\ui\dlg\advancedsettings.src	0	checkbox	AUTO_IGNORECURRENCY(AUTO_Y)	CB_IGNORECURRENCY	HID_DSADMIN_IGNORECURRENCY		0	lt	Nepaisyti valiutos laukelio informacijos				20200411 15:09:53
 dbaccess	source\ui\dlg\advancedsettings.src	0	checkbox	AUTO_CHECKREQUIRED(AUTO_Y)	CB_CHECK_REQUIRED	HID_DSADMIN_CHECK_REQUIRED_FIELDS		0	lt	Formuoti reikalingų laukelių duomenų įvesties patikras				20200411 15:09:53
-dbaccess	source\ui\dlg\advancedsettings.src	0	checkbox	AUTO_ESCAPE_DATETIME(AUTO_Y)	CB_ESCAPE_DATETIME	HID_DSADMIN_ESCAPE_DATETIME		0	lt	Naudoti ODBC atitinkančius datos ir laiko literalus.				20200411 15:09:53
+dbaccess	source\ui\dlg\advancedsettings.src	0	checkbox	AUTO_ESCAPE_DATETIME(AUTO_Y)	CB_ESCAPE_DATETIME	HID_DSADMIN_ESCAPE_DATETIME		0	lt	Naudoti ODBC atitinkančius datos ir laiko literalus				20200411 15:09:53
 dbaccess	source\ui\dlg\advancedsettings.src	0	checkbox	AUTO_PRIMARY_KEY_SUPPORT(AUTO_Y)	CB_PRIMARY_KEY_SUPPORT	HID_DSADMIN_PRIMARY_KEY_SUPPORT		0	lt	Numatomi pirminiai raktai				20200411 15:09:53
 dbaccess	source\ui\dlg\advancedsettings.src	0	checkbox	AUTO_RESPECTRESULTSETTYPE(AUTO_Y)	CB_RESPECTRESULTSETTYPE	HID_DSADMIN_RESPECTRESULTSETTYPE		0	lt	Vadovautis rezultatų aibės atmaina iš duomenynų tvarkyklės				20200411 15:09:53
 dbaccess	source\ui\dlg\advancedsettings.src	0	stringlist	WORKAROUND	1			0	lt	Numatytoji				20200411 15:09:53
@@ -72356,7 +72356,7 @@ dbaccess	source\ui\dlg\dbadmin.src	0	fixedtext	PAGE_ADABAS	FT_DATA_INCREMENT			0
 dbaccess	source\ui\dlg\dbadmin.src	0	fixedline	PAGE_ADABAS	FL_SEPARATOR2			248	lt	Tvarkymas				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadmin.src	0	fixedtext	PAGE_ADABAS	FT_CTRLUSERNAME			0	lt	Valdiklio naudotojo vardas				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadmin.src	0	fixedtext	PAGE_ADABAS	FT_CTRLPASSWORD			0	lt	Valdiklio slaptažodis				20200411 15:09:53
-dbaccess	source\ui\dlg\dbadmin.src	0	checkbox	PAGE_ADABAS	CB_SHUTDB			248	lt	Stabdant „%PRODUCTNAME“ išjungti tarnybą.				20200411 15:09:53
+dbaccess	source\ui\dlg\dbadmin.src	0	checkbox	PAGE_ADABAS	CB_SHUTDB			248	lt	Išjungti tarnybą stabdant „%PRODUCTNAME“				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadmin.src	0	pushbutton	PAGE_ADABAS	PB_STAT			0	lt	Išplėstas…				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadmin.src	0	fixedtext	PAGE_MYSQL_JDBC	FT_JDBCDRIVERCLASS			0	lt	MySQL JDBC tvarkyklių klasė				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadmin.src	0	pushbutton	PAGE_MYSQL_JDBC	PB_TESTDRIVERCLASS			0	lt	Tikrinti klasę				20200411 15:09:53
@@ -72373,7 +72373,7 @@ dbaccess	source\ui\dlg\dbadmin.src	0	fixedtext	PAGE_LDAP	FT_LDAPROWCOUNT			0	lt	
 dbaccess	source\ui\dlg\dbadmin.src	0	fixedtext	PAGE_USERDRIVER	FT_HOSTNAME			0	lt	Pagrindinio kompiuterio pavadinimas				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadmin.src	0	fixedtext	PAGE_USERDRIVER	FT_PORTNUMBER			0	lt	Prievado numeris				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadmin.src	0	fixedtext	PAGE_USERDRIVER	FT_OPTIONS			0	lt	Tvarkyklės nuostatos				20200411 15:09:53
-dbaccess	source\ui\dlg\dbadmin.src	0	string	STR_ERR_USE_CONNECT_TO				0	lt	Arba pasirinkę „Jungtis prie esamo duomenyno“, prisijungsite prie esamo duomenyno				20200411 15:09:53
+dbaccess	source\ui\dlg\dbadmin.src	0	string	STR_ERR_USE_CONNECT_TO				0	lt	Arba junkitės prie esamo duomenyno, pasirinkdami „Jungtis prie esamo duomenyno“.				20200411 15:09:53
 dbaccess	source\ui\dlg\CollectionView.src	0	imagebutton	DLG_COLLECTION_VIEW	BTN_EXPLORERFILE_NEWFOLDER			0	lt	–		Kurti naują katalogą		20200411 15:09:53
 dbaccess	source\ui\dlg\CollectionView.src	0	imagebutton	DLG_COLLECTION_VIEW	BTN_EXPLORERFILE_UP			0	lt	–		Vienu lygiu aukštyn		20200411 15:09:53
 dbaccess	source\ui\dlg\CollectionView.src	0	fixedtext	DLG_COLLECTION_VIEW	FT_EXPLORERFILE_FILENAME			50	lt	Bylos pavadinimas:				20200411 15:09:53
@@ -72533,7 +72533,7 @@ dbaccess	source\ui\dlg\AutoControls_tmpl.hrc	0	fixedtext	AUTO_BASEDNCONTROLGROUP
 dbaccess	source\ui\dlg\AutoControls_tmpl.hrc	0	fixedtext	AUTO_PORTCONTROLGROUP(AUTO_Y, AUTO_HID)	FT_AUTOPORTNUMBER			0	lt	Prievado numeris				20200411 15:09:53
 dbaccess	source\ui\dlg\AutoControls_tmpl.hrc	0	fixedline	AUTO_CHARSET( AUTO_Y, AUTOPAGE_X )	FL_DATACONVERT			0	lt	Duomenų keitimas				20200411 15:09:53
 dbaccess	source\ui\dlg\AutoControls_tmpl.hrc	0	fixedtext	AUTO_CHARSET( AUTO_Y, AUTOPAGE_X )	FT_CHARSET			0	lt	Koduotė				20200411 15:09:53
-dbaccess	source\ui\dlg\AutoControls_tmpl.hrc	0	fixedtext	AUTO_SEPARATORCONTROLGROUP(AUTO_Y,AUTOPAGE_X)	FT_AUTOEXTENSIONHEADER			0	lt	Nurodykite bylų, į kurias norite kreiptis, atmainą.				20200411 15:09:53
+dbaccess	source\ui\dlg\AutoControls_tmpl.hrc	0	fixedtext	AUTO_SEPARATORCONTROLGROUP(AUTO_Y,AUTOPAGE_X)	FT_AUTOEXTENSIONHEADER			0	lt	Nurodykite bylų, į kurias norite kreiptis, rūšį				20200411 15:09:53
 dbaccess	source\ui\dlg\AutoControls_tmpl.hrc	0	radiobutton	AUTO_SEPARATORCONTROLGROUP(AUTO_Y,AUTOPAGE_X)	RB_AUTOACCESSCTEXTFILES	HID_PAGE_DBWIZARD_TEXT_RB_ACCESSTXTFILES		0	lt	Grynojo teksto byla (*.txt)				20200411 15:09:53
 dbaccess	source\ui\dlg\AutoControls_tmpl.hrc	0	radiobutton	AUTO_SEPARATORCONTROLGROUP(AUTO_Y,AUTOPAGE_X)	RB_AUTOACCESSCCSVFILES	HID_PAGE_DBWIZARD_TEXT_RB_ACCESSCSVFILES		0	lt	Tekstas su skirtukais – kableliais (*.csv)				20200411 15:09:53
 dbaccess	source\ui\dlg\AutoControls_tmpl.hrc	0	radiobutton	AUTO_SEPARATORCONTROLGROUP(AUTO_Y,AUTOPAGE_X)	RB_AUTOACCESSOTHERS	HID_PAGE_DBWIZARD_TEXT_RB_ACCESSOTHERFILES		50	lt	Pritaikytas:				20200411 15:09:53
