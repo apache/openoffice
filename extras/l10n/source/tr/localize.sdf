@@ -700,7 +700,7 @@ instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ER
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_33				0	tr	Kaynak dosya bulunamadı: [2]. Dosyanın var olduğunu ve dosyaya erişebildiğinizi doğrulayın.				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_34				0	tr	Şu dosyadan okunurken hata oldu: [3]. {{ Sistem hatası [2].}} Dosyanın var olduğunu ve dosyaya erişebildiğinizi doğrulayın.				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_35				0	tr	Şu dosyaya yazılırken hata oldu: [3]. {{ Sistem hatası [2].}} Dosyanın var olduğunu ve dosyaya erişebildiğinizi doğrulayın.				20200411 15:09:53
-instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_36				0	tr	Kaynak dosyası bulunamadı{{(cabinet)}}: [2]. Dosyanın var olduğunu ve dosyaya erişebildiğinizi doğrulayın.				20200411 15:09:53
+instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_36				0	tr	Kaynak dosya bulunamadı {{(cabinet)}}: [2]. Dosyanın var olduğunu ve ona erişebildiğinizi doğrulayın.				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_37				0	tr	[2] dizini oluşturulamıyor. Bu isimde bir dosya zaten var. Dosyayı yeniden adlandırın veya kaldırın ve Yeniden Dene'ye tıklayın ya da çıkmak için İptal'e tıklayın.				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_38				0	tr	[2] birimi şu anda kullanılamıyor. Lütfen başka bir tane seçin.				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_39				0	tr	Belirtilen [2] yolu kullanılamaz.				20200411 15:09:53
@@ -795,10 +795,10 @@ instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ER
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_128				0	tr	Windows Yükleyici hizmeti, korunan [2] Windows dosyasını güncelleyemiyor. {{Paket sürümü: [3], İS Korunmuş sürümü: [4], SFP Hatası: [5]}}				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_129				0	tr	Bu kur, IIS Sanal Köklerini yapılandırması için Internet Information Server 4.0 veya yükseğini gerektirir. Lütfen IIS 4.0 veya yükseğine sahip olduğunuzdan emin olun.				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_130				0	tr	Bu kur, IIS Sanal Köklerini yapılandırması için Yönetici yetkileri gerektirir.				20200411 15:09:53
-instsetoo_native	inc_openoffice\windows\msi_languages\CustomAc.ulf	0	LngText	OOO_CUSTOMACTION_1				0	tr	[ProductName] uygulamasının yeni sürümü bulundu. Eski bir sürümü yüklemek için önce yeni sürümün kaldırılması gerekir.				20200411 15:09:53
-instsetoo_native	inc_openoffice\windows\msi_languages\CustomAc.ulf	0	LngText	OOO_CUSTOMACTION_2				0	tr	Bu ürünün aynı sürümü zaten yüklü.				20200411 15:09:53
-instsetoo_native	inc_openoffice\windows\msi_languages\CustomAc.ulf	0	LngText	OOO_CUSTOMACTION_3				0	tr	[ProductName] uygulamasının eski bir sürümü bulundu. Yeni bir sürümü yüklemek için önce eski sürümün kaldırılması gerekir.				20200411 15:09:53
-instsetoo_native	inc_openoffice\windows\msi_languages\CustomAc.ulf	0	LngText	OOO_CUSTOMACTION_4				0	tr	Lütfen devam etmeden önce [DEFINEDPRODUCT] [DEFINEDVERSION] ve [DEFINEDPRODUCT] [DEFINEDVERSION] Hızlı Başlatıcı'dan çıkın. Eğer çoklu-kullanıcı sistemi kullanıyorsanız, aynı zamanda diğer kullanıcının [DEFINEDPRODUCT] [DEFINEDVERSION] uygulamasını açmadığından emin olun.				20200411 15:09:53
+instsetoo_native	inc_openoffice\windows\msi_languages\CustomAc.ulf	0	LngText	OOO_CUSTOMACTION_1				0	tr	[DEFINEDPRODUCT] ürününün daha yeni bir sürümü bulundu. Daha eski bir sürümü yüklemek için önce yeni sürümün kaldırılması gerek.				20200411 15:09:53
+instsetoo_native	inc_openoffice\windows\msi_languages\CustomAc.ulf	0	LngText	OOO_CUSTOMACTION_2				0	tr	[DEFINEDPRODUCT] ürününün aynı sürümü zaten yüklü.				20200411 15:09:53
+instsetoo_native	inc_openoffice\windows\msi_languages\CustomAc.ulf	0	LngText	OOO_CUSTOMACTION_3				0	tr	[DEFINEDPRODUCT] ürününün daha eski bir sürümü bulundu. Daha yeni bir sürüm yüklemek için önce eski sürümün kaldırılması gerek.				20200411 15:09:53
+instsetoo_native	inc_openoffice\windows\msi_languages\CustomAc.ulf	0	LngText	OOO_CUSTOMACTION_4				0	tr	Devam etmeden önce lütfen [DEFINEDPRODUCT] ve [DEFINEDPRODUCT] Hızlı başlatıcıdan çıkın. Eğer çok kullanıcılı bir sistem kullanıyorsanız, başka hiçbir kullanıcının [DEFINEDPRODUCT] ürününü açmadığından emin olun.				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Property.ulf	0	LngText	OOO_ARPCOMMENTSTEMPLATE				0	tr	Programları Ekle-Kaldır Küçük Java Uygulaması yorumu				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Property.ulf	0	LngText	OOO_ARPCONTACTTEMPLATE				0	tr	Apache Yazılım Vakfı				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Property.ulf	0	LngText	OOO_ARPHELPLINKTEMPLATE				0	tr	https://www.openoffice.org				20200411 15:09:53
@@ -22229,7 +22229,7 @@ connectivity	source\resource\conn_shared_res.src	0	string	STR_COULD_NOT_RETRIEVE
 connectivity	source\resource\conn_shared_res.src	0	string	STR_COULD_NOT_GET_DIRECTORY_NAME				0	tr	Adres defteri dizin adı geri alınamadı, bilinmeyen bir hata meydana geldi.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_TIMEOUT_WAITING				0	tr	Sonuç için beklenirken zaman aşıldı.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_ERR_EXECUTING_QUERY				0	tr	Sorgu çalıştırılırken bir hata meydana geldi.				20200411 15:09:53
-connectivity	source\resource\conn_shared_res.src	0	string	STR_MOZILLA_IS_RUNNIG_NO_CHANGES				0	tr	Mozilla çalışırken mozilla adres defterinde herhangi bir değişiklik yapamazsınız.				20200411 15:09:53
+connectivity	source\resource\conn_shared_res.src	0	string	STR_MOZILLA_IS_RUNNIG_NO_CHANGES				0	tr	Mozilla çalışırken Mozilla adres defterinde herhangi bir değişiklik yapamazsınız.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_FOREIGN_PROCESS_CHANGED_AB				0	tr	Mozilla Adres Defteri bu işlemin dışında değiştirilmiş, bu durumda değiştiremezsiniz.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_CANT_FIND_ROW				0	tr	İstenen satır bulunamıyor.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_CANT_FIND_CARD_FOR_ROW				0	tr	İstenen satır için kart bulunamıyor.				20200411 15:09:53
@@ -22310,7 +22310,7 @@ connectivity	source\resource\conn_shared_res.src	0	string	STR_COLUMN_NOT_ADDABLE
 connectivity	source\resource\conn_shared_res.src	0	string	STR_COLUMN_NOT_DROP				0	tr	Sütun '$position$' konumundan kaldırılamadı. Dosya sistemi yazma korumalı olabilir.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_TABLE_NOT_DROP				0	tr	'$tablename$' tablosu kaldırılamadı. Dosya sistemi yazma korumalı olabilir.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_COULD_NOT_ALTER_TABLE				0	tr	Tablo değiştirilemedi.				20200411 15:09:53
-connectivity	source\resource\conn_shared_res.src	0	string	STR_INVALID_DBASE_FILE				0	tr	'$filename$' dosyası geçersiz (ya da tanınmayan) bir dBase dosyasıdır.				20200411 15:09:53
+connectivity	source\resource\conn_shared_res.src	0	string	STR_INVALID_DBASE_FILE				0	tr	'$filename$' dosyası geçersiz (veya tanınmayan) bir dBASE dosyası.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_CANNOT_OPEN_BOOK				0	tr	Evolution adres defteri açılamıyor.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_SORT_BY_COL_ONLY				0	tr	Sadece tablo sütunlarına göre sıralanabilir.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_QUERY_COMPLEX_COUNT				0	tr	Sorgu çalıştırılamaz. Yapı çok karmaşık. Sadece "SAY(*)" destekleniyor.				20200411 15:09:53
@@ -69435,13 +69435,13 @@ cui	source\dialogs\insrc.src	0	radiobutton	DLG_INS_ROW_COL	CB_POS_AFTER			56	tr	
 cui	source\dialogs\insrc.src	0	fixedline	DLG_INS_ROW_COL	FL_INS			68	tr	Ekle				20200411 15:09:53
 cui	source\dialogs\insrc.src	0	fixedline	DLG_INS_ROW_COL	FL_POS			68	tr	Konum				20200411 15:09:53
 cui	source\dialogs\insrc.src	0	fixedtext	DLG_INS_ROW_COL	FT_COUNT			30	tr	~Sayı				20200411 15:09:53
-cui	source\dialogs\insrc.src	0	string	DLG_INS_ROW_COL	STR_ROW			30	tr	 Satır				20200411 15:09:53
-cui	source\dialogs\insrc.src	0	string	DLG_INS_ROW_COL	STR_COL			30	tr	 Sütun				20200411 15:09:53
+cui	source\dialogs\insrc.src	0	string	DLG_INS_ROW_COL	STR_ROW			30	tr	Satır Ekle				20200411 15:09:53
+cui	source\dialogs\insrc.src	0	string	DLG_INS_ROW_COL	STR_COL			30	tr	Sütun Ekle				20200411 15:09:53
 cui	source\dialogs\insrc.src	0	modaldialog	DLG_INS_ROW_COL				136	tr	Ekle				20200411 15:09:53
 cui	source\dialogs\passwdomdlg.src	0	fixedline	RID_DLG_PASSWORD_TO_OPEN_MODIFY	FL_FILE_ENCRYPTION			165	tr	Dosya şifreleme parolası				20200411 15:09:53
 cui	source\dialogs\passwdomdlg.src	0	fixedtext	RID_DLG_PASSWORD_TO_OPEN_MODIFY	FT_PASSWD_TO_OPEN			159	tr	Açmak için parolayı ~girin				20200411 15:09:53
 cui	source\dialogs\passwdomdlg.src	0	fixedtext	RID_DLG_PASSWORD_TO_OPEN_MODIFY	FT_REENTER_PASSWD_TO_OPEN			159	tr	Parolayı onaylayın				20200411 15:09:53
-cui	source\dialogs\passwdomdlg.src	0	fixedtext	RID_DLG_PASSWORD_TO_OPEN_MODIFY	FT_PASSWD_NOTE			159	tr	Not: Parola ayarlandıktan sonra belge sadece parolayla açılacaktır. Parolayı kaybederseniz, belgeyi kurtarmanın bir yolu olmayacak. Bu parolanın büyük/küçük harfe duyarlı olduğunu da unutmayın.				20200411 15:09:53
+cui	source\dialogs\passwdomdlg.src	0	fixedtext	RID_DLG_PASSWORD_TO_OPEN_MODIFY	FT_PASSWD_NOTE			159	tr	Not: Parola ayarlandıktan sonra belge sadece parolayla açılacak. Parolayı kaybederseniz, belgeyi kurtarmanın bir yolu olmayacaktır. Lütfen bu parolanın büyük/küçük harfe duyarlı olduğunu da unutmayın.				20200411 15:09:53
 cui	source\dialogs\passwdomdlg.src	0	fixedline	RID_DLG_PASSWORD_TO_OPEN_MODIFY	FL_FILE_SHARING_OPTIONS			165	tr	Dosya paylaşım parolası ile açılacak				20200411 15:09:53
 cui	source\dialogs\passwdomdlg.src	0	checkbox	RID_DLG_PASSWORD_TO_OPEN_MODIFY	CB_OPEN_READONLY	HID_DLG_PASSWORD_TO_OPEN_MODIFY_FILE_READONLY		159	tr	Dosyayı salt-okunur olarak aç				20200411 15:09:53
 cui	source\dialogs\passwdomdlg.src	0	fixedtext	RID_DLG_PASSWORD_TO_OPEN_MODIFY	FT_PASSWD_TO_MODIFY			159	tr	Düzenlemeye izin vermek için parolayı girin				20200411 15:09:53
@@ -69982,7 +69982,7 @@ cui	source\options\opthtml.src	0	checkbox	CB_PRINT_EXTENSION				155	tr	~Yazdırm
 cui	source\options\opthtml.src	0	checkbox	CB_LOCAL_GRF				155	tr	Yerel grafikleri İnternete ~kopyala				20200411 15:09:53
 cui	source\options\opthtml.src	0	fixedtext	FT_CHARSET				65	tr	Karakter grubu				20200411 15:09:53
 cui	source\options\securityoptions.src	0	fixedline	RID_SVXDLG_SECURITY_OPTIONS	FL_WARNINGS			0	tr	Güvenlik uyarıları				20200411 15:09:53
-cui	source\options\securityoptions.src	0	fixedtext	RID_SVXDLG_SECURITY_OPTIONS	FI_WARNINGS			0	tr	Belge kaydedilmiş değişiklikleri, sürümleri, gizlenmiş bilgileri ya da notları içeriyorsa uyar:				20200411 15:09:53
+cui	source\options\securityoptions.src	0	fixedtext	RID_SVXDLG_SECURITY_OPTIONS	FI_WARNINGS			0	tr	Belge kaydedilmiş değişiklikler, sürümler, gizli bilgiler veya yorumlar içeriyorsa uyar:				20200411 15:09:53
 cui	source\options\securityoptions.src	0	checkbox	RID_SVXDLG_SECURITY_OPTIONS	CB_SAVESENDDOCS			0	tr	Kaydederken ya da gönderirken				20200411 15:09:53
 cui	source\options\securityoptions.src	0	checkbox	RID_SVXDLG_SECURITY_OPTIONS	CB_SIGNDOCS			0	tr	İmzalarken				20200411 15:09:53
 cui	source\options\securityoptions.src	0	checkbox	RID_SVXDLG_SECURITY_OPTIONS	CB_PRINTDOCS			0	tr	Yazdırılırken				20200411 15:09:53
@@ -70136,7 +70136,7 @@ cui	source\options\optcolor.src	0	fixedtext	RID_SVXPAGE_COLORCONFIG.CT_COLORCONF
 cui	source\options\optcolor.src	0	fixedtext	RID_SVXPAGE_COLORCONFIG.CT_COLORCONFIG.WN_SCROLL	FT_CALCDETECTIVE			0	tr	Dedektif				20200411 15:09:53
 cui	source\options\optcolor.src	0	fixedtext	RID_SVXPAGE_COLORCONFIG.CT_COLORCONFIG.WN_SCROLL	FT_CALCDETECTIVEERROR			0	tr	Algılama hatası				20200411 15:09:53
 cui	source\options\optcolor.src	0	fixedtext	RID_SVXPAGE_COLORCONFIG.CT_COLORCONFIG.WN_SCROLL	FT_CALCREFERENCE			0	tr	Kaynaklar				20200411 15:09:53
-cui	source\options\optcolor.src	0	fixedtext	RID_SVXPAGE_COLORCONFIG.CT_COLORCONFIG.WN_SCROLL	FT_CALCNOTESBACKGROUND			0	tr	Not arka planı				20200411 15:09:53
+cui	source\options\optcolor.src	0	fixedtext	RID_SVXPAGE_COLORCONFIG.CT_COLORCONFIG.WN_SCROLL	FT_CALCNOTESBACKGROUND			0	tr	Yorum arka planı				20200411 15:09:53
 cui	source\options\optcolor.src	0	fixedtext	RID_SVXPAGE_COLORCONFIG.CT_COLORCONFIG.WN_SCROLL	FT_DRAW			0	tr	Çizim / Sunum				20200411 15:09:53
 cui	source\options\optcolor.src	0	fixedtext	RID_SVXPAGE_COLORCONFIG.CT_COLORCONFIG.WN_SCROLL	FT_DRAWGRID			0	tr	Kılavuz				20200411 15:09:53
 cui	source\options\optcolor.src	0	fixedtext	RID_SVXPAGE_COLORCONFIG.CT_COLORCONFIG.WN_SCROLL	FT_BASIC			0	tr	Basic Sözdizimi Vurgulama				20200411 15:09:53
@@ -70432,7 +70432,7 @@ cui	source\tabpages\measure.src	0	fixedtext	RID_SVXPAGE_MEASURE	FT_POSITION			11
 cui	source\tabpages\measure.src	0	tristatebox	RID_SVXPAGE_MEASURE	TSB_AUTOPOSV			101	tr	~Otomatik Dikey				20200411 15:09:53
 cui	source\tabpages\measure.src	0	tristatebox	RID_SVXPAGE_MEASURE	TSB_AUTOPOSH			101	tr	O~tomatik Yatay				20200411 15:09:53
 cui	source\tabpages\measure.src	0	tristatebox	RID_SVXPAGE_MEASURE	TSB_PARALLEL			110	tr	Çizgiye ~paralel				20200411 15:09:53
-cui	source\tabpages\measure.src	0	tristatebox	RID_SVXPAGE_MEASURE	TSB_SHOW_UNIT			64	tr	Ölçüm birimlerini ~göster				20200411 15:09:53
+cui	source\tabpages\measure.src	0	tristatebox	RID_SVXPAGE_MEASURE	TSB_SHOW_UNIT			64	tr	Ölçü~m birimini göster				20200411 15:09:53
 cui	source\tabpages\measure.src	0	string	RID_SVXPAGE_MEASURE	STR_MEASURE_AUTOMATIC			248	tr	Otomatik				20200411 15:09:53
 cui	source\tabpages\measure.src	0	tabpage	RID_SVXPAGE_MEASURE		HID_PAGE_MEASURE		260	tr	Boyutlandırma				20200411 15:09:53
 cui	source\tabpages\tabline.src	0	fixedline	RID_SVXPAGE_LINE	FL_LINE			112	tr	Çizgi özellikleri				20200411 15:09:53
@@ -71886,7 +71886,7 @@ dbaccess	source\ui\misc\dbumiscres.src	0	string	STR_UNKNOWN_TYPE_FOUND				0	tr	S
 dbaccess	source\ui\misc\dbumiscres.src	0	string	STR_FILE_DOES_NOT_EXIST				0	tr	"$file$" dosyası yok.				20200411 15:09:53
 dbaccess	source\ui\misc\dbumiscres.src	0	string	STR_WARNINGS_DURING_CONNECT				0	tr	Veri kaynağına bağlanırken uyarılarla karşılaşıldı. Bunları görmek için "$buttontext$" düğmesine basın.				20200411 15:09:53
 dbaccess	source\ui\misc\dbumiscres.src	0	string	STR_NAMED_OBJECT_ALREADY_EXISTS				0	tr	'$#$' adı zaten var.\nLütfen başka bir isim girin.				20200411 15:09:53
-dbaccess	source\ui\misc\dbumiscres.src	0	string	RID_STR_EXTENSION_NOT_PRESENT				0	tr	"$file$" raporu, Oracle Rapor Oluşturucu uzantısını gerektirir.				20200411 15:09:53
+dbaccess	source\ui\misc\dbumiscres.src	0	string	RID_STR_EXTENSION_NOT_PRESENT				0	tr	"$file$" raporu, Rapor Oluşturucu uzantısını gerektirir.				20200411 15:09:53
 dbaccess	source\ui\app\app.src	0	string	RID_STR_NEW_FORM				0	tr	Tasarım Görünümünde Form Oluştur...				20200411 15:09:53
 dbaccess	source\ui\app\app.src	0	string	RID_STR_NEW_FORM_AUTO				0	tr	Form Oluşturmak için Sihirbazı Kullan...				20200411 15:09:53
 dbaccess	source\ui\app\app.src	0	string	RID_STR_NEW_REPORT_AUTO				0	tr	Rapor Oluşturmak için Sihirbazı Kullan...				20200411 15:09:53
@@ -72342,7 +72342,7 @@ dbaccess	source\ui\dlg\dbadmin.src	0	string	PAGE_GENERAL	STR_UNSUPPORTED_DATASOU
 dbaccess	source\ui\dlg\dbadmin.src	0	tabpage	PAGE_GENERAL		HID_DSADMIN_PAGE_GENERAL		0	tr	Genel				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadmin.src	0	fixedline	PAGE_DBASE	FL_SEPARATOR1			0	tr	İsteğe bağlı ayarlar				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadmin.src	0	checkbox	PAGE_DBASE	CB_SHOWDELETEDROWS	HID_DSADMIN_SHOWDELETED		200	tr	Silinen kayıtları da görüntüle				20200411 15:09:53
-dbaccess	source\ui\dlg\dbadmin.src	0	fixedtext	PAGE_DBASE	FT_SPECIAL_MESSAGE			0	tr	Not: Silindiğinde ve böylece devre dışı olduğunda, kayıtlar görüntülenir, veri kaynağından kayıtları silemeyeceksiniz.				20200411 15:09:53
+dbaccess	source\ui\dlg\dbadmin.src	0	fixedtext	PAGE_DBASE	FT_SPECIAL_MESSAGE			0	tr	Not: Silindiğinde ve dolayısıyla etkin olmadığında kayıtlar görüntülenir, veri kaynağından kayıtları silemeyeceksiniz.				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadmin.src	0	pushbutton	PAGE_DBASE	PB_INDICIES	HID_DSADMIN_DBASE_INDICIES		0	tr	Dizinler...				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadmin.src	0	fixedline	PAGE_ODBC	FL_SEPARATOR1			0	tr	İsteğe Bağlı Ayarlar				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadmin.src	0	fixedtext	PAGE_ODBC	FT_OPTIONS			0	tr	ODBC ~seçenekleri				20200411 15:09:53
