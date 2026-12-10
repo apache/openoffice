@@ -62,7 +62,7 @@ TextParagraphContext::TextParagraphContext( ContextHandler& rParent, TextParagra
 
 // --------------------------------------------------------------------
 void TextParagraphContext::endFastElement( sal_Int32 aElementToken )
-{
+{ ::oox::core::ContextHandler::endFastElement( aElementToken );
 	if( aElementToken == (A_TOKEN( p )) )
 	{
 	}
@@ -72,6 +72,10 @@ void TextParagraphContext::endFastElement( sal_Int32 aElementToken )
 
 Reference< XFastContextHandler > TextParagraphContext::createFastChildContext( sal_Int32 aElementToken, const Reference< XFastAttributeList >& xAttribs )
 {
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( aElementToken, xAttribs );
+    if ( xMce.is() ) return xMce;
+
 	Reference< XFastContextHandler > xRet;
 
 	// EG_TextRun
@@ -121,7 +125,7 @@ RegularTextRunContext::RegularTextRunContext( ContextHandler& rParent, TextRunPt
 // --------------------------------------------------------------------
 
 void RegularTextRunContext::endFastElement( sal_Int32 aElementToken )
-{
+{ ::oox::core::ContextHandler::endFastElement( aElementToken );
 	switch( aElementToken )
 	{
 	case A_TOKEN( t ):
@@ -176,14 +180,17 @@ TextBodyContext::TextBodyContext( ContextHandler& rParent, TextBody& rTextBody )
 
 // --------------------------------------------------------------------
 
-void TextBodyContext::endFastElement( sal_Int32 )
-{
+void TextBodyContext::endFastElement( sal_Int32 aElement ) { ::oox::core::ContextHandler::endFastElement( aElement );
 }
 
 // --------------------------------------------------------------------
 
 Reference< XFastContextHandler > TextBodyContext::createFastChildContext( sal_Int32 aElementToken, const Reference< XFastAttributeList >& xAttribs )
 {
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( aElementToken, xAttribs );
+    if ( xMce.is() ) return xMce;
+
 	Reference< XFastContextHandler > xRet;
 
 	switch( aElementToken )

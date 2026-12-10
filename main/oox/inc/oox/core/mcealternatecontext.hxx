@@ -112,6 +112,12 @@ public:
     /** Checks whether a namespace URI is supported by the active import path. */
     bool isNamespaceSupported( const ::rtl::OUString& rNamespaceURI ) const;
 
+    /** Sets the namespace token of the markup-compatibility namespace for
+        the active parser. Element comparisons are then performed against
+        namespace-qualified tokens ((nsToken | localToken)). The default
+        (0) keeps legacy bare-local-token behaviour for direct callers. */
+    void setMarkupCompatNamespaceToken( ::sal_Int32 nNamespaceToken );
+
 private:
     enum State
     {
@@ -143,6 +149,14 @@ private:
     bool                mbSelectionMade;      ///< True once any branch (Choice or Fallback) has been selected
 
     ::rtl::OUString     maMarkupCompatNamespace;
+
+    /** Namespace token (high 16 bits) of the markup-compatibility
+        namespace in the active parser; 0 = bare local tokens expected. */
+    ::sal_Int32         mnMarkupCompatNamespaceToken;
+
+    /** True if Element is the given markup-compatibility element, comparing
+        against (mnMarkupCompatNamespaceToken | nLocalToken). */
+    bool isMceElement( ::sal_Int32 nElement, ::sal_Int32 nLocalToken ) const;
 
     /** Namespace stack: each element on the stack is a map from prefix
         to namespace URI. The top of the stack represents the current

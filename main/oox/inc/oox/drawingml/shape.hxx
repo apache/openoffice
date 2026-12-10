@@ -25,6 +25,7 @@
 #define OOX_DRAWINGML_SHAPE_HXX
 
 #include "oox/helper/propertymap.hxx"
+#include "oox/dllapi.h"
 #include "oox/drawingml/drawingmltypes.hxx"
 #include "oox/drawingml/customshapeproperties.hxx"
 #include "oox/drawingml/textliststyle.hxx"
@@ -68,7 +69,7 @@ struct ChartShapeInfo
 
 // ============================================================================
 
-class Shape
+class OOX_DLLPUBLIC Shape
     : public boost::enable_shared_from_this< Shape >
 {
 public:

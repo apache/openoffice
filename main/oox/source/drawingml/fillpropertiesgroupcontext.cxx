@@ -61,6 +61,10 @@ GradientFillContext::GradientFillContext( ContextHandler& rParent,
 Reference< XFastContextHandler > GradientFillContext::createFastChildContext(
         sal_Int32 nElement, const Reference< XFastAttributeList >& rxAttribs )
 {
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( nElement, rxAttribs );
+    if ( xMce.is() ) return xMce;
+
     AttributeList aAttribs( rxAttribs );
     switch( nElement )
     {
@@ -213,6 +217,10 @@ BlipFillContext::BlipFillContext( ContextHandler& rParent,
 Reference< XFastContextHandler > BlipFillContext::createFastChildContext(
         sal_Int32 nElement, const Reference< XFastAttributeList >& rxAttribs )
 {
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( nElement, rxAttribs );
+    if ( xMce.is() ) return xMce;
+
     AttributeList aAttribs( rxAttribs );
     switch( nElement )
     {

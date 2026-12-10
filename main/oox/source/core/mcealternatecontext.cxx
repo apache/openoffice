@@ -77,7 +77,8 @@ OOX_DLLPUBLIC MceAlternateContext::MceAlternateContext(
     mbInSelectedBranch( false ),
     mbSelectionMade( false ),
     maMarkupCompatNamespace(
-        MceProcessor::getMarkupCompatNamespace() )
+        MceProcessor::getMarkupCompatNamespace() ),
+    mnMarkupCompatNamespaceToken( 0 )
 {
     // Default to DrawingML only (conservative, matches original behavior)
     maSupportedNamespaces.push_back(
@@ -115,7 +116,7 @@ void SAL_CALL MceAlternateContext::startFastElement(
     // Choice, Fallback, and AlternateContent are handled in createFastChildContext
     // which returns 'this' for those elements. Their startFastElement is a no-op
     // for the wrapper element itself (not forwarded to delegate).
-    if ( Element == XML_Choice || Element == XML_Fallback || Element == XML_AlternateContent )
+    if ( isMceElement( Element, XML_Choice ) || isMceElement( Element, XML_Fallback ) || isMceElement( Element, XML_AlternateContent ) )
     {
         MceAlternateContext::trace("[MCE] startFastElement: MCE wrapper (Choice/Fallback/AlternateContent) - no delegate forward");
         return;
@@ -165,7 +166,7 @@ void SAL_CALL MceAlternateContext::endFastElement( ::sal_Int32 Element )
     MceAlternateContext::trace("[MCE] endFastElement: Element=%d, meCurrentWrapper=%d, mbInSelectedBranch=%d, mbSelectionMade=%d, this=%p",
         static_cast<int>(Element), static_cast<int>(meCurrentWrapper), mbInSelectedBranch ? 1 : 0, mbSelectionMade ? 1 : 0, static_cast<void*>(this));
 
-    if ( Element == XML_AlternateContent )
+    if ( isMceElement( Element, XML_AlternateContent ) )
     {
         MceAlternateContext::trace("[MCE] endFastElement(AlternateContent): STATE_DONE, clearing forwarding, this=%p", static_cast<void*>(this));
         meState = STATE_DONE;
@@ -177,7 +178,7 @@ void SAL_CALL MceAlternateContext::endFastElement( ::sal_Int32 Element )
         MceAlternateContext::traceContext("[MCE] endFastElement(AlternateContent) AFTER", this);
         return;
     }
-    if ( Element == XML_Choice )
+    if ( isMceElement( Element, XML_Choice ) )
     {
         // Leaving a Choice branch
         bool wasSelected = ( meCurrentWrapper == WR_CHOICE && mnCurrentChoiceIndex == maSelection.mnChoiceIndex );
@@ -194,7 +195,7 @@ void SAL_CALL MceAlternateContext::endFastElement( ::sal_Int32 Element )
         MceAlternateContext::traceContext("[MCE] endFastElement(Choice) AFTER", this);
         return;
     }
-    if ( Element == XML_Fallback )
+    if ( isMceElement( Element, XML_Fallback ) )
     {
         // Leaving Fallback branch
         MceAlternateContext::trace("[MCE] endFastElement(Fallback): clearing forwarding, mbInSelectedBranch=%d, mbInFallback=%d", mbInSelectedBranch ? 1 : 0, mbInFallback ? 1 : 0);
@@ -251,12 +252,12 @@ MceAlternateContext::createFastChildContext(
 {
     // Push namespace declarations for all elements we handle directly
     // so that Requires/Ignorable/ProcessContent prefix resolution works.
-    if ( Element == XML_AlternateContent || Element == XML_Choice || Element == XML_Fallback )
+    if ( isMceElement( Element, XML_AlternateContent ) || isMceElement( Element, XML_Choice ) || isMceElement( Element, XML_Fallback ) )
     {
         pushNamespaces( Attribs );
     }
 
-    if ( Element == XML_AlternateContent )
+    if ( isMceElement( Element, XML_AlternateContent ) )
     {
         MceAlternateContext::trace("[MCE] createFastChildContext(AlternateContent): mbInSelectedBranch=%d, this=%p",
             mbInSelectedBranch ? 1 : 0, static_cast<void*>(this));
@@ -275,6 +276,7 @@ MceAlternateContext::createFastChildContext(
         // Inside selected branch: create a new context with fresh selection state
         // but inherited forwarding state and namespace/ignorable/processContent context.
         MceAlternateContext* pMceCtx = new MceAlternateContext( mxDelegate );
+        pMceCtx->mnMarkupCompatNamespaceToken = mnMarkupCompatNamespaceToken;
         pMceCtx->maNamespaceStack = maNamespaceStack;           // inherit namespace stack
         pMceCtx->maIgnorableNamespaces = maIgnorableNamespaces; // inherit ignorable namespaces
         pMceCtx->maProcessContentElements = maProcessContentElements; // inherit process content
@@ -295,12 +297,15 @@ MceAlternateContext::createFastChildContext(
             static_cast<void*>(this), static_cast<void*>(pMceCtx), mbInSelectedBranch ? 1 : 0);
         MceAlternateContext::traceContext("[MCE] createFastChildContext(AlternateContent) nested", pMceCtx);
 
-        return ::com::sun::star::uno::Reference<
-            ::com::sun::star::xml::sax::XFastContextHandler >(
-                static_cast< XFastContextHandler* >( pMceCtx ) );
+        // Convert via OWeakObject + UNO_QUERY (production pattern; see
+        // FragmentHandler) so the returned interface reference is properly
+        // initialized for this WeakImplHelper1-based handler.
+        Reference< XInterface > xInt(
+            static_cast< ::cppu::OWeakObject* >( pMceCtx ), UNO_SET_THROW );
+        return Reference< XFastContextHandler >( xInt, UNO_QUERY );
     }
 
-    if ( Element == XML_Choice )
+    if ( isMceElement( Element, XML_Choice ) )
     {
         MceAlternateContext::trace("[MCE] createFastChildContext(Choice): mnNextChoiceIndex=%d, mbSelectionMade=%d, mbInSelectedBranch=%d, this=%p",
             static_cast<int>(mnNextChoiceIndex), mbSelectionMade ? 1 : 0, mbInSelectedBranch ? 1 : 0, static_cast<void*>(this));
@@ -339,10 +344,12 @@ MceAlternateContext::createFastChildContext(
         // Return THIS context to handle the Choice element and its content
         MceAlternateContext::traceContext("[MCE] createFastChildContext(Choice) AFTER", this);
         MceAlternateContext::trace("[MCE] createFastChildContext(Choice): RETURNING this=%p", static_cast<void*>(this));
-        return this;
+        Reference< XInterface > xInt(
+            static_cast< ::cppu::OWeakObject* >( this ), UNO_SET_THROW );
+        return Reference< XFastContextHandler >( xInt, UNO_QUERY );
     }
 
-    if ( Element == XML_Fallback )
+    if ( isMceElement( Element, XML_Fallback ) )
     {
         MceAlternateContext::trace("[MCE] createFastChildContext(Fallback): mbSelectionMade=%d, mbInSelectedBranch=%d, this=%p",
             mbSelectionMade ? 1 : 0, mbInSelectedBranch ? 1 : 0, static_cast<void*>(this));
@@ -372,7 +379,9 @@ MceAlternateContext::createFastChildContext(
         // Return THIS context to handle the Fallback element and its content
         MceAlternateContext::traceContext("[MCE] createFastChildContext(Fallback) AFTER", this);
         MceAlternateContext::trace("[MCE] createFastChildContext(Fallback): RETURNING this=%p", static_cast<void*>(this));
-        return this;
+        Reference< XInterface > xInt(
+            static_cast< ::cppu::OWeakObject* >( this ), UNO_SET_THROW );
+        return Reference< XFastContextHandler >( xInt, UNO_QUERY );
     }
 
     // Non-MCE element: forward to delegate only if inside selected branch
@@ -866,6 +875,18 @@ void MceAlternateContext::processProcessContent(
         return (std::find( maSupportedNamespaces.begin(),
                            maSupportedNamespaces.end(),
                            rNamespaceURI ) != maSupportedNamespaces.end());
+    }
+
+    void MceAlternateContext::setMarkupCompatNamespaceToken(
+        ::sal_Int32 nNamespaceToken )
+    {
+        mnMarkupCompatNamespaceToken = nNamespaceToken;
+    }
+
+    bool MceAlternateContext::isMceElement(
+        ::sal_Int32 nElement, ::sal_Int32 nLocalToken ) const
+    {
+        return nElement == (mnMarkupCompatNamespaceToken | nLocalToken);
     }
 
     // ----------------------------------------------------------------------------

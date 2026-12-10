@@ -28,6 +28,7 @@ $(eval $(call gb_Module_add_targets,writerfilter,\
 	Package_writerfilter_generated \
 	Library_writerfilter \
 	Library_writerfilter_debug \
+	GoogleTest_writerfilter_mce \
 ))
 
 ifeq ($(WITH_CPPUNIT),YES)

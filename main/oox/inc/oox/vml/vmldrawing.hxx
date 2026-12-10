@@ -25,6 +25,7 @@
 #define OOX_VML_VMLDRAWING_HXX
 
 #include <map>
+#include "oox/dllapi.h"
 #include <memory>
 #include <vector>
 #include "oox/ole/oleobjecthelper.hxx"
@@ -94,7 +95,7 @@ struct ControlInfo
 // ============================================================================
 
 /** Represents the collection of VML shapes for a complete draw page. */
-class Drawing
+class OOX_DLLPUBLIC Drawing
 {
 public:
     explicit            Drawing(

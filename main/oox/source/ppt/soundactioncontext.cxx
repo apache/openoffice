@@ -55,7 +55,7 @@ namespace oox { namespace ppt {
 
 
 	void SoundActionContext::endFastElement( sal_Int32 aElement )
-	{
+	{ ::oox::core::ContextHandler::endFastElement( aElement );
 		if ( aElement == PPT_TOKEN( sndAc ) )
 		{
 			if( mbHasStartSound )
@@ -94,6 +94,10 @@ namespace oox { namespace ppt {
 
 	Reference< XFastContextHandler > SoundActionContext::createFastChildContext( ::sal_Int32 aElement, const Reference< XFastAttributeList >& xAttribs )
 	{
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( aElement, xAttribs );
+    if ( xMce.is() ) return xMce;
+
 		Reference< XFastContextHandler > xRet;
 		AttributeList attribs(xAttribs);
 

@@ -405,11 +405,14 @@ bool PresentationFragmentHandler::importSlide( const FragmentHandlerRef& rxSlide
 
 std::vector< ::rtl::OUString > PresentationFragmentHandler::getSupportedNamespacesForMCE() const
 {
-    // PresentationML (Impress) namespace
+    // PresentationML (Impress) and DrawingML namespaces
     std::vector< ::rtl::OUString > aNamespaces;
     aNamespaces.push_back(
         ::rtl::OUString::createFromAscii(
             "http://schemas.openxmlformats.org/presentationml/2006/main" ) );
+    aNamespaces.push_back(
+        ::rtl::OUString::createFromAscii(
+            "http://schemas.openxmlformats.org/drawingml/2006/main" ) );
     return aNamespaces;
 }
 

@@ -152,6 +152,10 @@ HyperLinkContext::~HyperLinkContext()
 Reference< XFastContextHandler > HyperLinkContext::createFastChildContext(
         ::sal_Int32 aElement, const Reference< XFastAttributeList >& xAttribs )
 {
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( aElement, xAttribs );
+    if ( xMce.is() ) return xMce;
+
     Reference< XFastContextHandler > xRet;
     switch( aElement )
     {

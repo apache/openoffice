@@ -59,6 +59,10 @@ CustomShowContext::~CustomShowContext( )
 Reference< XFastContextHandler > SAL_CALL CustomShowContext::createFastChildContext( sal_Int32 aElementToken,
 	const Reference< XFastAttributeList >& xAttribs )
 {
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( aElementToken, xAttribs );
+    if ( xMce.is() ) return xMce;
+
 	Reference< XFastContextHandler > xRet;
 	switch( aElementToken )
 	{
@@ -89,6 +93,10 @@ CustomShowListContext::~CustomShowListContext( )
 Reference< XFastContextHandler > SAL_CALL CustomShowListContext::createFastChildContext( sal_Int32 aElementToken,
 	const Reference< XFastAttributeList >& xAttribs )
 {
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( aElementToken, xAttribs );
+    if ( xMce.is() ) return xMce;
+
 	Reference< XFastContextHandler > xRet;
 	switch( aElementToken )
 	{

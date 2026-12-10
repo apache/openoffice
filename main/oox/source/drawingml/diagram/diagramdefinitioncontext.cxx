@@ -58,8 +58,7 @@ DiagramDefinitionContext::~DiagramDefinitionContext()
 	mpLayout->getNode()->dump(0);
 }
 
-void SAL_CALL DiagramDefinitionContext::endFastElement( ::sal_Int32 )
-{
+void SAL_CALL DiagramDefinitionContext::endFastElement( ::sal_Int32 aElement ) { ::oox::core::ContextHandler::endFastElement( aElement );
 
 }
 
@@ -68,6 +67,10 @@ Reference< XFastContextHandler > SAL_CALL
 DiagramDefinitionContext::createFastChildContext( ::sal_Int32 aElement,
 												  const Reference< XFastAttributeList >& xAttribs )
 {
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( aElement, xAttribs );
+    if ( xMce.is() ) return xMce;
+
 	Reference< XFastContextHandler > xRet;
 
 	switch( aElement )

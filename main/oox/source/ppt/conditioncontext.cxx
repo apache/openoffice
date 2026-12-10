@@ -113,6 +113,10 @@ namespace oox { namespace ppt {
 
 	Reference< XFastContextHandler > SAL_CALL CondContext::createFastChildContext( ::sal_Int32 aElementToken, const Reference< XFastAttributeList >& xAttribs )
 	{
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( aElementToken, xAttribs );
+    if ( xMce.is() ) return xMce;
+
 		Reference< XFastContextHandler > xRet;
 
 		switch( aElementToken )
@@ -184,6 +188,10 @@ namespace oox { namespace ppt {
 
 	Reference< XFastContextHandler > CondListContext::createFastChildContext( ::sal_Int32 aElement, const Reference< XFastAttributeList >& xAttribs )
 	{
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( aElement, xAttribs );
+    if ( xMce.is() ) return xMce;
+
 		Reference< XFastContextHandler > xRet;
 
 		switch( aElement )

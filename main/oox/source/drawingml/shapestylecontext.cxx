@@ -48,8 +48,7 @@ ShapeStyleContext::~ShapeStyleContext()
 
 // --------------------------------------------------------------------
 
-void ShapeStyleContext::endFastElement( sal_Int32 )
-{
+void ShapeStyleContext::endFastElement( sal_Int32 aElement ) { ::oox::core::ContextHandler::endFastElement( aElement );
 }
 
 // --------------------------------------------------------------------

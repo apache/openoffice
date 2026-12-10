@@ -96,14 +96,17 @@ TextCharacterPropertiesContext::~TextCharacterPropertiesContext()
 
 // --------------------------------------------------------------------
 
-void TextCharacterPropertiesContext::endFastElement( sal_Int32 )
-{
+void TextCharacterPropertiesContext::endFastElement( sal_Int32 aElement ) { ::oox::core::ContextHandler::endFastElement( aElement );
 }
 
 // --------------------------------------------------------------------
 
 Reference< XFastContextHandler > TextCharacterPropertiesContext::createFastChildContext( sal_Int32 aElementToken, const Reference< XFastAttributeList >& xAttributes )
 {
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( aElementToken, xAttributes );
+    if ( xMce.is() ) return xMce;
+
     AttributeList aAttribs( xAttributes );
 	Reference< XFastContextHandler > xRet;
 	switch( aElementToken )

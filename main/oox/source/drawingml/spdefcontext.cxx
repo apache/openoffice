@@ -42,6 +42,10 @@ spDefContext::spDefContext( ContextHandler& rParent, Shape& rDefaultObject )
 
 Reference< XFastContextHandler > spDefContext::createFastChildContext( sal_Int32 aElementToken, const Reference< XFastAttributeList >& xAttribs )
 {
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( aElementToken, xAttribs );
+    if ( xMce.is() ) return xMce;
+
 	Reference< XFastContextHandler > xRet;
 	switch( aElementToken )
 	{

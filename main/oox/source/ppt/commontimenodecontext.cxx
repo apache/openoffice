@@ -612,7 +612,7 @@ static OUString getConvertedSubType( sal_Int16 nPresetClass, sal_Int32 nPresetId
 
 
 	void SAL_CALL CommonTimeNodeContext::endFastElement( sal_Int32 aElement )
-	{
+	{ ::oox::core::ContextHandler::endFastElement( aElement );
 		if( aElement == ( PPT_TOKEN( iterate ) ) )
 		{
 			mbIterate = false;
@@ -622,6 +622,10 @@ static OUString getConvertedSubType( sal_Int16 nPresetClass, sal_Int32 nPresetId
 
 	Reference< XFastContextHandler > SAL_CALL CommonTimeNodeContext::createFastChildContext( ::sal_Int32 aElementToken, const Reference< XFastAttributeList >& xAttribs )
 	{
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( aElementToken, xAttribs );
+    if ( xMce.is() ) return xMce;
+
 		Reference< XFastContextHandler > xRet;
 
 		switch ( aElementToken )

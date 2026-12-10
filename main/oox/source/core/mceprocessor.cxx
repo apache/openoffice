@@ -22,6 +22,7 @@
 
 
 #include "oox/core/mceprocessor.hxx"
+#include "oox/token/tokens.hxx"
 
 #include <com/sun/star/xml/sax/XFastAttributeList.hpp>
 #include <rtl/ustring.hxx>
@@ -119,6 +120,20 @@ std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > > OOX_DLLPUBLIC McePr
     catch ( ... )
     {
         // getUnknownAttributes may throw if not supported
+    }
+
+    // The mc:Requires attribute carries no prefix. Token handlers that know
+    // the "Requires" token deliver it as a fast (known) attribute instead of
+    // an unknown one; read it from there as a fallback.
+    if ( rRequires.getLength() == 0 )
+    {
+        try
+        {
+            rRequires = rAttribs->getOptionalValue( XML_Requires );
+        }
+        catch ( ... )
+        {
+        }
     }
 
     return aMap;

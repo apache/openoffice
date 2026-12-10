@@ -65,7 +65,7 @@ namespace oox { namespace ppt {
 
 
 	void SAL_CALL CommonBehaviorContext::endFastElement( sal_Int32 aElement )
-	{
+	{ ::oox::core::ContextHandler::endFastElement( aElement );
 		switch( aElement )
 		{
 		case PPT_TOKEN( cBhvr ):
@@ -132,6 +132,10 @@ namespace oox { namespace ppt {
 	Reference< XFastContextHandler > SAL_CALL CommonBehaviorContext::createFastChildContext( ::sal_Int32 aElementToken,
 																																													 const Reference< XFastAttributeList >& xAttribs )
 	{
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( aElementToken, xAttribs );
+    if ( xMce.is() ) return xMce;
+
 		Reference< XFastContextHandler > xRet;
 
 		switch ( aElementToken )

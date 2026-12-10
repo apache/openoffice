@@ -22,6 +22,10 @@
 
 
 #include "oox/core/contexthandler2.hxx"
+#include "oox/core/mcealternatecontext.hxx"
+#include "oox/core/mceprocessor.hxx"
+#include "oox/token/namespaces.hxx"
+#include "oox/token/tokens.hxx"
 #include <rtl/ustrbuf.hxx>
 
 namespace oox {
@@ -43,6 +47,9 @@ struct ElementInfo
     OUStringBuffer      maChars;            /// Collected element characters.
     sal_Int32           mnElement;          /// The element identifier.
     bool                mbTrimSpaces;       /// True = trims leading/trailing spaces from text data.
+    /// Namespace declarations (prefix -> URI) made on this element, for
+    /// MCE mc:Requires resolution (see collectNamespaceStack()).
+    std::vector< std::pair< OUString, OUString > > maNamespaceDecls;
 
     inline explicit     ElementInfo() : mnElement( XML_TOKEN_INVALID ), mbTrimSpaces( false ) {}
 };
@@ -98,8 +105,27 @@ Reference< XFastContextHandler > ContextHandler2Helper::implCreateChildContext(
 void ContextHandler2Helper::implStartElement( sal_Int32 nElement, const Reference< XFastAttributeList >& rxAttribs )
 {
     AttributeList aAttribs( rxAttribs );
-    pushElementInfo( nElement ).mbTrimSpaces = aAttribs.getToken( XML_TOKEN( space ), XML_TOKEN_INVALID ) != XML_preserve;
+    ElementInfo& rInfo = pushElementInfo( nElement );
+    rInfo.mbTrimSpaces = aAttribs.getToken( XML_TOKEN( space ), XML_TOKEN_INVALID ) != XML_preserve;
+    // Remember this element's namespace declarations for MCE Requires
+    // resolution (see collectNamespaceStack()).
+    {
+        OUString aRequires;
+        rInfo.maNamespaceDecls = MceProcessor::extractNamespaceDeclarations( rxAttribs, aRequires );
+    }
     onStartElement( aAttribs );
+}
+
+void ContextHandler2Helper::collectNamespaceStack(
+    std::vector< std::vector< std::pair< OUString, OUString > > >& rStack ) const
+{
+    rStack.clear();
+    if ( mxContextStack.get() )
+    {
+        // mxContextStack is root-first (back() is the current element).
+        for ( ContextStack::const_iterator aIt = mxContextStack->begin(); aIt != mxContextStack->end(); ++aIt )
+            rStack.push_back( aIt->maNamespaceDecls );
+    }
 }
 
 void ContextHandler2Helper::implCharacters( const OUString& rChars )
@@ -190,6 +216,38 @@ ContextHandler2::~ContextHandler2()
 Reference< XFastContextHandler > SAL_CALL ContextHandler2::createFastChildContext(
         sal_Int32 nElement, const Reference< XFastAttributeList >& rxAttribs )
 {
+    // MCE interception: mc:AlternateContent is handled by
+    // MceAlternateContext with this context as delegate, before normal
+    // onCreateContext dispatch. Covers every ContextHandler2-derived
+    // parent (Calc worksheet/workbook contexts, DrawingML contexts)
+    // that does not override createFastChildContext itself. The parser
+    // supplies namespace-qualified tokens.
+    if ( nElement == (NMSP_markupCompat | XML_AlternateContent) )
+    {
+        Reference< XFastContextHandler > xDelegate( this );
+        MceAlternateContext* pMceCtx = new MceAlternateContext( xDelegate );
+        pMceCtx->setMarkupCompatNamespaceToken( NMSP_markupCompat );
+        std::vector< OUString > aSupported;
+        aSupported.push_back( OUString::createFromAscii(
+            "http://schemas.openxmlformats.org/spreadsheetml/2006/main" ) );
+        aSupported.push_back( OUString::createFromAscii(
+            "http://schemas.openxmlformats.org/presentationml/2006/main" ) );
+        aSupported.push_back( OUString::createFromAscii(
+            "http://schemas.openxmlformats.org/drawingml/2006/main" ) );
+        aSupported.push_back( OUString::createFromAscii(
+            "urn:schemas-microsoft-com:vml" ) );
+        aSupported.push_back( OUString::createFromAscii(
+            "urn:schemas-microsoft-com:office:office" ) );
+        pMceCtx->setSupportedNamespaces( aSupported );
+        std::vector< std::vector< std::pair< OUString, OUString > > > aStack;
+        collectNamespaceStack( aStack );
+        pMceCtx->initNamespaceStack( aStack );
+        pMceCtx->pushNamespaces( rxAttribs );
+        Reference< XInterface > xInt(
+            static_cast< ::cppu::OWeakObject* >( pMceCtx ), UNO_SET_THROW );
+        return Reference< XFastContextHandler >( xInt, UNO_QUERY );
+    }
+
     return implCreateChildContext( nElement, rxAttribs );
 }
 

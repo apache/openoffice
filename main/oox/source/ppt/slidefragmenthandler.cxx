@@ -72,6 +72,12 @@ SlideFragmentHandler::~SlideFragmentHandler() throw()
 
 Reference< XFastContextHandler > SlideFragmentHandler::createFastChildContext( sal_Int32 aElementToken, const Reference< XFastAttributeList >& xAttribs )
 {
+    // MCE interception from base class (FragmentHandler), mirroring
+    // PresentationFragmentHandler.
+    Reference< XFastContextHandler > xMce = FragmentHandler::createFastChildContext( aElementToken, xAttribs );
+    if ( xMce.is() )
+        return xMce;
+
 	Reference< XFastContextHandler > xRet;
     AttributeList aAttribs( xAttribs );
 
@@ -217,11 +223,14 @@ void SAL_CALL SlideFragmentHandler::endDocument(  )
 
 std::vector< ::rtl::OUString > SlideFragmentHandler::getSupportedNamespacesForMCE() const
 {
-    // PresentationML (Impress) namespace
+    // PresentationML (Impress) and DrawingML namespaces
     std::vector< ::rtl::OUString > aNamespaces;
     aNamespaces.push_back(
         ::rtl::OUString::createFromAscii(
             "http://schemas.openxmlformats.org/presentationml/2006/main" ) );
+    aNamespaces.push_back(
+        ::rtl::OUString::createFromAscii(
+            "http://schemas.openxmlformats.org/drawingml/2006/main" ) );
     return aNamespaces;
 }
 

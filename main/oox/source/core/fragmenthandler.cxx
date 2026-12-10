@@ -24,6 +24,7 @@
 
 #include "oox/core/xmlfilterbase.hxx"
 #include "oox/core/mcealternatecontext.hxx"
+#include "oox/token/namespaces.hxx"
 #include "oox/token/tokens.hxx"
 
 namespace oox {
@@ -55,12 +56,18 @@ void FragmentHandler::pushNamespaces(
     std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > > aMap =
         MceProcessor::extractNamespaceDeclarations( rAttribs, aRequires );
     maNamespaceStack.push_back( aMap );
+    // Mirror into the fragment-shared stack so old-style ContextHandler
+    // frames (which have no access to this FragmentHandler instance) can
+    // resolve ancestor declarations at MCE interception points.
+    getBaseData()->maNamespaceStack.push_back( aMap );
 }
 
 void FragmentHandler::popNamespaces()
 {
     if ( !maNamespaceStack.empty() )
         maNamespaceStack.pop_back();
+    if ( getBaseData().get() && !getBaseData()->maNamespaceStack.empty() )
+        getBaseData()->maNamespaceStack.pop_back();
 }
 
 ::rtl::OUString FragmentHandler::resolvePrefix(
@@ -146,13 +153,15 @@ FragmentHandler::createFastChildContext(
     const ::com::sun::star::uno::Reference<
         ::com::sun::star::xml::sax::XFastAttributeList >& rAttribs )
 {
-    // Phase 1 MCE: intercept mc:AlternateContent and delegate to MceAlternateContext
-    // for Choice/Fallback selection. All other elements continue to
-    // return 0 (unchanged behavior).
-    if ( Element == XML_AlternateContent )
+    // MCE: intercept mc:AlternateContent and delegate to MceAlternateContext
+    // for Choice/Fallback selection. The parser supplies namespace-qualified
+    // tokens (XmlFilterBase registers NMSP_markupCompat), so compare against
+    // the qualified token. All other elements continue to return 0.
+    if ( Element == (NMSP_markupCompat | XML_AlternateContent) )
     {
         MceAlternateContext* pMceCtx = new MceAlternateContext(
             getFastContextHandler() );
+        pMceCtx->setMarkupCompatNamespaceToken( NMSP_markupCompat );
         // Copy current namespace stack so Requires can resolve ancestor prefixes.
         pMceCtx->initNamespaceStack( maNamespaceStack );
         // Set import-format-specific supported namespaces.

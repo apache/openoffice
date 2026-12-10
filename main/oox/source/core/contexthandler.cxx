@@ -24,6 +24,10 @@
 #include "oox/core/contexthandler.hxx"
 
 #include "oox/core/fragmenthandler.hxx"
+#include "oox/core/mcealternatecontext.hxx"
+#include "oox/core/mceprocessor.hxx"
+#include "oox/token/namespaces.hxx"
+#include "oox/token/tokens.hxx"
 
 namespace oox {
 namespace core {
@@ -89,8 +93,18 @@ void ContextHandler::implSetLocator( const Reference< XLocator >& rxLocator )
 
 // com.sun.star.xml.sax.XFastContextHandler interface -------------------------
 
-void ContextHandler::startFastElement( sal_Int32, const Reference< XFastAttributeList >& )
+void ContextHandler::startFastElement( sal_Int32, const Reference< XFastAttributeList >& rxAttribs )
 {
+    // Maintain the fragment-shared namespace stack for MCE Requires
+    // resolution in old-style contexts. Derived classes that override
+    // startFastElement without calling this base implementation do not
+    // contribute their element's declarations (documented limitation).
+    if ( mxBaseData.get() )
+    {
+        OUString aRequires;
+        mxBaseData->maNamespaceStack.push_back(
+            MceProcessor::extractNamespaceDeclarations( rxAttribs, aRequires ) );
+    }
 }
 
 void ContextHandler::startUnknownElement( const OUString&, const OUString&, const Reference< XFastAttributeList >& )
@@ -99,14 +113,47 @@ void ContextHandler::startUnknownElement( const OUString&, const OUString&, cons
 
 void ContextHandler::endFastElement( sal_Int32 )
 {
+    if ( mxBaseData.get() && !mxBaseData->maNamespaceStack.empty() )
+        mxBaseData->maNamespaceStack.pop_back();
 }
 
 void ContextHandler::endUnknownElement( const OUString&, const OUString& )
 {
 }
 
-Reference< XFastContextHandler > ContextHandler::createFastChildContext( sal_Int32, const Reference< XFastAttributeList >& )
+Reference< XFastContextHandler > ContextHandler::createFastChildContext( sal_Int32 nElement, const Reference< XFastAttributeList >& rxAttribs )
 {
+    // MCE interception for old-style contexts: mc:AlternateContent is
+    // handled by MceAlternateContext with this context as delegate.
+    // Derived classes overriding createFastChildContext without calling
+    // this base implementation bypass this hook (see the forwarding calls
+    // in the DrawingML/PPT shape contexts); the parser supplies
+    // namespace-qualified tokens.
+    if ( nElement == (NMSP_markupCompat | XML_AlternateContent) )
+    {
+        Reference< XFastContextHandler > xDelegate( this );
+        MceAlternateContext* pMceCtx = new MceAlternateContext( xDelegate );
+        pMceCtx->setMarkupCompatNamespaceToken( NMSP_markupCompat );
+        std::vector< OUString > aSupported;
+        aSupported.push_back( OUString::createFromAscii(
+            "http://schemas.openxmlformats.org/spreadsheetml/2006/main" ) );
+        aSupported.push_back( OUString::createFromAscii(
+            "http://schemas.openxmlformats.org/presentationml/2006/main" ) );
+        aSupported.push_back( OUString::createFromAscii(
+            "http://schemas.openxmlformats.org/drawingml/2006/main" ) );
+        aSupported.push_back( OUString::createFromAscii(
+            "urn:schemas-microsoft-com:vml" ) );
+        aSupported.push_back( OUString::createFromAscii(
+            "urn:schemas-microsoft-com:office:office" ) );
+        pMceCtx->setSupportedNamespaces( aSupported );
+        if ( mxBaseData.get() )
+            pMceCtx->initNamespaceStack( mxBaseData->maNamespaceStack );
+        pMceCtx->pushNamespaces( rxAttribs );
+        Reference< XInterface > xInt(
+            static_cast< ::cppu::OWeakObject* >( pMceCtx ), UNO_SET_THROW );
+        return Reference< XFastContextHandler >( xInt, UNO_QUERY );
+    }
+
     return 0;
 }
 

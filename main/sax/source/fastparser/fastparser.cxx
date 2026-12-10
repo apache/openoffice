@@ -740,6 +740,14 @@ void FastSaxParser::callbackStartElement( const XML_Char* pwName, const XML_Char
     			if( (nPrefixLen == 5) && (strncmp( pPrefix, "xmlns", 5 ) == 0) )
     			{
     				DefineNamespace( OString( pName, nNameLen ), awAttributes[i+1] );
+    				// Also expose the declaration as an unknown attribute so
+    				// handlers can build namespace scopes (e.g. MCE Requires
+    				// resolution). Namespace declarations are otherwise
+    				// consumed by the parser and invisible to handlers.
+    				rEntity.mxAttributes->addUnknown(
+    					OUString( RTL_CONSTASCII_USTRINGPARAM( "http://www.w3.org/2000/xmlns/" ) ),
+    					OString( "xmlns:" ) + OString( pName, nNameLen ),
+    					OString( awAttributes[i+1] ) );
     			}
     			else
     			{
@@ -755,6 +763,11 @@ void FastSaxParser::callbackStartElement( const XML_Char* pwName, const XML_Char
     			{
     				// namespace of the element found
     				rEntity.maContextStack.top()->maNamespace = OUString( awAttributes[i+1], strlen( awAttributes[i+1] ), RTL_TEXTENCODING_UTF8 );
+    				// Expose default-namespace declaration like prefixed ones (above).
+    				rEntity.mxAttributes->addUnknown(
+    					OUString( RTL_CONSTASCII_USTRINGPARAM( "http://www.w3.org/2000/xmlns/" ) ),
+    					OString( "xmlns" ),
+    					OString( awAttributes[i+1] ) );
     			}
     			else
     			{

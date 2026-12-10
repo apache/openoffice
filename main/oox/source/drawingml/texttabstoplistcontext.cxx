@@ -47,14 +47,17 @@ namespace oox { namespace drawingml {
 		{
 		}
 
-        void SAL_CALL TextTabStopListContext::endFastElement( ::sal_Int32 /*Element*/ )
-		{
+        void SAL_CALL TextTabStopListContext::endFastElement( ::sal_Int32 aElement ) { ::oox::core::ContextHandler::endFastElement( aElement );
 		}
 
 
     Reference< ::XFastContextHandler > TextTabStopListContext::createFastChildContext( ::sal_Int32 aElement,
-																																											 const Reference< XFastAttributeList >& xAttribs )
+	const Reference< XFastAttributeList >& xAttribs )
 		{
+    // MCE interception from ContextHandler base.
+    Reference< ::XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( aElement, xAttribs );
+    if ( xMce.is() ) return xMce;
+
 			Reference< XFastContextHandler > xRet;
 			switch( aElement )
 			{

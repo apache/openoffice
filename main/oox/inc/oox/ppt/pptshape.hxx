@@ -25,11 +25,12 @@
 #define OOX_PPT_PRESENTATION_PPTSHAPE_HXX
 
 #include "oox/drawingml/shape.hxx"
+#include "oox/dllapi.h"
 #include "oox/ppt/slidepersist.hxx"
 
 namespace oox { namespace ppt {
 
-class PPTShape : public oox::drawingml::Shape
+class OOX_DLLPUBLIC PPTShape : public oox::drawingml::Shape
 {
 	ShapeLocation				meShapeLocation;		// placeholdershapes (mnSubType != 0) on Master are never displayed
 	sal_Bool					mbReferenced;			// placeholdershapes on Layout are displayed only, if they are not referenced

@@ -167,6 +167,13 @@ public:
     // implementation ---------------------------------------------------------
 
 protected:
+    /** Collects the namespace declarations in scope at the current
+        element as a stack of per-element declaration sets, root first.
+        Used to seed MceAlternateContext so mc:Choice/@Requires can
+        resolve ancestor prefixes. */
+    void                collectNamespaceStack(
+                            ::std::vector< ::std::vector< ::std::pair< ::rtl::OUString, ::rtl::OUString > > >& rStack ) const;
+
     /** Must be called from createFastChildContext() in derived classes. */
     ::com::sun::star::uno::Reference< ::com::sun::star::xml::sax::XFastContextHandler >
                         implCreateChildContext(

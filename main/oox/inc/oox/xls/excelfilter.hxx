@@ -25,6 +25,7 @@
 #define OOX_XLS_EXCELFILTER_HXX
 
 #include "oox/core/binaryfilterbase.hxx"
+#include "oox/dllapi.h"
 #include "oox/core/xmlfilterbase.hxx"
 
 namespace oox {
@@ -51,7 +52,7 @@ private:
 
 // ============================================================================
 
-class ExcelFilter : public ::oox::core::XmlFilterBase, public ExcelFilterBase
+class OOX_DLLPUBLIC ExcelFilter : public ::oox::core::XmlFilterBase, public ExcelFilterBase
 {
 public:
     explicit            ExcelFilter(

@@ -25,6 +25,7 @@
 #define OOX_POWERPOINT_SLIDEPERSIST_HXX
 
 #include <boost/shared_ptr.hpp>
+#include "oox/dllapi.h"
 #include "oox/drawingml/shape.hxx"
 #include "oox/drawingml/theme.hxx"
 #include "oox/drawingml/clrscheme.hxx"
@@ -55,7 +56,7 @@ class SlidePersist;
 
 typedef boost::shared_ptr< SlidePersist > SlidePersistPtr;
 
-class SlidePersist : public boost::enable_shared_from_this< SlidePersist >
+class OOX_DLLPUBLIC SlidePersist : public boost::enable_shared_from_this< SlidePersist >
 {
 
 public:

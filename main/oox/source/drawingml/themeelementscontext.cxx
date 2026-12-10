@@ -153,6 +153,10 @@ FontSchemeContext::FontSchemeContext( ContextHandler& rParent, FontScheme& rFont
 
 Reference< XFastContextHandler > FontSchemeContext::createFastChildContext( sal_Int32 nElement, const Reference< XFastAttributeList >& rxAttribs )
 {
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( nElement, rxAttribs );
+    if ( xMce.is() ) return xMce;
+
     AttributeList aAttribs( rxAttribs );
     switch( nElement )
     {
@@ -182,7 +186,7 @@ Reference< XFastContextHandler > FontSchemeContext::createFastChildContext( sal_
 }
 
 void FontSchemeContext::endFastElement( sal_Int32 nElement )
-{
+{ ::oox::core::ContextHandler::endFastElement( nElement );
     switch( nElement )
     {
         case A_TOKEN( majorFont ):
@@ -202,6 +206,10 @@ ThemeElementsContext::ThemeElementsContext( ContextHandler& rParent, Theme& rThe
 
 Reference< XFastContextHandler > ThemeElementsContext::createFastChildContext( sal_Int32 nElement, const Reference< XFastAttributeList >& xAttribs )
 {
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( nElement, xAttribs );
+    if ( xMce.is() ) return xMce;
+
 	// CT_BaseStyles
 	Reference< XFastContextHandler > xRet;
     switch( nElement )

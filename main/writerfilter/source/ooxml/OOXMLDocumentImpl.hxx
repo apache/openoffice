@@ -24,6 +24,7 @@
 #define INCLUDED_OOXML_DOCUMENT_IMPL_HXX
 
 #include <ooxml/OOXMLDocument.hxx>
+#include <WriterFilterDllApi.hxx>
 
 #ifndef _COM_SUN_STAR_XML_SAX_XFAST_TOKEN_HANDLER_HPP_
 #include <com/sun/star/xml/sax/XFastTokenHandler.hpp>
@@ -37,7 +38,7 @@ namespace ooxml
 
 using namespace ::com::sun::star;
 
-class OOXMLDocumentImpl : public OOXMLDocument
+class WRITERFILTER_DLLPUBLIC OOXMLDocumentImpl : public OOXMLDocument
 {
     OOXMLStream::Pointer_t mpStream;
     // ID for parsing certain item in a XNote stream

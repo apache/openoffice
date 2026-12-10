@@ -54,6 +54,10 @@ LinePropertiesContext::~LinePropertiesContext()
 
 Reference< XFastContextHandler > LinePropertiesContext::createFastChildContext( sal_Int32 nElement, const Reference< XFastAttributeList >& xAttribs )
 {
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( nElement, xAttribs );
+    if ( xMce.is() ) return xMce;
+
     Reference< XFastContextHandler > xRet;
     AttributeList aAttribs( xAttribs );
     switch( nElement )

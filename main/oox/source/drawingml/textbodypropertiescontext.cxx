@@ -137,8 +137,7 @@ TextBodyPropertiesContext::TextBodyPropertiesContext( ContextHandler& rParent,
 
 // --------------------------------------------------------------------
 
-void TextBodyPropertiesContext::endFastElement( sal_Int32 )
-{
+void TextBodyPropertiesContext::endFastElement( sal_Int32 aElement ) { ::oox::core::ContextHandler::endFastElement( aElement );
 }
 
 // --------------------------------------------------------------------

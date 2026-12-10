@@ -36,6 +36,8 @@
 #include "OOXMLFactory.hxx"
 #include "Handler.hxx"
 #include "ooxmlLoggers.hxx"
+#include <oox/core/mcealternatecontext.hxx>
+#include <oox/core/mceprocessor.hxx>
 
 static const ::rtl::OUString aEmptyStr;
 
@@ -164,6 +166,7 @@ OOXMLFastContextHandler::OOXMLFastContextHandler
         mpParserState = pContext->mpParserState;
         mnTableDepth = pContext->mnTableDepth;
         m_xContext = pContext->m_xContext;
+        maMceNamespaceDecls = pContext->maMceNamespaceDecls;
     }
 
     if (mpParserState.get() == NULL)
@@ -184,6 +187,12 @@ void SAL_CALL OOXMLFastContextHandler::startFastElement
 (sal_Int32 Element,
  const uno::Reference< xml::sax::XFastAttributeList > & Attribs)
 {
+    // Remember this element's own namespace declarations for MCE
+    // mc:Requires resolution (see collectMceNamespaceStack()).
+    {
+        ::rtl::OUString aRequires;
+        maMceNamespaceDecls = oox::core::MceProcessor::extractNamespaceDeclarations( Attribs, aRequires );
+    }
 #ifdef DEBUG_CONTEXT_HANDLER
     debug_logger->startElement("contexthandler.element");
     string sToken = fastTokenToId(Element);
@@ -201,8 +210,14 @@ void SAL_CALL OOXMLFastContextHandler::startFastElement
 
 void SAL_CALL OOXMLFastContextHandler::startUnknownElement
 (const ::rtl::OUString & Namespace, const ::rtl::OUString & Name,
- const uno::Reference< xml::sax::XFastAttributeList > & /*Attribs*/)
+ const uno::Reference< xml::sax::XFastAttributeList > & Attribs)
 {
+    // Remember this element's own namespace declarations for MCE
+    // mc:Requires resolution (see collectMceNamespaceStack()).
+    {
+        ::rtl::OUString aRequires;
+        maMceNamespaceDecls = oox::core::MceProcessor::extractNamespaceDeclarations( Attribs, aRequires );
+    }
 #ifdef DEBUG_CONTEXT_HANDLER
     debug_logger->startElement("contexthandler.unknown-element");
     debug_logger->attribute("namespace", Namespace);
@@ -265,6 +280,68 @@ uno::Reference< xml::sax::XFastContextHandler > SAL_CALL
     debug_logger->attribute("type", getType());
 #endif
 
+    // Markup Compatibility: intercept mc:AlternateContent here, at the
+    // public entry point, before lcl_createFastChildContext dispatch.
+    // This covers every concrete parent context:
+    //  - plain/Stream/Properties/Value/XNote/TextTable* parents use this
+    //    base implementation directly;
+    //  - OOXMLFastContextHandlerTable overrides createFastChildContext
+    //    but delegates to this base implementation (after addCurrentChild);
+    //  - OOXMLFastContextHandlerShape and ...Wrapper only override
+    //    lcl_createFastChildContext, which is bypassed for this token only.
+    // The delegate is the actual parent handler (this), so selected-branch
+    // children go through the parent's normal createFastChildContext
+    // handling (factory routing, table collection, shape routing, ...).
+    // The parser keeps the parent frame alive below the MCE frame, so the
+    // parent outlives the MCE context; factory-created handlers are
+    // UNO-refcounted. The document-root handler (mpParent == NULL, owned
+    // by shared_ptr in OOXMLFastDocumentHandler and never a parser frame)
+    // is the sole exception: fall back to a copy there.
+    if ( Element == static_cast< sal_Int32 >( NS_markupCompat | OOXML_AlternateContent ) )
+    {
+        if ( oox::core::MceAlternateContext::isDiagnosticsEnabledPublic() )
+        {
+            std::fprintf( stderr, "[MCE-TRACE] Writer createFastChildContext(mc:AlternateContent): parent=%p (%s)\n",
+                static_cast<void*>(this), getType().c_str() );
+            std::fflush( stderr );
+        }
+
+        uno::Reference< xml::sax::XFastContextHandler > xDelegate;
+        if ( mpParent != NULL )
+        {
+            uno::Reference< uno::XInterface > xInt(
+                static_cast< ::cppu::OWeakObject* >( this ), uno::UNO_SET_THROW );
+            xDelegate = uno::Reference< xml::sax::XFastContextHandler >( xInt, uno::UNO_QUERY );
+        }
+        else
+        {
+            xDelegate.set( new OOXMLFastContextHandler( this ) );
+        }
+
+        oox::core::MceAlternateContext* pMceCtx =
+            new oox::core::MceAlternateContext( xDelegate );
+        pMceCtx->setMarkupCompatNamespaceToken(
+            static_cast< sal_Int32 >( NS_markupCompat ) );
+        pMceCtx->setSupportedNamespaces(
+            std::vector< ::rtl::OUString >( 1,
+                ::rtl::OUString::createFromAscii(
+                    "http://schemas.openxmlformats.org/wordprocessingml/2006/main" ) ) );
+
+        std::vector< std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > > > aStack;
+        collectMceNamespaceStack( aStack );
+        pMceCtx->initNamespaceStack( aStack );
+        pMceCtx->pushNamespaces( Attribs );
+
+        uno::Reference< uno::XInterface > xInt(
+            static_cast< ::cppu::OWeakObject* >( pMceCtx ), uno::UNO_SET_THROW );
+        uno::Reference< xml::sax::XFastContextHandler > xResult( xInt, uno::UNO_QUERY );
+
+#ifdef DEBUG_CONTEXT_HANDLER
+        debug_logger->endElement("contexthandler.createFastChildContext");
+#endif
+        return xResult;
+    }
+
     uno::Reference< xml::sax::XFastContextHandler > xResult
         (lcl_createFastChildContext(Element, Attribs));
 
@@ -301,6 +378,21 @@ OOXMLFastContextHandler::createUnknownChildContext
 
     return uno::Reference< xml::sax::XFastContextHandler >
         (new OOXMLFastContextHandler(*const_cast<const OOXMLFastContextHandler *>(this)));
+}
+
+void OOXMLFastContextHandler::collectMceNamespaceStack(
+    std::vector< std::vector< std::pair< ::rtl::OUString, ::rtl::OUString > > > & rStack ) const
+{
+    // Walk the parent chain (this handler first) and emit each handler's
+    // own-element declarations root-first, so more local declarations
+    // appear later in the stack and win during prefix resolution.
+    std::vector< const OOXMLFastContextHandler* > aChain;
+    for ( const OOXMLFastContextHandler* p = this; p != NULL; p = p->mpParent )
+        aChain.push_back( p );
+
+    rStack.clear();
+    for ( sal_Int32 i = static_cast< sal_Int32 >( aChain.size() ) - 1; i >= 0; --i )
+        rStack.push_back( aChain[i]->maMceNamespaceDecls );
 }
 
 void SAL_CALL OOXMLFastContextHandler::characters

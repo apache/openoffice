@@ -55,7 +55,7 @@ namespace oox { namespace ppt {
 	}
 
 	void SAL_CALL AnimVariantContext::endFastElement( sal_Int32 aElement )
-	{
+	{ ::oox::core::ContextHandler::endFastElement( aElement );
 		if( ( aElement == mnElement ) && maColor.isUsed() )
 		{
             maValue = makeAny( maColor.getColor( getFilter().getGraphicHelper() ) );
@@ -67,6 +67,10 @@ namespace oox { namespace ppt {
 	SAL_CALL AnimVariantContext::createFastChildContext( ::sal_Int32 aElementToken,
                              const Reference< XFastAttributeList >& xAttribs )
 	{
+    // MCE interception from ContextHandler base.
+    Reference< XFastContextHandler > xMce = ::oox::core::ContextHandler::createFastChildContext( aElementToken, xAttribs );
+    if ( xMce.is() ) return xMce;
+
 		Reference< XFastContextHandler > xRet;
 		AttributeList attribs(xAttribs);
 

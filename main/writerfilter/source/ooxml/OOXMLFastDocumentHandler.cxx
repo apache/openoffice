@@ -154,36 +154,13 @@ OOXMLFastDocumentHandler::createFastChildContext
         return NULL;
     }
 
-    // Phase 1 MCE: intercept mc:AlternateContent and delegate to MceAlternateContext
-    // for Choice/Fallback selection.
-    if ( Element == oox::XML_AlternateContent )
-    {
-        // Diagnostic: Writer handler entry point for AlternateContent
-        if (oox::core::MceAlternateContext::isDiagnosticsEnabledPublic())
-        {
-            std::fprintf(stderr, "[MCE-TRACE] Writer handler createFastChildContext(AlternateContent): handler=%p, parentContext=%p, diagsEnabled=%d\n",
-                static_cast<void*>(this),
-                static_cast<void*>(getContextHandler().get()),
-                1);
-            std::fflush(stderr);
-        }
-
-        OOXMLFastContextHandler::Pointer_t pCtxHandler = getContextHandler();
-        if ( pCtxHandler.get() )
-        {
-            uno::Reference< xml::sax::XFastContextHandler > xDelegate(
-                new OOXMLFastContextHandler( *pCtxHandler.get() ) );
-            oox::core::MceAlternateContext* pMceCtx = new oox::core::MceAlternateContext( xDelegate );
-            // Copy current namespace stack so Requires can resolve ancestor prefixes.
-            pMceCtx->initNamespaceStack( maNamespaceStack );
-            // Set import-format-specific supported namespaces.
-            pMceCtx->setSupportedNamespaces( getSupportedNamespacesForMCE() );
-            // Push this AlternateContent's own namespace declarations.
-            pMceCtx->pushNamespaces( rAttribs );
-            return uno::Reference< xml::sax::XFastContextHandler >(
-                pMceCtx );
-        }
-    }
+    // NOTE: mc:AlternateContent is intercepted in
+    // OOXMLFastContextHandler::createFastChildContext (the actual parent
+    // context during Writer import), not here: this document handler is
+    // only consulted by the parser for the root element, so an MCE branch
+    // here would never fire for body/table/shape content. The previous
+    // branch here also compared a namespace-qualified token against a bare
+    // local token and used the root handler copy as delegate.
 
     return OOXMLFactory::getInstance()->createFastChildContextFromStart(getContextHandler().get(), Element);
 }
