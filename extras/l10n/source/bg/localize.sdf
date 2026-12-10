@@ -702,11 +702,11 @@ instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ER
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_31				0	bg	Another application has exclusive access to the file [2]. Please shut down all other applications, then click Retry.				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_32				0	bg	There is not enough disk space to install the file [2]. Free some disk space and click Retry, or click Cancel to exit.				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_33				0	bg	Изходният файл не е намерен: [2]. Уверете се, че файлът съществува и имате достъп до него.				20200411 15:09:53
-instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_34				0	bg	Грешка при четене от файла [3]. {{ Системна грешка [2].}} Уверете се, че файлът съществува и имате достъп до него.				20200411 15:09:53
-instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_35				0	bg	Грешка при записване във файла [3]. {{ Системна грешка [2].}} Уверете се, че имате достъп до съответната директория.				20200411 15:09:53
-instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_36				0	bg	Не бе намерен файлът - източник{{ (CAB)}} [2]. Моля, уверете се, че файлът същестува и имате достъп до него.				20200411 15:09:53
+instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_34				0	bg	Грешка при четенето от файла: [3]. {{ Системна грешка [2].}} Уверете се, че файлът съществува и имате достъп до него.				20200411 15:09:53
+instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_35				0	bg	Грешка при записването на файла: [3]. {{ Системна грешка [2].}} Уверете се, че имате достъп до тази директория.				20200411 15:09:53
+instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_36				0	bg	Изходният файл не е намерен. {{(cabinet)}}: [2]. Уверете се, че файлът съществува и имате достъп до него.				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_37				0	bg	Не е възможно създаването на директорията [2]. Вече съществува файл с това име. Моля, преименувайте или премахнете файла и натиснете "Повторен опит" или натиснете "Отказ" за изход.				20200411 15:09:53
-instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_38				0	bg	Томът [2] в момента е недостъпен. Моля, изберете друг.				20200411 15:09:53
+instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_38				0	bg	Томът [2] понастоящем е недостъпен/неналичен. Моля изберете друг.				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_39				0	bg	Зададеният път [2] е недостъпен.				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_40				0	bg	Не е възможно записването в зададената папка [2].				20200411 15:09:53
 instsetoo_native	inc_openoffice\windows\msi_languages\Error.ulf	0	LngText	OOO_ERROR_41				0	bg	Възникна грешка в мрежата при опит за четене от файла [2].				20200411 15:09:53
@@ -12503,8 +12503,8 @@ chart2	source\controller\dialogs\res_ErrorBar_tmpl.hrc	0	fixedline	RESOURCE_ERRO
 chart2	source\controller\dialogs\res_ErrorBar_tmpl.hrc	0	radiobutton	RESOURCE_ERRORBARS(availablewidth, yoffset)	RB_BOTH	HID_SCH_STATISTIK_SHOW_BOTH	!defined _CHART2_RESOURCE_ERRORBARS_HXX	90	bg	Положителнa ~и отрицателнa				20200411 15:09:53
 chart2	source\controller\dialogs\res_ErrorBar_tmpl.hrc	0	radiobutton	RESOURCE_ERRORBARS(availablewidth, yoffset)	RB_POSITIVE	HID_SCH_STATISTIK_SHOW_POSITIVE	!defined _CHART2_RESOURCE_ERRORBARS_HXX	90	bg	Поло~жителна				20200411 15:09:53
 chart2	source\controller\dialogs\res_ErrorBar_tmpl.hrc	0	radiobutton	RESOURCE_ERRORBARS(availablewidth, yoffset)	RB_NEGATIVE	HID_SCH_STATISTIK_SHOW_NEGATIVE	!defined _CHART2_RESOURCE_ERRORBARS_HXX	90	bg	Отри~цателна				20200411 15:09:53
-accessibility	source\helper\accessiblestrings.src	0	string	RID_STR_ACC_NAME_BROWSEBUTTON				0	bg	Преглед				20200411 15:09:53
-accessibility	source\helper\accessiblestrings.src	0	string	STR_SVT_ACC_ACTION_EXPAND				0	bg	Разширяване				20200411 15:09:53
+accessibility	source\helper\accessiblestrings.src	0	string	RID_STR_ACC_NAME_BROWSEBUTTON				0	bg	Разгледадй				20200411 15:09:53
+accessibility	source\helper\accessiblestrings.src	0	string	STR_SVT_ACC_ACTION_EXPAND				0	bg	Разгърни				20200411 15:09:53
 accessibility	source\helper\accessiblestrings.src	0	string	STR_SVT_ACC_ACTION_COLLAPSE				0	bg	Свиване				20200411 15:09:53
 accessibility	source\helper\accessiblestrings.src	0	string	STR_SVT_ACC_LISTENTRY_SELCTED_STATE				0	bg	(Избрано)				20200411 15:09:53
 accessibility	source\helper\accessiblestrings.src	0	string	RID_STR_ACC_NAME_PREVIEW				0	bg	Преглед				20200411 15:09:53
@@ -22233,7 +22233,7 @@ connectivity	source\resource\conn_shared_res.src	0	string	STR_COULD_NOT_RETRIEVE
 connectivity	source\resource\conn_shared_res.src	0	string	STR_COULD_NOT_GET_DIRECTORY_NAME				0	bg	Не бе възможно да се извлече име на директория с адресен бележник, възникна непозната грешка.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_TIMEOUT_WAITING				0	bg	Изтече разрешеното време за чакане на резултат.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_ERR_EXECUTING_QUERY				0	bg	Възникнала е грешка по време на изпълнение на заявката.				20200411 15:09:53
-connectivity	source\resource\conn_shared_res.src	0	string	STR_MOZILLA_IS_RUNNIG_NO_CHANGES				0	bg	Не можете да правите промени в адресния бележник на Mozilla, докато Mozilla е стартирана.				20200411 15:09:53
+connectivity	source\resource\conn_shared_res.src	0	string	STR_MOZILLA_IS_RUNNIG_NO_CHANGES				0	bg	Не може да правите промени в адресната книга на Модзила, когато Модзила е отворена.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_FOREIGN_PROCESS_CHANGED_AB				0	bg	Адресният бележник на Mozilla е променен извън този процес. При това условие не можем да го променяме.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_CANT_FIND_ROW				0	bg	Не може да бъде намерен заявеният запис.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_CANT_FIND_CARD_FOR_ROW				0	bg	Не е възможно да се намери картата за заявения запис.				20200411 15:09:53
@@ -22314,7 +22314,7 @@ connectivity	source\resource\conn_shared_res.src	0	string	STR_COLUMN_NOT_ADDABLE
 connectivity	source\resource\conn_shared_res.src	0	string	STR_COLUMN_NOT_DROP				0	bg	Не бе възможно да се изтрие колоната на позиция $position$. Може би файловата система е защитена срещу запис.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_TABLE_NOT_DROP				0	bg	Не бе възможно да се изтрие таблицата '$tablename$'. Може би файловата система е защитена срещу запис.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_COULD_NOT_ALTER_TABLE				0	bg	Не бе възможно да се промени таблицата.				20200411 15:09:53
-connectivity	source\resource\conn_shared_res.src	0	string	STR_INVALID_DBASE_FILE				0	bg	Файлът '$filename$' е невалиден (или непознат) файл на dBase.				20200411 15:09:53
+connectivity	source\resource\conn_shared_res.src	0	string	STR_INVALID_DBASE_FILE				0	bg	Файлът '$filename$' е невалиден (или неразпознат) dBASE файл.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_CANNOT_OPEN_BOOK				0	bg	Не може да се отвори адресен бележник на Evolution.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_SORT_BY_COL_ONLY				0	bg	Може да се сортира само по колони на таблицата.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_QUERY_COMPLEX_COUNT				0	bg	Заявката не може да бъде изпълнена. Твърде е сложна. Поддържа се само "COUNT(*)".				20200411 15:09:53
@@ -23902,9 +23902,9 @@ helpcontent2	source\text\sbasic\shared\03104300.xhp	0	help	hd_id3154760				0	bg	
 helpcontent2	source\text\sbasic\shared\03104300.xhp	0	help	par_id3159414				0	bg	\<emph\>Argument list:\</emph\> списък от произволен брой разделени със запетая аргументи.				20200411 15:09:53
 helpcontent2	source\text\sbasic\shared\03104300.xhp	0	help	hd_id3150358				0	bg	Пример:				20200411 15:09:53
 helpcontent2	source\text\sbasic\shared\03104300.xhp	0	help	par_id3154939				0	bg	DimArray(2, 2, 4) е същото като Dim a(2, 2, 4).				20200411 15:09:53
-helpcontent2	source\text\sbasic\shared\03090407.xhp	0	help	tit				0	bg	Оператор Rem [динамичен]				20200411 15:09:53
+helpcontent2	source\text\sbasic\shared\03090407.xhp	0	help	tit				0	bg	Оператор Rem [Runtime]				20200411 15:09:53
 helpcontent2	source\text\sbasic\shared\03090407.xhp	0	help	bm_id3154347				0	bg	\<bookmark_value\>Rem, оператор\</bookmark_value\>\<bookmark_value\>comments;Rem statement\</bookmark_value\>				20200411 15:09:53
-helpcontent2	source\text\sbasic\shared\03090407.xhp	0	help	hd_id3154347				0	bg	\<link href=\"text/sbasic/shared/03090407.xhp\" name=\"Оператор Rem [динамичен]\"\>Оператор Rem [динамичен]\</link\>				20200411 15:09:53
+helpcontent2	source\text\sbasic\shared\03090407.xhp	0	help	hd_id3154347				0	bg	\<link href=\"text/sbasic/shared/03090407.xhp\" name=\"Rem Statement [Runtime]\"\>Оператор Rem [Runtime]\</link\>				20200411 15:09:53
 helpcontent2	source\text\sbasic\shared\03090407.xhp	0	help	par_id3153525				0	bg	Указва, че ред от програмата представлява коментар.				20200411 15:09:53
 helpcontent2	source\text\sbasic\shared\03090407.xhp	0	help	hd_id3153360				0	bg	Синтаксис:				20200411 15:09:53
 helpcontent2	source\text\sbasic\shared\03090407.xhp	0	help	par_id3154141				0	bg	Rem Text				20200411 15:09:53
@@ -69373,8 +69373,8 @@ cui	source\dialogs\svuidlg.src	0	pushbutton	MD_PASTE_OBJECT	PB_CHANGE_ICON			64	
 cui	source\dialogs\svuidlg.src	0	fixedline	MD_PASTE_OBJECT	FL_CHOICE			214	bg	Избрано				20200411 15:09:53
 cui	source\dialogs\svuidlg.src	0	string	MD_PASTE_OBJECT	S_OBJECT			50	bg	Обект				20200411 15:09:53
 cui	source\dialogs\svuidlg.src	0	modaldialog	MD_PASTE_OBJECT				282	bg	Специално поставяне				20200411 15:09:53
-cui	source\dialogs\svuidlg.src	0	fixedtext	MD_UPDATE_BASELINKS	FT_FILES			74	bg	Файл - източник				20200411 15:09:53
-cui	source\dialogs\svuidlg.src	0	fixedtext	MD_UPDATE_BASELINKS	FT_LINKS			63	bg	Елемент:				20200411 15:09:53
+cui	source\dialogs\svuidlg.src	0	fixedtext	MD_UPDATE_BASELINKS	FT_FILES			74	bg	Изходен файл				20200411 15:09:53
+cui	source\dialogs\svuidlg.src	0	fixedtext	MD_UPDATE_BASELINKS	FT_LINKS			63	bg	Елемент				20200411 15:09:53
 cui	source\dialogs\svuidlg.src	0	fixedtext	MD_UPDATE_BASELINKS	FT_TYPE			60	bg	Тип				20200411 15:09:53
 cui	source\dialogs\svuidlg.src	0	fixedtext	MD_UPDATE_BASELINKS	FT_STATUS			55	bg	Състояние				20200411 15:09:53
 cui	source\dialogs\svuidlg.src	0	cancelbutton	MD_UPDATE_BASELINKS	1			60	bg	~Затваряне				20200411 15:09:53
@@ -69382,7 +69382,7 @@ cui	source\dialogs\svuidlg.src	0	pushbutton	MD_UPDATE_BASELINKS	PB_UPDATE_NOW			
 cui	source\dialogs\svuidlg.src	0	pushbutton	MD_UPDATE_BASELINKS	PB_OPEN_SOURCE			60	bg	~Отваряне				20200411 15:09:53
 cui	source\dialogs\svuidlg.src	0	pushbutton	MD_UPDATE_BASELINKS	PB_CHANGE_SOURCE			60	bg	~Промяна...				20200411 15:09:53
 cui	source\dialogs\svuidlg.src	0	pushbutton	MD_UPDATE_BASELINKS	PB_BREAK_LINK			60	bg	Пр~екъсване				20200411 15:09:53
-cui	source\dialogs\svuidlg.src	0	fixedtext	MD_UPDATE_BASELINKS	FT_FILES2			61	bg	Файл - източник				20200411 15:09:53
+cui	source\dialogs\svuidlg.src	0	fixedtext	MD_UPDATE_BASELINKS	FT_FILES2			61	bg	Изходен файл				20200411 15:09:53
 cui	source\dialogs\svuidlg.src	0	fixedtext	MD_UPDATE_BASELINKS	FT_SOURCE2			61	bg	Елемент:				20200411 15:09:53
 cui	source\dialogs\svuidlg.src	0	fixedtext	MD_UPDATE_BASELINKS	FT_TYPE2			61	bg	Тип:				20200411 15:09:53
 cui	source\dialogs\svuidlg.src	0	fixedtext	MD_UPDATE_BASELINKS	FT_UPDATE			61	bg	Обновяване:				20200411 15:09:53
@@ -69437,11 +69437,11 @@ cui	source\dialogs\svuidlg.src	0	string	STR_EDIT_APPLET				302	bg	Редакти
 cui	source\dialogs\iconcdlg.src	0	string	RID_SVXSTR_ICONCHOICEDLG_RESETBUT				0	bg	На~зад				20200411 15:09:53
 cui	source\dialogs\insrc.src	0	radiobutton	DLG_INS_ROW_COL	CB_POS_BEFORE			56	bg	~Преди				20200411 15:09:53
 cui	source\dialogs\insrc.src	0	radiobutton	DLG_INS_ROW_COL	CB_POS_AFTER			56	bg	~След				20200411 15:09:53
-cui	source\dialogs\insrc.src	0	fixedline	DLG_INS_ROW_COL	FL_INS			68	bg	Вмъкване				20200411 15:09:53
+cui	source\dialogs\insrc.src	0	fixedline	DLG_INS_ROW_COL	FL_INS			68	bg	Вмъкни				20200411 15:09:53
 cui	source\dialogs\insrc.src	0	fixedline	DLG_INS_ROW_COL	FL_POS			68	bg	Позиция				20200411 15:09:53
 cui	source\dialogs\insrc.src	0	fixedtext	DLG_INS_ROW_COL	FT_COUNT			30	bg	~Брой				20200411 15:09:53
-cui	source\dialogs\insrc.src	0	string	DLG_INS_ROW_COL	STR_ROW			30	bg	 на редове				20200411 15:09:53
-cui	source\dialogs\insrc.src	0	string	DLG_INS_ROW_COL	STR_COL			30	bg	 на колони				20200411 15:09:53
+cui	source\dialogs\insrc.src	0	string	DLG_INS_ROW_COL	STR_ROW			30	bg	Вмъкни Редове				20200411 15:09:53
+cui	source\dialogs\insrc.src	0	string	DLG_INS_ROW_COL	STR_COL			30	bg	Вмъкни Колони				20200411 15:09:53
 cui	source\dialogs\insrc.src	0	modaldialog	DLG_INS_ROW_COL				136	bg	Вмъкване				20200411 15:09:53
 cui	source\dialogs\passwdomdlg.src	0	fixedline	RID_DLG_PASSWORD_TO_OPEN_MODIFY	FL_FILE_ENCRYPTION			165	bg	Парола за шифроване				20200411 15:09:53
 cui	source\dialogs\passwdomdlg.src	0	fixedtext	RID_DLG_PASSWORD_TO_OPEN_MODIFY	FT_PASSWD_TO_OPEN			159	bg	В~ъведете парола за отваряне				20200411 15:09:53
@@ -69987,7 +69987,7 @@ cui	source\options\opthtml.src	0	checkbox	CB_PRINT_EXTENSION				155	bg	~Офор
 cui	source\options\opthtml.src	0	checkbox	CB_LOCAL_GRF				155	bg	~Копиране на локалните графики в Интернет				20200411 15:09:53
 cui	source\options\opthtml.src	0	fixedtext	FT_CHARSET				65	bg	Знаков набор				20200411 15:09:53
 cui	source\options\securityoptions.src	0	fixedline	RID_SVXDLG_SECURITY_OPTIONS	FL_WARNINGS			0	bg	Предупреждения за сигурността				20200411 15:09:53
-cui	source\options\securityoptions.src	0	fixedtext	RID_SVXDLG_SECURITY_OPTIONS	FI_WARNINGS			0	bg	Предупреждение ако документът съдържа записани промени, версии, скрита информация или бележки:				20200411 15:09:53
+cui	source\options\securityoptions.src	0	fixedtext	RID_SVXDLG_SECURITY_OPTIONS	FI_WARNINGS			0	bg	Предупреди, ако документът съдържа записани промени, версии, скрита информация или коментари:				20200411 15:09:53
 cui	source\options\securityoptions.src	0	checkbox	RID_SVXDLG_SECURITY_OPTIONS	CB_SAVESENDDOCS			0	bg	При съхраняване или изпращане				20200411 15:09:53
 cui	source\options\securityoptions.src	0	checkbox	RID_SVXDLG_SECURITY_OPTIONS	CB_SIGNDOCS			0	bg	При подписване				20200411 15:09:53
 cui	source\options\securityoptions.src	0	checkbox	RID_SVXDLG_SECURITY_OPTIONS	CB_PRINTDOCS			0	bg	При печат				20200411 15:09:53
@@ -70141,7 +70141,7 @@ cui	source\options\optcolor.src	0	fixedtext	RID_SVXPAGE_COLORCONFIG.CT_COLORCONF
 cui	source\options\optcolor.src	0	fixedtext	RID_SVXPAGE_COLORCONFIG.CT_COLORCONFIG.WN_SCROLL	FT_CALCDETECTIVE			0	bg	Детектив				20200411 15:09:53
 cui	source\options\optcolor.src	0	fixedtext	RID_SVXPAGE_COLORCONFIG.CT_COLORCONFIG.WN_SCROLL	FT_CALCDETECTIVEERROR			0	bg	Грешка от детектива				20200411 15:09:53
 cui	source\options\optcolor.src	0	fixedtext	RID_SVXPAGE_COLORCONFIG.CT_COLORCONFIG.WN_SCROLL	FT_CALCREFERENCE			0	bg	Обръщения				20200411 15:09:53
-cui	source\options\optcolor.src	0	fixedtext	RID_SVXPAGE_COLORCONFIG.CT_COLORCONFIG.WN_SCROLL	FT_CALCNOTESBACKGROUND			0	bg	Фон на бележките				20200411 15:09:53
+cui	source\options\optcolor.src	0	fixedtext	RID_SVXPAGE_COLORCONFIG.CT_COLORCONFIG.WN_SCROLL	FT_CALCNOTESBACKGROUND			0	bg	Коментар във фонов режим				20200411 15:09:53
 cui	source\options\optcolor.src	0	fixedtext	RID_SVXPAGE_COLORCONFIG.CT_COLORCONFIG.WN_SCROLL	FT_DRAW			0	bg	Рисунка/презентация				20200411 15:09:53
 cui	source\options\optcolor.src	0	fixedtext	RID_SVXPAGE_COLORCONFIG.CT_COLORCONFIG.WN_SCROLL	FT_DRAWGRID			0	bg	Мрежа				20200411 15:09:53
 cui	source\options\optcolor.src	0	fixedtext	RID_SVXPAGE_COLORCONFIG.CT_COLORCONFIG.WN_SCROLL	FT_BASIC			0	bg	Синтактично осветяване за Basic				20200411 15:09:53
@@ -70437,7 +70437,7 @@ cui	source\tabpages\measure.src	0	fixedtext	RID_SVXPAGE_MEASURE	FT_POSITION			11
 cui	source\tabpages\measure.src	0	tristatebox	RID_SVXPAGE_MEASURE	TSB_AUTOPOSV			101	bg	~Автовертикално				20200411 15:09:53
 cui	source\tabpages\measure.src	0	tristatebox	RID_SVXPAGE_MEASURE	TSB_AUTOPOSH			101	bg	А~втохоризонтално				20200411 15:09:53
 cui	source\tabpages\measure.src	0	tristatebox	RID_SVXPAGE_MEASURE	TSB_PARALLEL			110	bg	~Успоредно на линията				20200411 15:09:53
-cui	source\tabpages\measure.src	0	tristatebox	RID_SVXPAGE_MEASURE	TSB_SHOW_UNIT			64	bg	Видими ~мерни единици				20200411 15:09:53
+cui	source\tabpages\measure.src	0	tristatebox	RID_SVXPAGE_MEASURE	TSB_SHOW_UNIT			64	bg	Покажи - Мерна единица				20200411 15:09:53
 cui	source\tabpages\measure.src	0	string	RID_SVXPAGE_MEASURE	STR_MEASURE_AUTOMATIC			248	bg	Автоматично				20200411 15:09:53
 cui	source\tabpages\measure.src	0	tabpage	RID_SVXPAGE_MEASURE		HID_PAGE_MEASURE		260	bg	Оразмеряване				20200411 15:09:53
 cui	source\tabpages\tabline.src	0	fixedline	RID_SVXPAGE_LINE	FL_LINE			112	bg	Свойства на линия				20200411 15:09:53
@@ -71891,7 +71891,7 @@ dbaccess	source\ui\misc\dbumiscres.src	0	string	STR_UNKNOWN_TYPE_FOUND				0	bg	�
 dbaccess	source\ui\misc\dbumiscres.src	0	string	STR_FILE_DOES_NOT_EXIST				0	bg	Файлът "$file$" не съществува.				20200411 15:09:53
 dbaccess	source\ui\misc\dbumiscres.src	0	string	STR_WARNINGS_DURING_CONNECT				0	bg	Възникнали са предупреждения по време на свързване към източника на данни. Натиснете "$buttontext$", за да ги видите.				20200411 15:09:53
 dbaccess	source\ui\misc\dbumiscres.src	0	string	STR_NAMED_OBJECT_ALREADY_EXISTS				0	bg	Името "$#$" вече съществува.\nМоля, въведете друго име.				20200411 15:09:53
-dbaccess	source\ui\misc\dbumiscres.src	0	string	RID_STR_EXTENSION_NOT_PRESENT				0	bg	Справката "$file$" изисква разширението Oracle Report Builder.				20200411 15:09:53
+dbaccess	source\ui\misc\dbumiscres.src	0	string	RID_STR_EXTENSION_NOT_PRESENT				0	bg	Докладът, "$file$", изисква приставката Report Builder.				20200411 15:09:53
 dbaccess	source\ui\app\app.src	0	string	RID_STR_NEW_FORM				0	bg	Създаване на формуляр в режим Проектиране...				20200411 15:09:53
 dbaccess	source\ui\app\app.src	0	string	RID_STR_NEW_FORM_AUTO				0	bg	Помощник за създаване на формуляри...				20200411 15:09:53
 dbaccess	source\ui\app\app.src	0	string	RID_STR_NEW_REPORT_AUTO				0	bg	Помощник за създаване на справки...				20200411 15:09:53
@@ -71964,7 +71964,7 @@ dbaccess	source\ui\browser\sbabrw.src	0	string	RID_STR_CONNECTION_LOST				0	bg	�
 dbaccess	source\ui\browser\sbabrw.src	0	string	RID_STR_QUERIES_CONTAINER				0	bg	Заявки				20200411 15:09:53
 dbaccess	source\ui\browser\sbabrw.src	0	string	RID_STR_TABLES_CONTAINER				0	bg	Таблици				20200411 15:09:53
 dbaccess	source\ui\browser\sbabrw.src	0	#define	MID_EDIT_DATABASE		HID_BROWSER_EDIT_DATABASE		0	bg	Редактиране на файла на ~базата от данни...				20200411 15:09:53
-dbaccess	source\ui\browser\sbabrw.src	0	#define	MID_ADMINISTRATE		HID_BROWSER_ADMINISTRATE		0	bg	Регистрирани бази от данни...				20200411 15:09:53
+dbaccess	source\ui\browser\sbabrw.src	0	#define	MID_ADMINISTRATE		HID_BROWSER_ADMINISTRATE		0	bg	Регистрирани бази данни				20200411 15:09:53
 dbaccess	source\ui\browser\sbabrw.src	0	#define	MID_CLOSECONN		HID_BROWSER_CLOSECONN		0	bg	Прек~ъсване				20200411 15:09:53
 dbaccess	source\ui\browser\sbabrw.src	0	string	STR_TITLE_CONFIRM_DELETION				0	bg	Потвърдете изтриването				20200411 15:09:53
 dbaccess	source\ui\browser\sbabrw.src	0	string	STR_QUERY_DELETE_TABLE				0	bg	Желаете ли таблицата '%1' да бъде изтрита?				20200411 15:09:53
@@ -72347,7 +72347,7 @@ dbaccess	source\ui\dlg\dbadmin.src	0	string	PAGE_GENERAL	STR_UNSUPPORTED_DATASOU
 dbaccess	source\ui\dlg\dbadmin.src	0	tabpage	PAGE_GENERAL		HID_DSADMIN_PAGE_GENERAL		0	bg	Общо				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadmin.src	0	fixedline	PAGE_DBASE	FL_SEPARATOR1			0	bg	Допълнителни настройки				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadmin.src	0	checkbox	PAGE_DBASE	CB_SHOWDELETEDROWS	HID_DSADMIN_SHOWDELETED		200	bg	Показване и на изтритите записи				20200411 15:09:53
-dbaccess	source\ui\dlg\dbadmin.src	0	fixedtext	PAGE_DBASE	FT_SPECIAL_MESSAGE			0	bg	Забележка: Когато биват показвани изтрити  (т.е. неактивни) записи, не можете да изтривате записи от източника.				20200411 15:09:53
+dbaccess	source\ui\dlg\dbadmin.src	0	fixedtext	PAGE_DBASE	FT_SPECIAL_MESSAGE			0	bg	Забележка: Когато са изтрити, и следователно се показват като неактивни записи, ти няма да имаш възможност да изтриеш записите (неактивните записи) от източника на данни.				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadmin.src	0	pushbutton	PAGE_DBASE	PB_INDICIES	HID_DSADMIN_DBASE_INDICIES		0	bg	Индекси...				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadmin.src	0	fixedline	PAGE_ODBC	FL_SEPARATOR1			0	bg	Допълнителни настройки				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadmin.src	0	fixedtext	PAGE_ODBC	FT_OPTIONS			0	bg	~Настройки за ODBC				20200411 15:09:53
@@ -72369,7 +72369,7 @@ dbaccess	source\ui\dlg\dbadmin.src	0	fixedtext	PAGE_ORACLE_JDBC	FT_JDBCDRIVERCLA
 dbaccess	source\ui\dlg\dbadmin.src	0	pushbutton	PAGE_ORACLE_JDBC	PB_TESTDRIVERCLASS			0	bg	Тест на класа				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadmin.src	0	fixedline	PAGE_LDAP	FL_SEPARATOR1			0	bg	Настройки на връзката				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadmin.src	0	fixedtext	PAGE_LDAP	FT_BASEDN			0	bg	~Базов DN				20200411 15:09:53
-dbaccess	source\ui\dlg\dbadmin.src	0	checkbox	PAGE_LDAP	CB_USESSL	HID_DSADMIN_USESSL_LDAP		0	bg	Използване на сигурна връзка (SSL)				20200411 15:09:53
+dbaccess	source\ui\dlg\dbadmin.src	0	checkbox	PAGE_LDAP	CB_USESSL	HID_DSADMIN_USESSL_LDAP		0	bg	Използвай връзка към източника (SSL)				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadmin.src	0	fixedtext	PAGE_LDAP	FT_PORTNUMBER			0	bg	~Номер на порт				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadmin.src	0	fixedtext	PAGE_LDAP	FT_LDAPROWCOUNT			0	bg	Максимален брой на ~записите				20200411 15:09:53
 dbaccess	source\ui\dlg\dbadmin.src	0	fixedtext	PAGE_USERDRIVER	FT_HOSTNAME			0	bg	Име на ~хост				20200411 15:09:53
