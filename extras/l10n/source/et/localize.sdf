@@ -1624,7 +1624,7 @@ readlicense_oo	docs\readme\readme.xrm	0	readmeitem	macxicpu	macxicpu			0	et	Inte
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	macxiRAM	macxiRAM			0	et	512 MB RAM				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	macxHardDiksSpace	macxHardDiksSpace			0	et	Kuni 1.5 GB vaba kõvaketta ruumi				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	macxivideo	macxivideo			0	et	1024 x 768 graafikakaarti 256 värviga (soovituslikult kõrgem resolutsioon)				20200411 15:09:53
-readlicense_oo	docs\readme\readme.xrm	0	readmeitem	s2s3sdf2	s2s3sdf2			0	et	Microsoft Windows XP, Vista, Windows 7, Windows 8 või Windows 10				20200411 15:09:53
+readlicense_oo	docs\readme\readme.xrm	0	readmeitem	s2s3sdf2	s2s3sdf2			0	et	Microsoft Windows XP, Vista, 7, 8, 8.1, 10 või 11				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	utzu6	utzu6			0	et	Pentium III või hilisem protsessor				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	ghuj67	ghuj67			0	et	256 MB RAM (512 MB RAM soovitatav)				20200411 15:09:53
 readlicense_oo	docs\readme\readme.xrm	0	readmeitem	jzjtzu6	jzjtzu6			0	et	Kuni 1.5 GB vaba kõvaketta ruumi				20200411 15:09:53
@@ -22310,7 +22310,7 @@ connectivity	source\resource\conn_shared_res.src	0	string	STR_COLUMN_NOT_ADDABLE
 connectivity	source\resource\conn_shared_res.src	0	string	STR_COLUMN_NOT_DROP				0	et	Veergu asukohas '$position$' ei suudetud eemaldada. Võib-olla on failisüsteem kirjutuskaitstud.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_TABLE_NOT_DROP				0	et	Tabelit '$tablename$' ei suudetud eemaldada. Võib-olla on failisüsteem kirjutuskaitstud.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_COULD_NOT_ALTER_TABLE				0	et	Tabelit ei suudetud muuta.				20200411 15:09:53
-connectivity	source\resource\conn_shared_res.src	0	string	STR_INVALID_DBASE_FILE				0	et	Fail '$filename$' on vigane (või tuvastamatu) dBase'i fail.				20200411 15:09:53
+connectivity	source\resource\conn_shared_res.src	0	string	STR_INVALID_DBASE_FILE				0	et	Fail '$filename$' on vigane (või tundmatu) dBASE-fail.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_CANNOT_OPEN_BOOK				0	et	Evolutioni aadressiraamatut ei saa avada.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_SORT_BY_COL_ONLY				0	et	Sortida saab ainult tabeli veergude järgi.				20200411 15:09:53
 connectivity	source\resource\conn_shared_res.src	0	string	STR_QUERY_COMPLEX_COUNT				0	et	Päringut ei saa sooritada. See on liiga keeruline. Ainult "COUNT(*)" on toetatud.				20200411 15:09:53
