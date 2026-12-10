@@ -460,3 +460,125 @@ TEST(MceWriterParserTest, OrdinaryContentAfterAlternateContent)
     EXPECT_TRUE( sText.find( "AFTER_ALTERNATE_CONTENT_TEXT" ) != std::string::npos )
         << "trailing content missing; stream text: " << sText;
 }
+
+// Exact R10 regression (D.5.7AG): verbatim XML from
+// audit/ms-odrawxml-d5.7/fixtures/R10_empty_choice_content/word/document.xml
+// (whitespace/comment preserved). Semantics: the eligible Choice is
+// EMPTY (comment only) and must still count as selected, so the
+// Fallback must be suppressed and the following paragraph imported.
+// Note: the fixture contains no ELIGIBLE_CHOICE_CONTENT text (the
+// Choice is empty); expected output is AFTER_EMPTY_CHOICE only.
+TEST(MceWriterParserTest, R10ExactEmptyEligibleChoice)
+{
+    const char* const sXml =
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
+        "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"\n"
+        "            xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\"\n"
+        "            mc:Ignorable=\"w14 wp14\">\n"
+        "  <w:body>\n"
+        "    <mc:AlternateContent>\n"
+        "      <mc:Choice Requires=\"w\">\n"
+        "        <!-- Empty Choice content -->\n"
+        "      </mc:Choice>\n"
+        "      <mc:Fallback>\n"
+        "        <w:p>\n"
+        "          <w:r>\n"
+        "            <w:t>FALLBACK_SHOULD_NOT_APPEAR</w:t>\n"
+        "          </w:r>\n"
+        "        </w:p>\n"
+        "      </mc:Fallback>\n"
+        "    </mc:AlternateContent>\n"
+        "    <w:p>\n"
+        "      <w:r>\n"
+        "        <w:t>AFTER_EMPTY_CHOICE</w:t>\n"
+        "      </w:r>\n"
+        "    </w:p>\n"
+        "  </w:body>\n"
+        "</w:document>";
+
+    std::string sText = parseWriterXml( sXml );
+    EXPECT_TRUE( sText.find( "AFTER_EMPTY_CHOICE" ) != std::string::npos )
+        << "content after empty eligible Choice missing; stream text: " << sText;
+    EXPECT_EQ( std::string::npos, sText.find( "FALLBACK_SHOULD_NOT_APPEAR" ) )
+        << "Fallback leaked after empty eligible Choice; stream text: " << sText;
+}
+
+// An EMPTY ineligible Choice must not block a later eligible Choice.
+TEST(MceWriterParserTest, EmptyIneligibleThenEligibleChoice)
+{
+    std::string sXml = document( "",
+        alternateContent(
+            "<mc:Choice Requires=\"w14\"></mc:Choice>" +
+            choice( "w", para( "SECOND_ELIGIBLE_TEXT" ) ) +
+            "<mc:Fallback>" + para( "FALLBACK_BAD" ) + "</mc:Fallback>" ) );
+
+    std::string sText = parseWriterXml( sXml );
+    EXPECT_TRUE( sText.find( "SECOND_ELIGIBLE_TEXT" ) != std::string::npos )
+        << "eligible Choice after empty ineligible Choice missing; stream text: " << sText;
+    EXPECT_EQ( std::string::npos, sText.find( "FALLBACK_BAD" ) )
+        << "Fallback leaked; stream text: " << sText;
+}
+
+// No eligible Choice and no Fallback: nothing from AlternateContent.
+TEST(MceWriterParserTest, NoEligibleNoFallback)
+{
+    std::string sXml = document( "",
+        alternateContent(
+            choice( "w14", para( "INELIGIBLE_ONLY_BAD" ) ) ) +
+        para( "AFTER_AC_TEXT" ) );
+
+    std::string sText = parseWriterXml( sXml );
+    EXPECT_EQ( std::string::npos, sText.find( "INELIGIBLE_ONLY_BAD" ) )
+        << "ineligible Choice leaked; stream text: " << sText;
+    EXPECT_TRUE( sText.find( "AFTER_AC_TEXT" ) != std::string::npos )
+        << "trailing content missing; stream text: " << sText;
+}
+
+// Nested AlternateContent inside a SELECTED Fallback: inner eligible
+// content is imported, inner Fallback suppressed.
+TEST(MceWriterParserTest, NestedAlternateContentInSelectedFallback)
+{
+    std::string sNested = alternateContent(
+        choice( "w", para( "NESTED_FB_INNER_TEXT" ) ) +
+        "<mc:Fallback>" + para( "NESTED_FB_FALLBACK_BAD" ) + "</mc:Fallback>" );
+
+    std::string sXml = document( "",
+        alternateContent(
+            choice( "w14", para( "OUTER_INELIGIBLE_BAD" ) ) +
+            "<mc:Fallback>" + para( "OUTER_FALLBACK_TEXT" ) + sNested +
+            "</mc:Fallback>" ) );
+
+    std::string sText = parseWriterXml( sXml );
+    EXPECT_TRUE( sText.find( "OUTER_FALLBACK_TEXT" ) != std::string::npos )
+        << "selected Fallback content missing; stream text: " << sText;
+    EXPECT_TRUE( sText.find( "NESTED_FB_INNER_TEXT" ) != std::string::npos )
+        << "nested eligible content in Fallback missing; stream text: " << sText;
+    EXPECT_EQ( std::string::npos, sText.find( "OUTER_INELIGIBLE_BAD" ) )
+        << "ineligible Choice leaked; stream text: " << sText;
+    EXPECT_EQ( std::string::npos, sText.find( "NESTED_FB_FALLBACK_BAD" ) )
+        << "nested Fallback leaked; stream text: " << sText;
+}
+
+// Requires with multiple prefixes: eligible only when ALL prefixes are
+// bound to supported namespaces. First AC: both bound+supported ->
+// selected. Second AC: one unbound -> ineligible, Fallback selected.
+TEST(MceWriterParserTest, MultipleRequiresPrefixes)
+{
+    std::string sXml = document( " xmlns:x14=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"",
+        alternateContent(
+            choice( "w x14", para( "MULTI_REQ_ELIGIBLE_TEXT" ) ) +
+            "<mc:Fallback>" + para( "MULTI_REQ_FALLBACK1_BAD" ) + "</mc:Fallback>" ) +
+        alternateContent(
+            choice( "w nosuchns", para( "MULTI_REQ_UNBOUND_BAD" ) ) +
+            "<mc:Fallback>" + para( "MULTI_REQ_FALLBACK2_TEXT" ) + "</mc:Fallback>" ) );
+
+    std::string sText = parseWriterXml( sXml );
+    EXPECT_TRUE( sText.find( "MULTI_REQ_ELIGIBLE_TEXT" ) != std::string::npos )
+        << "multi-prefix eligible content missing; stream text: " << sText;
+    EXPECT_TRUE( sText.find( "MULTI_REQ_FALLBACK2_TEXT" ) != std::string::npos )
+        << "Fallback after unbound-prefix Choice missing; stream text: " << sText;
+    EXPECT_EQ( std::string::npos, sText.find( "MULTI_REQ_FALLBACK1_BAD" ) )
+        << "first Fallback leaked; stream text: " << sText;
+    EXPECT_EQ( std::string::npos, sText.find( "MULTI_REQ_UNBOUND_BAD" ) )
+        << "unbound-prefix Choice leaked; stream text: " << sText;
+}
