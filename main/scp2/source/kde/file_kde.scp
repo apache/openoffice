@@ -40,3 +40,12 @@ File gid_File_Lib_Kde4be
     Name = STRING(CONCAT2(kde4be1.uno,UNXSUFFIX));
 End
 #endif
+
+#ifdef ENABLE_KDE6
+File gid_File_Lib_Kde6be
+    TXT_FILE_BODY;
+    Styles = (PACKED);
+    Dir = gid_Brand_Dir_Program;
+    Name = STRING(CONCAT2(kde6be1.uno,UNXSUFFIX));
+End
+#endif

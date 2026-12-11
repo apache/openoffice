@@ -371,3 +371,37 @@ not yet picked up by the scp2 file lists during packaging (the
 `fps_kde6.uno.so` entry works); Phase 6 packaging work must fix
 the `scp2/util` define propagation so a clean packaged install
 contains the plugin library without manual copying.
+
+## Phase 6: desktop settings backend and packaging
+
+* New `shell/source/backends/kde6be/` (dmake, like `kde4be`, with
+  `CFLAGSCXX+=-std=gnu++17`): `KDE6Backend` service reading
+  ExternalMailer (emaildefaults profile → kdeglobals → `kmail`),
+  fixed font (kdeglobals `[General] fixed`, system fixed-font
+  fallback), documents path (`QStandardPaths`), and proxy settings
+  directly from `kioslaverc` `[Proxy Settings]` via `KConfig`
+  (KF6's `KProtocolManager` has no proxy getters anymore): manual
+  (per-protocol URLs), environment (`http_proxy` etc.), PAC/WPAD
+  report "proxy enabled" without a static host (dynamic resolution
+  is unavailable without the old API). Registered in
+  `shell/prj/build.lst`/`d.lst`; `desktopbackend.cxx` selects it
+  for `KDE6` (guarded by a live `QCoreApplication`, the KF6
+  replacement for KDE4's `KApplication` check).
+* `kde-open-url.sh` now uses `kde-open` with `xdg-open`/`xdg-email`
+  fallbacks (`kfmclient`/`kmailservice` are gone).
+* Packaging: `ENABLE_KDE6` added to `scp2/util/makefile.mk` (KDE
+  module now also included for `ENABLE_KDE6`),
+  `scp2/source/kde/makefile.mk` (+SCPDEFS) and the `kde6be1.uno`
+  file/module entries in `file_kde.scp`/`module_kde.scp` (comma
+  logic verified for all KDE/KDE4/KDE6 combinations).
+
+Gate: full build + packaging produces an installed tree containing
+`libvclplug_kde6.so`, `fps_kde6.uno.so` and `kde6be1.uno.so`, with
+`services.rdb` registering both `KDE6FilePicker` and `KDE6Backend`
+(the Phase 5 packaging gap for `libvclplug_kde6.so` is closed;
+note `services.rdb` regeneration only happens through the
+packcomponents/packaging path, not module builds). With a manual
+proxy in `~/.config/kioslaverc`, Writer starts with the kde6
+plugin and `kde6be1.uno.so` mapped (backend selected and loaded);
+whether the values surface in Tools > Options > Internet was not
+verified (no UNO bridge available here) — check interactively.
