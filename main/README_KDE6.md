@@ -253,3 +253,38 @@ needs interactive verification): typing incl. input method/dead
 keys, resize handling, and clean exit-0 via window close (SIGTERM
 exits 255 as usual). Qt falls back to `C.UTF-8` here because no
 `en_US.UTF-8` locale is generated on this system.
+
+## Phase 3: native widgets
+
+`KDESalGraphics` ports the KDE4 native-control drawing to Qt6
+(decision 4: Qt renders, Xlib copies):
+
+* `KDE6WidgetRender.{hxx,cxx}` (Qt TU): plain-data request/result
+  ABI (`NativeControlRequest` flattens `ImplControlValue` fields;
+  `RenderResult` is a malloc'd tightly-packed premultiplied ARGB32
+  buffer). The drawing switch is ported from
+  `vcl/unx/kde4/KDESalGraphics.cxx` with same support matrix:
+  `QStyleOptionFrameV2/V3` → `QStyleOptionFrame`,
+  `kapp->style()` → `QApplication::style()`, and palette/
+  fontMetrics/direction/state set explicitly on every option
+  (no source widget). `GetNativeControlRegion` ported likewise.
+* `KDESalGraphics.{hxx,cxx}` (Xlib TU): builds the plain request,
+  renders via the Qt TU, converts to the drawable depth (24bpp BGR
+  conversion / 32bpp direct), `XPutImage` into a cached scratch
+  pixmap, then `X11SalGraphics::CopyScreenArea` with the KDE4
+  frame-border clip logic. No `QPixmap::handle()`, no shared Qt
+  display, no event-filter bridge.
+* `KDESalFrame` (Xlib TU): KDE4's graphics-holder pool, `Show`
+  startup notification; event handling inherited from gen
+  `X11SalFrame`. `UpdateSettings` (colors/fonts) is Phase 4, so
+  until then frames use the gen settings.
+* `KDESalInstance` returns `KDESalFrame` from both `CreateFrame`
+  and `CreateChildFrame` (KDE4 only overrode the former).
+
+Gate: vcl module builds clean; `SAL_USE_VCLPLUGIN=kde6` Writer
+starts under WSLg with native widget drawing active (no crashes,
+no blank window). Not yet verified (no screenshot/automation tools
+in this environment): per-control visual states (hover/pressed/
+focused/disabled), Breeze light vs dark (needs Phase 4 settings),
+and the valgrind/ASan copy-path run (valgrind not installed).
+Direction flag is currently always LTR (KDE4 ignored it too).

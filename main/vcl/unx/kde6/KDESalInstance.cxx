@@ -21,5 +21,14 @@
 
 #include "KDESalInstance.hxx"
 
-// Phase 2 skeleton: all behavior is inherited from X11SalInstance.
-// (KDESalFrame/KDESalGraphics overrides arrive in Phase 3.)
+#include "KDESalFrame.hxx"
+
+SalFrame* KDESalInstance::CreateFrame(SalFrame* pParent, sal_uLong nStyle)
+{
+    return new KDESalFrame(pParent, nStyle);
+}
+
+SalFrame* KDESalInstance::CreateChildFrame(SystemParentData* pParentData, sal_uLong nStyle)
+{
+    return new KDESalFrame(nStyle, pParentData);
+}
