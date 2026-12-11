@@ -338,7 +338,7 @@ Reference<XInterface> CanvasFactory::lookupAndUse(
     CacheVector::iterator aMatch;
     if( (aMatch=std::find_if(m_aCachedImplementations.begin(),
                              aEnd,
-                             [&serviceName]( const CachePair& _rPair ) { return OUString::equals( serviceName, _rPair.first ); }))) != aEnd )
+                             [&serviceName]( const CachePair& _rPair ) { return serviceName.equals( _rPair.first ); })) != aEnd )
     {
         Reference<XInterface> xCanvas( use( aMatch->second, args, xContext ) );
         if(xCanvas.is())
@@ -350,7 +350,7 @@ Reference<XInterface> CanvasFactory::lookupAndUse(
     AvailVector::const_iterator aAvailImplsMatch;
     if( (aAvailImplsMatch=std::find_if(m_aAvailableImplementations.begin(),
                                        aAvailEnd,
-                                       [&serviceName]( const AvailPair& _rPair ) { return OUString::equals( serviceName, _rPair.first ); }))) == aAvailEnd )
+                                       [&serviceName]( const AvailPair& _rPair ) { return serviceName.equals( _rPair.first ); })) == aAvailEnd )
     {
         return Reference<XInterface>();
     }
@@ -359,7 +359,7 @@ Reference<XInterface> CanvasFactory::lookupAndUse(
     AvailVector::const_iterator aAAImplsMatch;
     if( (aAAImplsMatch=std::find_if(m_aAAImplementations.begin(),
                                     aAAEnd,
-                                    [&serviceName]( const AvailPair& _rPair ) { return OUString::equals( serviceName, _rPair.first ); }))) == aAAEnd )
+                                    [&serviceName]( const AvailPair& _rPair ) { return serviceName.equals( _rPair.first ); })) == aAAEnd )
     {
         return Reference<XInterface>();
     }
@@ -368,7 +368,7 @@ Reference<XInterface> CanvasFactory::lookupAndUse(
     AvailVector::const_iterator aAccelImplsMatch;
     if( (aAccelImplsMatch=std::find_if(m_aAcceleratedImplementations.begin(),
                                        aAccelEnd,
-                                       [&serviceName]( const AvailPair& _rPair ) { return OUString::equals( serviceName, _rPair.first ); }))) == aAccelEnd )
+                                       [&serviceName]( const AvailPair& _rPair ) { return serviceName.equals( _rPair.first ); })) == aAccelEnd )
     {
         return Reference<XInterface>();
     }
