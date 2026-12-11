@@ -2739,9 +2739,9 @@ sal_Bool XMLTextImportHelper::FindAndRemoveBookmarkStartRange(
     {
         Impl::BookmarkMapEntry_t & rEntry =
             (*m_pImpl->m_BookmarkStartRanges.find(sName)).second;
-        o_rRange.set(rEntry.get<0>());
-        o_rXmlId = rEntry.get<1>();
-        o_rpRDFaAttributes = rEntry.get<2>();
+        o_rRange.set(::std::get<0>(rEntry));
+        o_rXmlId = ::std::get<1>(rEntry);
+        o_rpRDFaAttributes = ::std::get<2>(rEntry);
         m_pImpl->m_BookmarkStartRanges.erase(sName);
         Impl::BookmarkVector_t::iterator it(m_pImpl->m_BookmarkVector.begin());
         while (it != m_pImpl->m_BookmarkVector.end() && it->compareTo(sName)!=0)
@@ -2768,7 +2768,7 @@ sal_Bool XMLTextImportHelper::FindAndRemoveBookmarkStartRange(
 
 ::com::sun::star::uno::Reference< ::com::sun::star::text::XTextRange > XMLTextImportHelper::GetRangeFor(::rtl::OUString &sName)
 {
-    return m_pImpl->m_BookmarkStartRanges[sName].get<0>();
+    return ::std::get<0>(m_pImpl->m_BookmarkStartRanges[sName]);
 }
 
 
