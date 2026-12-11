@@ -1664,7 +1664,7 @@ Sequence< DispatchInformation > SAL_CALL OGenericUnoController::getConfigurableD
     ::std::transform( aInformationList.begin(),
         aInformationList.end(),
         aInformation.getArray(),
-        ::std::identity< DispatchInformation >()
+        []( const DispatchInformation& _rInfo ) { return _rInfo; }
     );
 
     return aInformation;
