@@ -49,6 +49,11 @@ $(eval $(call gb_Module_add_targets,fpicker,\
 	Library_fps_kde4 \
 ))
 endif
+ifeq ($(ENABLE_KDE6),TRUE)
+$(eval $(call gb_Module_add_targets,fpicker,\
+	Library_fps_kde6 \
+))
+endif
 endif
 
 ifeq ($(GUI),WNT)

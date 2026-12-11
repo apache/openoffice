@@ -211,6 +211,10 @@ ifneq ($(strip $(ENABLE_KDE4)),)
 gb_GLOBALDEFS += -DENABLE_KDE4
 endif
 
+ifneq ($(strip $(ENABLE_KDE6)),)
+gb_GLOBALDEFS += -DENABLE_KDE6
+endif
+
 ifeq ($(strip $(ENABLE_GRAPHITE)),TRUE)
 gb_GLOBALDEFS += -DENABLE_GRAPHITE
 endif

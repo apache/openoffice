@@ -54,6 +54,11 @@ $(eval $(call gb_Module_add_targets,vcl,\
 	Library_vclplug_kde4 \
 ))
 endif
+ifeq ($(ENABLE_KDE6),TRUE)
+$(eval $(call gb_Module_add_targets,vcl,\
+	Library_vclplug_kde6 \
+))
+endif
 endif
 
 ifeq ($(GUIBASE),aqua)

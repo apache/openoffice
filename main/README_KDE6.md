@@ -170,3 +170,36 @@ Until this is resolved, Phase 0's gate ("baseline soffice starts") is
 **not met** — the build is green, runtime startup is not. The dialog
 must be dismissed interactively in a GUI session to proceed further,
 or the race investigated in `configmgr`/`langselect` first-start.
+
+## Phase 1: build system
+
+`./configure --enable-kde6` (off by default; errors if combined with
+`--enable-kde4`, supported on Linux/FreeBSD only):
+
+* Qt6 probed via `PKG_CHECK_MODULES(QT6, Qt6Core >= 6.5 Qt6Gui Qt6Widgets)`.
+* KF6 has no `.pc` files for most components, so headers are located
+  under `$KF6INC` (default `/usr/include/KF6`, every component
+  subdirectory added to `KDE6_CFLAGS` — required for
+  `kconfigcore_export.h`/`kconfig_version.h`) and libraries under
+  `$KF6LIB` (default detected via `pkg-config --variable=libdir
+  KF6CoreAddons`, falling back to the usual library dirs;
+  `KDE6_LIBS` = CoreAddons, ConfigCore, ConfigGui, WindowSystem,
+  KIOCore, KIOWidgets, KIOFileWidgets). Verified with a C++17
+  compile-and-link test including `KConfigCore/KConfig`,
+  `KWindowSystem/KWindowSystem`, `KIOFileWidgets/KFileWidget`.
+* `ENABLE_KDE6`, `KDE6_CFLAGS`, `KDE6_LIBS`, `QT6_CFLAGS`, `QT6_LIBS`
+  exported via `set_soenv.in`; `solenv/gbuild/gbuild.mk` adds
+  `-DENABLE_KDE6`.
+* Stub `Library_vclplug_kde6.mk` / `Library_fps_kde6.mk` registered in
+  `Module_vcl.mk`, `Module_fpicker.mk`, `Repository.mk`, with
+  `-std=gnu++17` per-target flags (already the global default on this
+  branch's Linux/FreeBSD).
+
+Gate verified: configure succeeds with `--enable-kde6` (probe passes:
+Qt 6.10.2, KF6 headers/libs found, compile+link OK); fails clearly
+with `KF6INC=/nonexistent` (missing KF6 dev packages message) and
+with both `--enable-kde4 --enable-kde6`; configure without the option
+leaves `ENABLE_KDE6` unset and the build unchanged. Both stub
+libraries link (`libvclplug_kde6.so`, `fps_kde6.uno.so`). The tree is
+left configured *without* `--enable-kde6`; re-run configure with it
+to enable the stubs for Phase 2.

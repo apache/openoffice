@@ -350,6 +350,11 @@ AC_ARG_ENABLE(kde4,
                           where Qt4 and KDE4 are available. May be used with --enable-kde
                           if you want to support both KDE3 and KDE4.
 ],,)
+AC_ARG_ENABLE(kde6,
+[  --enable-kde6            Determines whether to use Qt6/KF6 vclplug on platforms
+                          where Qt6 and KF6 are available. Cannot be used
+                          together with --enable-kde4.
+],,)
 AC_ARG_ENABLE(rpath,
 [  --disable-rpath         Disable the use of relative paths in shared libraries
 ],,)
@@ -1226,6 +1231,7 @@ case "$build_os" in
 		test_cairo=yes
 		test_kde=yes
 		test_kde4=yes
+		test_kde6=yes
 		test_cups=yes
         	test_randr=yes
 		test_freetype=yes
@@ -1310,6 +1316,7 @@ case "$build_os" in
 		test_cairo=yes
 		test_kde=yes
 		test_kde4=yes
+		test_kde6=yes
 		test_cups=yes
         	test_randr=yes
 		test_freetype=yes
@@ -6681,6 +6688,16 @@ if test "x$enable_kde4" = "xyes"; then
 fi
 AC_SUBST(ENABLE_KDE4)
 
+ENABLE_KDE6=""
+if test "x$enable_kde6" = "xyes"; then
+    if test "x$enable_kde4" = "xyes"; then
+        AC_MSG_ERROR([--enable-kde6 and --enable-kde4 cannot be used together. Use --enable-kde6 instead of --enable-kde4.])
+    fi
+    ENABLE_KDE6="TRUE"
+    R="$R kde6"
+fi
+AC_SUBST(ENABLE_KDE6)
+
 if test -z "$R"; then
 	AC_MSG_RESULT([none])
 else
@@ -7422,6 +7439,80 @@ fi
 AC_SUBST(KDE4_CFLAGS)
 AC_SUBST(KDE4_LIBS)
 AC_SUBST(MOC4)
+
+dnl ===================================================================
+dnl KDE6 check
+dnl ===================================================================
+KDE6_CFLAGS=""
+KDE6_LIBS=""
+QT6_CFLAGS=""
+QT6_LIBS=""
+if test "$ENABLE_KDE6" = "TRUE" ; then
+   if test "$test_kde6" != "yes" ; then
+      AC_MSG_ERROR([--enable-kde6 is only supported on Linux and FreeBSD])
+   fi
+   PKG_CHECK_MODULES([QT6], [Qt6Core >= 6.5 Qt6Gui Qt6Widgets])
+
+   dnl KF6 generally provides no .pc files (except a few modules), so
+   dnl locate headers and libraries directly and verify with a real
+   dnl C++17 compile-and-link test below.
+   KF6INC="${KF6INC:-/usr/include/KF6}"
+   AC_MSG_CHECKING([for KF6 headers])
+   if test ! -r "$KF6INC/KConfigCore/KConfig" ; then
+      AC_MSG_ERROR([KF6 headers not found under $KF6INC. Please install the KF6 development packages (libkf6coreaddons-dev libkf6config-dev libkf6kio-dev libkf6windowsystem-dev) or specify their location by exporting KF6INC before running "configure".])
+   fi
+   AC_MSG_RESULT([$KF6INC])
+   KDE6_CFLAGS="-I$KF6INC"
+   for kf6dir in "$KF6INC"/*/ ; do
+      if test -d "$kf6dir" ; then
+         KDE6_CFLAGS="$KDE6_CFLAGS -I$kf6dir"
+      fi
+   done
+
+   AC_MSG_CHECKING([for KF6 libraries])
+   if test -n "$KF6LIB" ; then
+      kf6_libdir="$KF6LIB"
+   else
+      kf6_libdir=""
+      for libdir in `pkg-config --variable=libdir KF6CoreAddons 2>/dev/null` /usr/lib/x86_64-linux-gnu /usr/lib64 /usr/lib /usr/local/lib ; do
+         if test -r "$libdir/libKF6CoreAddons.so" ; then
+            kf6_libdir="$libdir"
+            break
+         fi
+      done
+   fi
+   AC_MSG_RESULT([$kf6_libdir])
+   if test -z "$kf6_libdir" ; then
+      AC_MSG_ERROR([KF6 libraries not found. Please install the KF6 development packages (libkf6coreaddons-dev libkf6config-dev libkf6kio-dev libkf6windowsystem-dev) or specify their location by exporting KF6LIB before running "configure".])
+   fi
+   KDE6_LIBS="-L$kf6_libdir -lKF6CoreAddons -lKF6ConfigCore -lKF6ConfigGui -lKF6WindowSystem -lKF6KIOCore -lKF6KIOWidgets -lKF6KIOFileWidgets"
+
+   AC_MSG_CHECKING([whether Qt6/KF6 compile and link])
+   AC_LANG_PUSH([C++])
+   save_CXXFLAGS="$CXXFLAGS"
+   save_LIBS="$LIBS"
+   CXXFLAGS="$CXXFLAGS -std=gnu++17 -fPIC $QT6_CFLAGS $KDE6_CFLAGS"
+   LIBS="$LIBS $QT6_LIBS $KDE6_LIBS"
+   AC_LINK_IFELSE([AC_LANG_PROGRAM([[
+#include <QtWidgets>
+#include <KConfigCore/KConfig>
+#include <KConfigCore/KSharedConfig>
+#include <KWindowSystem/KWindowSystem>
+#include <KIOFileWidgets/KFileWidget>
+]], [[
+    KSharedConfig::openConfig(QStringLiteral("kdeglobals"));
+    (void)KWindowSystem::isPlatformWayland();
+    (void)sizeof(KFileWidget);
+]])], [AC_MSG_RESULT([yes])],
+   [AC_MSG_ERROR([Qt6/KF6 compile-and-link test failed. Please install the Qt6 and KF6 development packages (qt6-base-dev libkf6coreaddons-dev libkf6config-dev libkf6kio-dev libkf6windowsystem-dev) or specify their locations by exporting KF6INC/KF6LIB before running "configure".])])
+   CXXFLAGS="$save_CXXFLAGS"
+   LIBS="$save_LIBS"
+   AC_LANG_POP([C++])
+fi
+AC_SUBST(KDE6_CFLAGS)
+AC_SUBST(KDE6_LIBS)
+AC_SUBST(QT6_CFLAGS)
+AC_SUBST(QT6_LIBS)
 
 dnl ===================================================================
 dnl Test for the enabling the lockdown pieces
