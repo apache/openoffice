@@ -1,0 +1,172 @@
+# KDE 6 (Qt 6 + KF6) port
+
+Goal: `./configure --enable-kde6` builds Apache OpenOffice with a native
+Qt 6/KF6 VCL plugin, file picker and desktop-settings backend. The option
+is **off by default**. KDE 4 support is removed only after the KDE 6
+plugins pass their gates (last phase).
+
+> License note: Qt and KF6 are LGPL/GPL. The project must review ASF
+> third-party license policy before any release ships these binaries.
+
+This file records environment requirements discovered during the port
+(plan section 1.2) and the Phase 0 spike results.
+
+## Environment
+
+| Item | Required | Found (2026-12-10) |
+|---|---|---|
+| OS | Ubuntu 26.04 LTS | Ubuntu 26.04.1 LTS, WSL 2 |
+| Compiler | g++ with C++17 | g++ 15.2.0 |
+| Qt 6 | `qt6-base-dev` | 6.10.2 (`pkg-config Qt6Core`) |
+| KF6 | CoreAddons, ConfigCore, WindowSystem, KIOCore/Widgets/FileWidgets dev | 6.24.0 headers in `/usr/include/KF6`, libs in `/usr/lib/x86_64-linux-gnu` |
+| Xvfb | `xvfb` | **missing** — `sudo` requires interactive password in the agent session, so it could not be installed unattended (see below) |
+| Valgrind | `valgrind` | **missing** (same reason) |
+| Display | Xvfb or WSLg | WSLg `DISPLAY=:0` + `WAYLAND_DISPLAY=wayland-0` available |
+| CPU/RAM/disk | — | 8 cores, 15 GiB RAM, ~900 GiB free |
+
+Packages from the plan that still need installing on a clean system
+before the Phase 3/5 gates (not installable in the agent session):
+`xvfb`, `xauth`, `xdotool`, `valgrind`. Install with:
+
+```bash
+sudo apt install --no-install-recommends -y xvfb xauth xdotool valgrind
+```
+
+Until then, spikes and smoke tests run on the WSLg display. WSLg cannot
+prove behaviour on a real Plasma 6 X11 or Wayland (XWayland) session.
+
+## Deviations from the plan's stated baseline
+
+The port branch `KDE6` is based on `compilers-101` (`731f44a`), not on
+`apache/openoffice 7982272`, per project instruction. Consequences
+verified in the tree:
+
+* Linux/FreeBSD already compile with `-std=gnu++17`
+  (`solenv/inc/unxlng.mk:96`, `solenv/gbuild/platform/linux.mk:92`),
+  not `gnu++11` as the plan states. Windows/MSVC remains `-std:c++14`
+  for the documented `std::tr1`/`<hash_map>` reasons
+  (`solenv/inc/wntmsc14.mk:39-53`); the plan's "do not change global
+  compiler standard flags" rule is unaffected.
+* The tree was already configured and partially built (9,401 objects,
+  solver 1.6 GiB) with `./configure --disable-epm --disable-gtk
+  --disable-randr --without-junit --disable-cups ... JAVA_HOME=java-8`
+  (full line in `config.status`). Phase 0 continued that configuration
+  incrementally instead of a fresh clone/configure/bootstrap.
+* `build` must be launched from a module directory (e.g.
+  `instsetoo_native`) via `solenv/bin/build.pl`; `build` is a shell
+  alias that does not expand under `bash -c`, and `build.pl` locates
+  the workspace by walking up for `prj/build.lst`.
+
+## Phase 0 spikes
+
+### S1 — C++17 headers: PASS
+
+A TU including the headers the KDE 4 sources use — `vos/xception.hxx`,
+`comphelper/propertysethelper.hxx`, `cppuhelper/{implbase2,weak}.hxx`,
+`cppu/unotype.hxx`, UNO `Reference/Sequence/XPropertySet`,
+`vcl/settings.hxx`, `sal/types.h`, `rtl/ustring.hxx` — plus Qt6
+`QApplication`/`QWidget` in the same TU (`-DQT_NO_KEYWORDS`) compiles
+clean as `-std=gnu++17` (exit 0, no diagnostics):
+
+```bash
+g++ -std=gnu++17 -fsyntax-only -DLINUX -DUNX -D_GNU_SOURCE -DCPPU_ENV=gcc3 \
+  -I solver/510/unxlngx6.pro/inc{,/offuh,/udkapi,/offapi} \
+  -I sal/inc -I vos/inc -I comphelper/inc -I cppuhelper/inc -I cppu/inc -I vcl/inc \
+  $(pkg-config --cflags Qt6Widgets Qt6Gui Qt6Core) s1_kde6_spike.cxx
+```
+
+The empty `throw()` specifications in
+`comphelper/inc/comphelper/propertysethelper.hxx:61-67` are valid in
+C++17 (deprecated; removed only in C++20). The typed-`throw(...)`
+mention in `vos/inc/vos/xception.hxx` is a comment, not code.
+
+### S2 — Xlib + Qt event loop: PASS (two translation units required)
+
+* Single TU including Xlib before Qt6 headers **fails** (Qt6 headers
+  reject the Xlib `Status`/`Bool` macros and `CursorShape` collides),
+  confirming architecture decision 5: Qt/KF and X11 headers must live
+  in separate TUs exchanging plain types.
+* Split-TU version — Xlib-only TU exposing `Display*`/window/fd as
+  plain values, Qt-only TU with `QT_NO_KEYWORDS` — runs under WSLg:
+  `QT_QPA_PLATFORM=xcb` forced for `QApplication` and restored
+  afterwards (children do not inherit it), raw Xlib window on its own
+  connection, modal `QDialog` over it accepted via timer (exit 0).
+* `QSocketNotifier` on the Xlib display fd fires during the modal loop
+  once the window selects `StructureNotifyMask|ExposureMask`; it is
+  level-triggered and re-fires until the queue is drained, which is
+  the behaviour the Phase 2 `Yield` override must implement (drain via
+  the existing `SalXLib` loop, under the SolarMutex protocol).
+
+### KF6 probe (Phase 1 design check): PASS
+
+`pkg-config` provides `KF6CoreAddons`, `KF6WindowSystem`,
+`KF6GuiAddons` on Ubuntu 26.04, but **not** KConfigCore/KIO*. A
+compile+link+run test using `<KConfigCore/KConfig>`,
+`<KWindowSystem/KWindowSystem>`, `<KIOFileWidgets/KFileWidget>` works
+with `-I/usr/include/KF6` plus every per-component directory
+(`/usr/include/KF6/*/` — needed for `kconfigcore_export.h` and
+`kconfig_version.h` in the umbrella `KConfig` dir) and
+`-lKF6CoreAddons -lKF6ConfigCore -lKF6ConfigGui -lKF6WindowSystem
+-lKF6KIOWidgets -lKF6KIOFileWidgets -lKF6KIOCore`. Configure's KF6
+test must therefore be a real C++17 compile-and-link test (plan
+Phase 1.3), with `KDE6_CFLAGS` built from those include dirs.
+
+## Phase 0 baseline build
+
+The pre-existing solver tree was built before the `gnu++17` flag change
+(C++11 objects) and produced ABI-mismatch failures (undefined vague
+thunks, stale depfiles, bridgetest load failures). It was deleted
+(`solver/510/unxlngx6.pro` plus every module-local `unxlngx6.pro`) and
+rebuilt from scratch:
+
+```bash
+source LinuxX86-64Env.Set.sh
+cd instsetoo_native && build --all -P6 -- -P6
+```
+
+Result: **full build succeeds** — 156 modules delivered, no errors.
+Installed tree assembled without EPM via
+`PKGFORMAT=installed USE_PACKAGER=installed build` in
+`instsetoo_native` (the stock `--disable-epm` configuration skips
+packaging entirely).
+
+Fixes required for the clean C++17 build (separate commits, not part
+of the KDE6 port proper): completing half-done `boost::shared_ptr` →
+`std::shared_ptr` migrations (sdext presenter, xmloff RDFa, sd
+framework/slidesorter/view clusters, slideshow, svx typedefs),
+repairing broken `boost::bind` → lambda conversions (canvas,
+slideshow, sd, dbaccess — missing captures, `OUString::equals` static
+misuse, parenthesis errors), C++17 removals (`std::unary_compose` in
+connectivity, dynamic exception specifications in dbaccess `sbamultiplex`
+macro and sc VBA files, `<ext/slist>` include in editeng), toolkit
+layout diamond fixes (`queryAdapter` overrides, `ImplInheritanceHelper`
+conversions, `VCLXFormattedSpinField`/`servicenames` exports),
+`cppuhelper` version-script exports for `OWeakObject`/`OWeakAggObject`
+VTTs and virtual thunks, and `OSeekableInputStreamWrapper` acquire/
+release/queryInterface overrides for cross-DSO thunk resolution.
+
+### Smoke test: BLOCKED (first-start config dialog)
+
+`soffice.bin --headless --convert-to pdf` and GUI `--writer` both stop
+at a modal native `WarningBox` during bootstrap (visible on the WSLg
+display; dismissing it is required to exit):
+
+> The application cannot be started. A general error occurred while
+> accessing your central configuration.
+
+Diagnosis (gdb catch-throw + core backtraces): `Desktop::Open` →
+`LanguageSelection::prepareLanguage()` returns false →
+`BE_OFFICECONFIG_BROKEN` → `FatalError` dialog, which blocks forever
+without a user to dismiss it. All `getConfigAccess` calls succeed;
+with `LANG=en_US.UTF-8 --language en-US` one instrumented run passed
+`prepareLanguage` (flush/setLocale/ooLocale commit OK, profile
+created), but clean-lib runs fail intermittently — a first-start race
+in configmgr layer creation under GCC 15/libstdc++. Note this build
+is en-US-only: with the default `LANG=C.UTF-8` language detection
+also fails. `xvfb` is not installed (no passwordless sudo), so the
+plan's xvfb gate could not be run; WSLg was used instead.
+
+Until this is resolved, Phase 0's gate ("baseline soffice starts") is
+**not met** — the build is green, runtime startup is not. The dialog
+must be dismissed interactively in a GUI session to proceed further,
+or the race investigated in `configmgr`/`langselect` first-start.
