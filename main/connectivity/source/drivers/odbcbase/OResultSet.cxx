@@ -1146,7 +1146,7 @@ Any SAL_CALL OResultSet::getBookmark(  )
 	checkDisposed(OResultSet_BASE::rBHelper.bDisposed);
 
 	TBookmarkPosMap::iterator aFind = ::std::find_if(m_aPosToBookmarks.begin(),m_aPosToBookmarks.end(),
-		[]( const TBookmarkPosMap::value_type& _rPair ) { return _rPair.second == m_nRowPos; });
+		[this]( const TBookmarkPosMap::value_type& _rPair ) { return _rPair.second == m_nRowPos; });
 
 	if ( aFind == m_aPosToBookmarks.end() )
 	{

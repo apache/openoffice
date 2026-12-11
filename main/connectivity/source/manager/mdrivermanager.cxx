@@ -157,7 +157,25 @@ Any SAL_CALL ODriverEnumeration::nextElement(  )
 	//---------------------------------------------------------------------
 	//--- 24.08.01 12:37:50 -----------------------------------------------
 
-	typedef ::std::unary_compose< ExtractDriverFromAccess, EnsureDriver > ExtractAfterLoad_BASE;
+	//---------------------------------------------------------------------
+	//--- local replacement for std::unary_compose, removed in C++17 ---
+
+	template < class Result, class Op >
+	struct UnaryCompose
+	{
+		Result m_aResult;
+		Op m_aOp;
+	public:
+		UnaryCompose( const Result& _rResult, const Op& _rOp )
+			: m_aResult( _rResult ), m_aOp( _rOp ) {}
+		template < class Argument >
+		auto operator()( const Argument& _rArg ) const -> decltype( m_aResult( m_aOp( _rArg ) ) )
+		{
+			return m_aResult( m_aOp( _rArg ) );
+		}
+	};
+
+	typedef UnaryCompose< ExtractDriverFromAccess, EnsureDriver > ExtractAfterLoad_BASE;
 	/// an STL functor which loads a driver described by a DriverAccess, and extracts the SdbcDriver
 	struct ExtractAfterLoad : public ExtractAfterLoad_BASE
 	{
@@ -730,7 +748,7 @@ Reference< XDriver > OSDBCDriverManager::implGetDriverForURL(const ::rtl::OUStri
 		    aFind = ::std::find_if(
 			    m_aDriversBS.begin(),		// begin of search range
 			    m_aDriversBS.end(),			// end of search range
-			    std::unary_compose< AcceptsURL, ExtractAfterLoad >( AcceptsURL( _rURL ), ExtractAfterLoad( m_aContext.getUNOContext() ) )
+			    UnaryCompose< AcceptsURL, ExtractAfterLoad >( AcceptsURL( _rURL ), ExtractAfterLoad( m_aContext.getUNOContext() ) )
 										    // compose two functors: extract the driver from the access, then ask the resulting driver for acceptance
 		    );
         } // if ( m_aDriversBS.find(sDriverFactoryName ) == m_aDriversBS.end() )
@@ -751,7 +769,7 @@ Reference< XDriver > OSDBCDriverManager::implGetDriverForURL(const ::rtl::OUStri
 		DriverCollectionIterator aPos = ::std::find_if(
 			m_aDriversRT.begin(),		// begin of search range
 			m_aDriversRT.end(),			// end of search range
-			std::unary_compose< AcceptsURL, ExtractDriverFromCollectionElement >( AcceptsURL( _rURL ), ExtractDriverFromCollectionElement() )
+			UnaryCompose< AcceptsURL, ExtractDriverFromCollectionElement >( AcceptsURL( _rURL ), ExtractDriverFromCollectionElement() )
 										// compose two functors: extract the driver from the access, then ask the resulting driver for acceptance
 		);
 
