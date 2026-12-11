@@ -58,26 +58,26 @@ public:
     // XFileDialog
     // MS Excel VBA: Returns the dialog type (msoFileDialogFilePicker, etc.).
     // Status: implemented - returns internal dialog type (default 3 = file picker)
-    virtual sal_Int32 SAL_CALL getMsoFileDialogType() throw ( css::uno::RuntimeException );
+    virtual sal_Int32 SAL_CALL getMsoFileDialogType();
     // MS Excel VBA: Sets the dialog type.
     // Status: implemented
-    virtual void SAL_CALL setMsoFileDialogType( sal_Int32 nType ) throw ( css::uno::RuntimeException );
+    virtual void SAL_CALL setMsoFileDialogType( sal_Int32 nType );
     // MS Excel VBA: Returns the dialog title.
     // Status: implemented
-    virtual rtl::OUString SAL_CALL getTitle() throw ( css::uno::RuntimeException );
+    virtual rtl::OUString SAL_CALL getTitle();
     // MS Excel VBA: Sets the dialog title.
     // Status: implemented
-    virtual void SAL_CALL setTitle( const rtl::OUString& rTitle ) throw ( css::uno::RuntimeException );
+    virtual void SAL_CALL setTitle( const rtl::OUString& rTitle );
     // MS Excel VBA: Gets/sets whether multiple file selection is enabled.
     // Status: implemented
-    virtual sal_Bool SAL_CALL getAllowMultiSelect() throw ( css::uno::RuntimeException );
-    virtual void SAL_CALL setAllowMultiSelect( sal_Bool bAllow ) throw ( css::uno::RuntimeException );
+    virtual sal_Bool SAL_CALL getAllowMultiSelect();
+    virtual void SAL_CALL setAllowMultiSelect( sal_Bool bAllow );
     // MS Excel VBA: Returns the selected items in the dialog.
     // Status: implemented - returns SelectedItems collection
-    virtual css::uno::Reference< ooo::vba::XFileDialogSelectedItems > SAL_CALL getSelectedItems() throw ( css::uno::RuntimeException );
+    virtual css::uno::Reference< ooo::vba::XFileDialogSelectedItems > SAL_CALL getSelectedItems();
     // MS Excel VBA: Displays the file dialog and returns user's selection status.
     // Status: implemented - wraps UNO FilePicker service
-    virtual sal_Int32 SAL_CALL Show() throw ( css::uno::RuntimeException );
+    virtual sal_Int32 SAL_CALL Show();
 
 private:
     css::uno::Reference< css::frame::XModel > m_xModel;

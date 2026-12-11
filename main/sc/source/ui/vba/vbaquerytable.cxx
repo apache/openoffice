@@ -57,7 +57,7 @@ ScVbaQueryTable::~ScVbaQueryTable()
 }
 
 sal_Bool SAL_CALL
-ScVbaQueryTable::Refresh( const css::uno::Any& aBackgroundQuery ) throw ( css::uno::RuntimeException )
+ScVbaQueryTable::Refresh( const css::uno::Any& aBackgroundQuery )
 {
     if ( !m_pParent || !m_pDocument )
         return sal_False;
@@ -97,7 +97,7 @@ ScVbaQueryTable::Refresh( const css::uno::Any& aBackgroundQuery ) throw ( css::u
 }
 
 void SAL_CALL
-ScVbaQueryTable::Delete() throw ( css::uno::RuntimeException )
+ScVbaQueryTable::Delete()
 {
     if ( !m_pParent || !m_pDocument )
         return;
