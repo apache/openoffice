@@ -375,6 +375,10 @@ my_components += component/fpicker/source/unx/gnome/fps_gnome
 my_components += component/fpicker/source/unx/kde4/fps_kde4
 .END
 
+.IF "$(OS)" != "MACOSX" && "$(OS)" != "WNT" && "$(ENABLE_KDE6)" != ""
+my_components += component/fpicker/source/unx/kde6/fps_kde6
+.END
+
 .IF "$(OS)" != "WNT"
 my_components += cmdmail
 .END

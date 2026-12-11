@@ -318,3 +318,56 @@ mapped, profile created, no crash). Visual confirmation of the
 dark scheme/readability and the font change still needs a human
 look (a Writer window with that kdeglobals is left open on the
 WSLg display); light-scheme default path is unchanged.
+
+Note: the dark scheme does not persist across launches unless the
+launch environment keeps `QT_QPA_PLATFORMTHEME=kde` (and accesses
+the palette before any VCL style reset); a plain relaunch falls
+back to the light default palette.
+
+## Phase 5: file picker
+
+`fpicker/source/unx/kde6/` — a `QDialog` hosting `KFileWidget`
+(public KF6 API) with custom controls via `setCustomWidget`,
+parented transiently under the VCL dialog parent window
+(`QWindow::fromWinId`), selected files returned via
+`QUrl::toEncoded()`. Filters are index-addressed
+(`QList<KFileFilter>` from `;`-separated AOO patterns), fixing the
+KDE4 defects instead of porting them:
+
+* `setValue` for checkboxes extracts the `sal_Bool` properly
+  (was `value.getValue()` pointer → always true);
+* `getCurrentFilter` returns the tracked title (no hard-coded
+  "ODF Text Document" fallback);
+* duplicate-extension filters no longer collide (no pattern-keyed
+  hash);
+* `getFiles` guards the empty-selection case (was `rawFiles[0]`);
+* `cancel()` actually rejects the dialog (queued `reject()`),
+  listbox controls (version/template/image-template) are real
+  comboboxes with `ADD_ITEMS`/`DELETE_ITEMS`/`SET_SELECT_ITEM`/
+  `GET_ITEMS`/`GET_SELECTED_ITEM(_INDEX)` support, and listeners
+  are notified (selection/directory/control-state);
+* auto-extension checkbox is now also present for the plain and
+  password save templates (was commented out in KDE4).
+
+The SolarMutex is held across `exec()` (as in KDE4/generic), and
+the Phase 2 modal pump re-enters the base `SalXLib::Yield` under a
+recursive `OGuard`, so the document window keeps repainting while
+the picker is open. Wiring: `fps_kde6.component`/`.xml`,
+`generic/fpicker.cxx` and `cui` options-page service selection by
+desktop environment (`kde6` branch), `ENABLE_KDE6` define for cui,
+packcomponents entry, and the scp2 `fps_kde6.uno.so` file entry
+(+ `ENABLE_KDE6` in `scp2/source/ooo/makefile.mk` SCPDEFS).
+
+Gate: fpicker + cui build clean; installed tree contains
+`fps_kde6.uno.so` and a `services.rdb` registering
+`KDE6FilePicker`; Writer with the kde6 plugin starts and loads
+both libraries. Manual verification still needed for the dialog
+flows themselves (open/save/password/export/insert-image with
+preview+link, multi-select, overwrite confirmation, cancel,
+special-character filenames) — a Writer window with the kde6
+plugin and `KDE_SESSION_VERSION=6` is left open on the WSLg
+display for this. Known packaging gap: `libvclplug_kde6.so` is
+not yet picked up by the scp2 file lists during packaging (the
+`fps_kde6.uno.so` entry works); Phase 6 packaging work must fix
+the `scp2/util` define propagation so a clean packaged install
+contains the plugin library without manual copying.

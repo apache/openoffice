@@ -589,6 +589,16 @@ File gid_File_Lib_Fps_Kde4
 End
 #endif
 #endif
+#ifdef ENABLE_KDE6
+#ifndef MACOSX
+File gid_File_Lib_Fps_Kde6
+    TXT_FILE_BODY;
+    Styles = (PACKED);
+    Dir = gid_Dir_Common_Ure;
+    Name = SPECIAL_COMPONENT_LIB_NAME(fps_kde6.uno);
+End
+#endif
+#endif
 #endif
 
 #ifdef MACOSX

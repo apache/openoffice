@@ -134,6 +134,14 @@ namespace
                 return rtl::OUString();
                 #endif
 			}
+			else if ( rDesktopEnvironment.equalsIgnoreAsciiCaseAscii( "kde6" ) )
+			{
+                #ifdef ENABLE_KDE6
+				return ::rtl::OUString::createFromAscii( "com.sun.star.ui.dialogs.KDE6FilePicker" );
+                #else
+                return rtl::OUString();
+                #endif
+			}
 			else if ( rDesktopEnvironment.equalsIgnoreAsciiCaseAscii( "kde4" ) )
 			{
                 #ifdef ENABLE_KDE4
