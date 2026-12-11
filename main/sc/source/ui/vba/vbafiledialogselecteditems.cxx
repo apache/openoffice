@@ -58,13 +58,13 @@ css::uno::Any VbaFileDialogSelectedItems::createCollectionObject( const css::uno
 
 
 css::uno::Type SAL_CALL
-VbaFileDialogSelectedItems::getElementType() throw (css::uno::RuntimeException)
+VbaFileDialogSelectedItems::getElementType()
 {
     return ooo::vba::XFileDialogSelectedItems::static_type(0);
 }
 
 css::uno::Reference< css::container::XEnumeration > SAL_CALL
-VbaFileDialogSelectedItems::createEnumeration() throw (css::uno::RuntimeException)
+VbaFileDialogSelectedItems::createEnumeration()
 {
     css::uno::Reference< css::container::XEnumeration > xEnumRet( m_xIndexAccess, css::uno::UNO_QUERY );
     return xEnumRet;
@@ -88,16 +88,14 @@ VbaFileDialogSelectedObj::SetSelectedFile( css::uno::Sequence< rtl::OUString > &
 }
 
 sal_Int32 SAL_CALL
-VbaFileDialogSelectedObj::getCount() throw ( css::uno::RuntimeException )
+VbaFileDialogSelectedObj::getCount()
 {
     sal_Int32 nListCnt = m_sFileList.getLength();
     return nListCnt;
 }
 
 css::uno::Any SAL_CALL VbaFileDialogSelectedObj::getByIndex( sal_Int32 nIndex )
-    throw ( css::lang::IndexOutOfBoundsException,
-            css::lang::WrappedTargetException,
-            css::uno::RuntimeException )
+   
 {
     if ( nIndex < 0 || nIndex >= getCount() )
     {
@@ -109,21 +107,21 @@ css::uno::Any SAL_CALL VbaFileDialogSelectedObj::getByIndex( sal_Int32 nIndex )
 
 css::uno::Type SAL_CALL
 VbaFileDialogSelectedObj::getElementType()
-    throw ( css::uno::RuntimeException )
+   
 {
     return getCppuType( (uno::Reference< com::sun::star::container::XIndexAccess >*)0 );
 }
 
 sal_Bool SAL_CALL
 VbaFileDialogSelectedObj::hasElements()
-    throw ( css::uno::RuntimeException )
+   
 {
     return ( getCount() != 0 );
 }
 
 sal_Bool SAL_CALL
 VbaFileDialogSelectedObj::hasMoreElements()
-    throw ( css::uno::RuntimeException )
+   
 {
     if ( getCount() > m_nIndex )
     {
@@ -134,7 +132,7 @@ VbaFileDialogSelectedObj::hasMoreElements()
 
 css::uno::Any SAL_CALL
 VbaFileDialogSelectedObj::nextElement()
-    throw ( container::NoSuchElementException, lang::WrappedTargetException, uno::RuntimeException )
+   
 {
     if ( !hasMoreElements() )
     {

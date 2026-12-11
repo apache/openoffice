@@ -47,7 +47,7 @@ private:
 
     // MS Excel VBA: Returns the default search directory path.
     // Status: implemented - falls back to Application.DefaultFilePath
-    ::rtl::OUString getInitPath() throw (css::uno::RuntimeException);
+    ::rtl::OUString getInitPath();
 
 public:
     // MS Excel VBA: Constructs FileSearch with application, parent, and context.
@@ -63,30 +63,30 @@ public:
     // Attributes
     // MS Excel VBA: Gets/sets the file name criteria for the search.
     // Status: implemented
-    virtual ::rtl::OUString SAL_CALL getFileName() throw (css::uno::RuntimeException);
-    virtual void SAL_CALL setFileName( const ::rtl::OUString& _fileName ) throw (css::uno::RuntimeException);
+    virtual ::rtl::OUString SAL_CALL getFileName();
+    virtual void SAL_CALL setFileName( const ::rtl::OUString& _fileName );
     // MS Excel VBA: Gets/sets the folder path to search in.
     // Status: implemented
-    virtual ::rtl::OUString SAL_CALL getLookIn() throw (css::uno::RuntimeException);
-    virtual void SAL_CALL setLookIn( const ::rtl::OUString& _lookIn ) throw (css::uno::RuntimeException);
+    virtual ::rtl::OUString SAL_CALL getLookIn();
+    virtual void SAL_CALL setLookIn( const ::rtl::OUString& _lookIn );
     // MS Excel VBA: Gets/sets whether to search subfolders.
     // Status: implemented
-    virtual sal_Bool SAL_CALL getSearchSubFolders() throw (css::uno::RuntimeException);
-    virtual void SAL_CALL setSearchSubFolders( sal_Bool _searchSubFolders ) throw (css::uno::RuntimeException);
+    virtual sal_Bool SAL_CALL getSearchSubFolders();
+    virtual void SAL_CALL setSearchSubFolders( sal_Bool _searchSubFolders );
     // MS Excel VBA: Gets/sets whether to match file text exactly.
     // Status: implemented
-    virtual sal_Bool SAL_CALL getMatchTextExactly() throw (css::uno::RuntimeException);
-    virtual void SAL_CALL setMatchTextExactly( sal_Bool _matchTextExactly ) throw (css::uno::RuntimeException);
+    virtual sal_Bool SAL_CALL getMatchTextExactly();
+    virtual void SAL_CALL setMatchTextExactly( sal_Bool _matchTextExactly );
     // MS Excel VBA: Returns FoundFiles collection with all matching files.
     // Status: implemented - returns VbaFoundFiles enum
-    virtual css::uno::Reference< ::ooo::vba::XFoundFiles > SAL_CALL getFoundFiles() throw (css::uno::RuntimeException);
+    virtual css::uno::Reference< ::ooo::vba::XFoundFiles > SAL_CALL getFoundFiles();
 
     // MS Excel VBA: Executes the file search and returns the number of results.
     // Status: implemented - delegates to SearchFiles BASIC function
-    virtual sal_Int32 SAL_CALL Execute() throw (css::uno::RuntimeException);
+    virtual sal_Int32 SAL_CALL Execute();
     // MS Excel VBA: Clears all search criteria and results.
     // Status: implemented
-    virtual void SAL_CALL NewSearch() throw (css::uno::RuntimeException);
+    virtual void SAL_CALL NewSearch();
 
     // XHelperInterface
     // MS Excel VBA: Returns the implementation name for UNO service identification.

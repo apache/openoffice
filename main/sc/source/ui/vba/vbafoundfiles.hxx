@@ -45,16 +45,16 @@ public:
     void SetFileList( css::uno::Sequence< rtl::OUString >& sFileList );
 
     // XIndexAccess
-    virtual sal_Int32 SAL_CALL getCount() throw ( css::uno::RuntimeException );
-    virtual css::uno::Any SAL_CALL getByIndex( sal_Int32 nIndex ) throw ( css::lang::IndexOutOfBoundsException, css::lang::WrappedTargetException, css::uno::RuntimeException );
+    virtual sal_Int32 SAL_CALL getCount();
+    virtual css::uno::Any SAL_CALL getByIndex( sal_Int32 nIndex );
 
     // XElementAccess
-    virtual css::uno::Type SAL_CALL getElementType() throw ( css::uno::RuntimeException );
-    virtual sal_Bool SAL_CALL hasElements() throw ( css::uno::RuntimeException );
+    virtual css::uno::Type SAL_CALL getElementType();
+    virtual sal_Bool SAL_CALL hasElements();
 
     // XEnumeration
-    virtual sal_Bool SAL_CALL hasMoreElements() throw ( css::uno::RuntimeException );
-    virtual css::uno::Any SAL_CALL nextElement() throw ( css::container::NoSuchElementException, css::lang::WrappedTargetException, css::uno::RuntimeException );
+    virtual sal_Bool SAL_CALL hasMoreElements();
+    virtual css::uno::Any SAL_CALL nextElement();
 };
 
 // MS Excel VBA: Collection of file paths returned by FileSearch.Execute.
@@ -84,15 +84,15 @@ public:
     // XFoundFiles
     // MS Excel VBA: Returns the file path at the specified index (1-based).
     // Status: implemented - validates index and throws IndexOutOfBoundsException if out of range
-    virtual rtl::OUString SAL_CALL File( sal_Int32 nIndex ) throw ( css::uno::RuntimeException );
+    virtual rtl::OUString SAL_CALL File( sal_Int32 nIndex );
 
     // XEnumerationAccess
     // MS Excel VBA: Returns the type of objects in this collection.
     // Status: implemented - returns XFoundFiles
-    virtual css::uno::Type SAL_CALL getElementType() throw ( css::uno::RuntimeException );
+    virtual css::uno::Type SAL_CALL getElementType();
     // MS Excel VBA: Creates an enumeration for iterating the collection.
     // Status: implemented
-    virtual css::uno::Reference< css::container::XEnumeration > SAL_CALL createEnumeration() throw ( css::uno::RuntimeException );
+    virtual css::uno::Reference< css::container::XEnumeration > SAL_CALL createEnumeration();
 
     // XHelperInterface
     // MS Excel VBA: Returns the implementation name for UNO service identification.

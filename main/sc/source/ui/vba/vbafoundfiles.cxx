@@ -44,13 +44,13 @@ void VbaFoundFilesEnum::SetFileList( css::uno::Sequence<rtl::OUString>& sFileLis
     m_sFileList = sFileList;
 }
 
-sal_Int32 SAL_CALL VbaFoundFilesEnum::getCount() throw ( css::uno::RuntimeException )
+sal_Int32 SAL_CALL VbaFoundFilesEnum::getCount()
 {
     return m_sFileList.getLength();
 }
 
 css::uno::Any SAL_CALL VbaFoundFilesEnum::getByIndex( sal_Int32 nIndex )
-    throw ( css::lang::IndexOutOfBoundsException, css::lang::WrappedTargetException, css::uno::RuntimeException )
+   
 {
     if ( nIndex < 0 || nIndex >= getCount() )
     {
@@ -60,17 +60,17 @@ css::uno::Any SAL_CALL VbaFoundFilesEnum::getByIndex( sal_Int32 nIndex )
     return css::uno::makeAny( m_sFileList[nIndex] );
 }
 
-css::uno::Type SAL_CALL VbaFoundFilesEnum::getElementType() throw ( css::uno::RuntimeException )
+css::uno::Type SAL_CALL VbaFoundFilesEnum::getElementType()
 {
     return getCppuType( (css::uno::Reference< css::container::XIndexAccess >*)0 );
 }
 
-sal_Bool SAL_CALL VbaFoundFilesEnum::hasElements() throw ( css::uno::RuntimeException )
+sal_Bool SAL_CALL VbaFoundFilesEnum::hasElements()
 {
     return ( getCount() != 0 );
 }
 
-sal_Bool SAL_CALL VbaFoundFilesEnum::hasMoreElements() throw ( css::uno::RuntimeException )
+sal_Bool SAL_CALL VbaFoundFilesEnum::hasMoreElements()
 {
     if ( getCount() > m_nIndex )
     {
@@ -79,7 +79,7 @@ sal_Bool SAL_CALL VbaFoundFilesEnum::hasMoreElements() throw ( css::uno::Runtime
     return sal_False;
 }
 
-css::uno::Any SAL_CALL VbaFoundFilesEnum::nextElement() throw ( css::container::NoSuchElementException, css::lang::WrappedTargetException, css::uno::RuntimeException )
+css::uno::Any SAL_CALL VbaFoundFilesEnum::nextElement()
 {
     if ( !hasMoreElements() )
     {
@@ -113,7 +113,7 @@ VbaFoundFiles::~VbaFoundFiles()
 
 }
 
-css::uno::Reference< css::container::XEnumeration > VbaFoundFiles::createEnumeration() throw ( css::uno::RuntimeException )
+css::uno::Reference< css::container::XEnumeration > VbaFoundFiles::createEnumeration()
 {
     css::uno::Reference< css::container::XEnumeration > xEnumRet( m_xIndexAccess, css::uno::UNO_QUERY );
     return xEnumRet;
@@ -125,7 +125,7 @@ css::uno::Any VbaFoundFiles::createCollectionObject( const css::uno::Any& aSourc
 }
 
 rtl::OUString SAL_CALL VbaFoundFiles::File( sal_Int32 nIndex )
-    throw ( css::uno::RuntimeException )
+   
 {
     if ( nIndex < 1 )
         throw css::lang::IndexOutOfBoundsException();
@@ -135,7 +135,7 @@ rtl::OUString SAL_CALL VbaFoundFiles::File( sal_Int32 nIndex )
     return m_xIndexAccess->getByIndex( nIndex - 1 ).get< rtl::OUString >();
 }
 
-css::uno::Type VbaFoundFiles::getElementType() throw ( css::uno::RuntimeException )
+css::uno::Type VbaFoundFiles::getElementType()
 {
     return ov::XFoundFiles::static_type(0);
 }

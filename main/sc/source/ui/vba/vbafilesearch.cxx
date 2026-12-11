@@ -72,42 +72,42 @@ ScVbaFileSearch::~ScVbaFileSearch()
 {
 }
 
-::rtl::OUString SAL_CALL ScVbaFileSearch::getFileName() throw (css::uno::RuntimeException)
+::rtl::OUString SAL_CALL ScVbaFileSearch::getFileName()
 {
     return m_sFileName;
 }
 
-void SAL_CALL ScVbaFileSearch::setFileName( const ::rtl::OUString& _fileName ) throw (css::uno::RuntimeException)
+void SAL_CALL ScVbaFileSearch::setFileName( const ::rtl::OUString& _fileName )
 {
     m_sFileName = _fileName;
 }
 
-::rtl::OUString SAL_CALL ScVbaFileSearch::getLookIn() throw (css::uno::RuntimeException)
+::rtl::OUString SAL_CALL ScVbaFileSearch::getLookIn()
 {
     return m_sLookIn;
 }
 
-void SAL_CALL ScVbaFileSearch::setLookIn( const ::rtl::OUString& _lookIn ) throw (css::uno::RuntimeException)
+void SAL_CALL ScVbaFileSearch::setLookIn( const ::rtl::OUString& _lookIn )
 {
     m_sLookIn = _lookIn;
 }
 
-sal_Bool SAL_CALL ScVbaFileSearch::getSearchSubFolders() throw (css::uno::RuntimeException)
+sal_Bool SAL_CALL ScVbaFileSearch::getSearchSubFolders()
 {
     return m_bSearchSubFolders;
 }
 
-void SAL_CALL ScVbaFileSearch::setSearchSubFolders( sal_Bool _searchSubFolders ) throw (css::uno::RuntimeException)
+void SAL_CALL ScVbaFileSearch::setSearchSubFolders( sal_Bool _searchSubFolders )
 {
     m_bSearchSubFolders = _searchSubFolders;
 }
 
-sal_Bool SAL_CALL ScVbaFileSearch::getMatchTextExactly() throw (css::uno::RuntimeException)
+sal_Bool SAL_CALL ScVbaFileSearch::getMatchTextExactly()
 {
     return m_bMatchTextExactly;
 }
 
-void SAL_CALL ScVbaFileSearch::setMatchTextExactly( sal_Bool _matchTextExactly ) throw (css::uno::RuntimeException)
+void SAL_CALL ScVbaFileSearch::setMatchTextExactly( sal_Bool _matchTextExactly )
 {
     m_bMatchTextExactly = _matchTextExactly;
 }
@@ -203,7 +203,7 @@ static void SearchExact( const ::rtl::OUString& aFileName, const ::rtl::OUString
     }
 }
 
-sal_Int32 SAL_CALL ScVbaFileSearch::Execute() throw (css::uno::RuntimeException)
+sal_Int32 SAL_CALL ScVbaFileSearch::Execute()
 {
     m_aSearchedFiles.realloc(0);
     Reference< XSimpleFileAccess3 > xSFI = getFileAccess();
@@ -249,7 +249,7 @@ sal_Int32 SAL_CALL ScVbaFileSearch::Execute() throw (css::uno::RuntimeException)
 }
 
 // 2009-11-5 set ScVbaApplication::getDefaultFilePath() as the InitPath for FileSearch
-::rtl::OUString ScVbaFileSearch::getInitPath() throw ( com::sun::star::uno::RuntimeException )
+::rtl::OUString ScVbaFileSearch::getInitPath()
 {
     String aPath;
 
@@ -261,7 +261,7 @@ sal_Int32 SAL_CALL ScVbaFileSearch::Execute() throw (css::uno::RuntimeException)
     return aPath;
 }
 
-void SAL_CALL ScVbaFileSearch::NewSearch() throw (css::uno::RuntimeException)
+void SAL_CALL ScVbaFileSearch::NewSearch()
 {
     m_sFileName = ::rtl::OUString::createFromAscii( "" );
     m_sLookIn = getInitPath();
@@ -270,7 +270,7 @@ void SAL_CALL ScVbaFileSearch::NewSearch() throw (css::uno::RuntimeException)
     m_aSearchedFiles.realloc(0);
 }
 
-Reference< XFoundFiles > SAL_CALL ScVbaFileSearch::getFoundFiles() throw (css::uno::RuntimeException)
+Reference< XFoundFiles > SAL_CALL ScVbaFileSearch::getFoundFiles()
 {
     VbaFoundFilesEnum* pEnum = new VbaFoundFilesEnum(m_aSearchedFiles);
     css::uno::Reference< css::container::XIndexAccess > xIndexAccess(

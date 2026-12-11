@@ -82,49 +82,49 @@ ScVbaFileDialog::getServiceNames()
 }
 
 sal_Int32 SAL_CALL
-ScVbaFileDialog::getMsoFileDialogType() throw ( css::uno::RuntimeException )
+ScVbaFileDialog::getMsoFileDialogType()
 {
     return m_nDialogType;
 }
 
 void SAL_CALL
-ScVbaFileDialog::setMsoFileDialogType( sal_Int32 nType ) throw ( css::uno::RuntimeException )
+ScVbaFileDialog::setMsoFileDialogType( sal_Int32 nType )
 {
     m_nDialogType = nType;
 }
 
 rtl::OUString SAL_CALL
-ScVbaFileDialog::getTitle() throw ( css::uno::RuntimeException )
+ScVbaFileDialog::getTitle()
 {
     return m_sTitle;
 }
 
 void SAL_CALL
-ScVbaFileDialog::setTitle( const rtl::OUString& rTitle ) throw ( css::uno::RuntimeException )
+ScVbaFileDialog::setTitle( const rtl::OUString& rTitle )
 {
     m_sTitle = rTitle;
 }
 
 sal_Bool SAL_CALL
-ScVbaFileDialog::getAllowMultiSelect() throw ( css::uno::RuntimeException )
+ScVbaFileDialog::getAllowMultiSelect()
 {
     return m_bAllowMultiSelect;
 }
 
 void SAL_CALL
-ScVbaFileDialog::setAllowMultiSelect( sal_Bool bAllow ) throw ( css::uno::RuntimeException )
+ScVbaFileDialog::setAllowMultiSelect( sal_Bool bAllow )
 {
     m_bAllowMultiSelect = bAllow;
 }
 
 css::uno::Reference< ooo::vba::XFileDialogSelectedItems > SAL_CALL
-ScVbaFileDialog::getSelectedItems() throw ( css::uno::RuntimeException )
+ScVbaFileDialog::getSelectedItems()
 {
     return css::uno::Reference< ooo::vba::XFileDialogSelectedItems >( m_pSelectedItems );
 }
 
 sal_Int32 SAL_CALL
-ScVbaFileDialog::Show() throw ( css::uno::RuntimeException )
+ScVbaFileDialog::Show()
 {
     // Returns an Integer indicating if user pressed "Open" button(-1) or "Cancel" button(0).
     sal_Int32 nResult = -1;
