@@ -121,6 +121,12 @@ python_env=PKG_CONFIG_PATH= PKG_CONFIG_LIBDIR=/dev/null
 # Use the copies of expat and libmpdec that come with CPython. _ctypes still
 # links the OS libffi; the OS copy is always present.
 python_conf=--without-system-expat --without-system-libmpdec --without-system-ffi
+# The macOS 27 SDK declares pipe2() and dup3() as available from macOS 27.0.
+# Python 3.11's configure only checks that they link, so with an older
+# deployment target they are weak-imported, resolve to NULL on earlier
+# systems, and os.pipe(), os.dup2() and subprocess crash. Python has no
+# runtime fallback for them, so never use them.
+python_conf+=ac_cv_func_pipe2=no ac_cv_func_dup3=no
 .IF "$(SYSTEM_ZLIB)"!="YES"
 python_prep+=ln -sf $(SOLARINCDIR)/external/zlib/zlib.h $(PY_SHIM)/include/zlib.h && ln -sf $(SOLARINCDIR)/external/zlib/zconf.h $(PY_SHIM)/include/zconf.h && ln -sf $(SOLARLIBDIR)/libzlib.a $(PY_SHIM)/lib/libz.a &&
 # Given directly because configure's fallback probe looks for gzread, which the
