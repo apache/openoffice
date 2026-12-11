@@ -27,7 +27,6 @@
 #include <map>
 #include <set>
 #include <vector>
-#include <slist>
 #include <memory>
 #include <editeng/unolingu.hxx>
 #include <tools/debug.hxx>
