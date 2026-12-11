@@ -127,7 +127,7 @@ IMPL_LINK(SlideShowRestarter, EndPresentation, void*, EMPTYARG)
 
 					pHelper->RunOnConfigurationEvent(
 						FrameworkHelper::msConfigurationUpdateEndEvent,
-						[self = shared_from_this()]() { self->StartPresentation(); });
+						[self = shared_from_this()](bool) { self->StartPresentation(); });
 					pHelper->UpdateConfiguration();
 				}
 				else

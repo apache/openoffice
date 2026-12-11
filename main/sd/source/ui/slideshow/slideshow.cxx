@@ -1032,7 +1032,7 @@ void SlideShow::activate( ViewShellBase& rBase )
 {
 	if( (mpFullScreenViewShellBase == &rBase) && !mxController.is() )
 	{
-		::std::shared_ptr<PresentationViewShell> pShell = ::boost::dynamic_pointer_cast<PresentationViewShell>(rBase.GetMainViewShell());
+		::std::shared_ptr<PresentationViewShell> pShell = ::std::dynamic_pointer_cast<PresentationViewShell>(rBase.GetMainViewShell());
 		if(pShell.get() != NULL)
 		{
 			pShell->FinishInitialization( mpFullScreenFrameView );
@@ -1187,7 +1187,7 @@ void SlideShow::StartInPlacePresentation()
 			}
 
 			pHelper->RequestView( FrameworkHelper::msImpressViewURL, FrameworkHelper::msCenterPaneURL );
-			pHelper->RunOnConfigurationEvent( FrameworkHelper::msConfigurationUpdateEndEvent, [this]() { this->StartInPlacePresentationConfigurationCallback(); } );
+			pHelper->RunOnConfigurationEvent( FrameworkHelper::msConfigurationUpdateEndEvent, [this](bool) { this->StartInPlacePresentationConfigurationCallback(); } );
 			return;
 		}
 		else

@@ -109,7 +109,7 @@ ViewTabBar::ViewTabBar (
       mpTabControl(new TabBarControl(GetAnchorWindow(rxViewTabBarId,rxController), this)),
       mxController(rxController),
       maTabBarButtons(),
-      mpTabPage(NULL),
+      mpTabPage(),
       mxViewTabBarId(rxViewTabBarId),
       mpViewShellBase(NULL)
 {
@@ -206,7 +206,7 @@ void ViewTabBar::disposing (void)
 
 
 
-::boost::shared_ptr< ::TabControl> ViewTabBar::GetTabControl (void) const
+::std::shared_ptr< ::TabControl> ViewTabBar::GetTabControl (void) const
 {
     return mpTabControl;
 }
