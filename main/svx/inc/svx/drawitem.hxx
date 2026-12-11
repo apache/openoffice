@@ -30,6 +30,7 @@
 #include <com/sun/star/drawing/LineDash.hpp>
 #include "svx/svxdllapi.h"
 #include <boost/shared_ptr.hpp>
+#include <memory>
 
 //==================================================================
 //	SvxColorTableItem
@@ -171,7 +172,7 @@ public:
 
 
 class XDashList;
-typedef ::boost::shared_ptr< XDashList > XDashListSharedPtr;
+typedef ::std::shared_ptr< XDashList > XDashListSharedPtr;
 
 class SVX_DLLPUBLIC SvxDashListItem : public SfxPoolItem
 {
@@ -205,7 +206,7 @@ public:
 
 
 class XLineEndList;
-typedef ::boost::shared_ptr< XLineEndList > XLineEndListSharedPtr;
+typedef ::std::shared_ptr< XLineEndList > XLineEndListSharedPtr;
 
 class SVX_DLLPUBLIC SvxLineEndListItem : public SfxPoolItem
 {

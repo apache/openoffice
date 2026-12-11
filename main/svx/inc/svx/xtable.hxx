@@ -24,6 +24,7 @@
 
 // include ---------------------------------------------------------------
 #include <svx/xpoly.hxx>
+#include <memory>
 #include <svx/xdash.hxx>
 #include <svx/xhatch.hxx>
 #include <svx/xgrad.hxx>
@@ -204,8 +205,8 @@ class XGradientList;
 class XBitmapList;
 
 typedef ::boost::shared_ptr< XColorList > XColorListSharedPtr;
-typedef ::boost::shared_ptr< XLineEndList > XLineEndListSharedPtr;
-typedef ::boost::shared_ptr< XDashList > XDashListSharedPtr;
+typedef ::std::shared_ptr< XLineEndList > XLineEndListSharedPtr;
+typedef ::std::shared_ptr< XDashList > XDashListSharedPtr;
 typedef ::boost::shared_ptr< XHatchList > XHatchListSharedPtr;
 typedef ::boost::shared_ptr< XGradientList > XGradientListSharedPtr;
 typedef ::boost::shared_ptr< XBitmapList > XBitmapListSharedPtr;
