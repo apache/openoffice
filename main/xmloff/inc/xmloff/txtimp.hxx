@@ -599,7 +599,7 @@ public:
 		const ::com::sun::star::uno::Reference<
 				::com::sun::star::text::XTextRange> & rRange,
         ::rtl::OUString const& i_rXmlId,
-        ::boost::shared_ptr< ::xmloff::ParsedRDFaAttributes > &
+        ::std::shared_ptr< ::xmloff::ParsedRDFaAttributes > &
             i_rpRDFaAttributes);
 
 	/// process the start of a range reference
@@ -608,7 +608,7 @@ public:
 		::com::sun::star::uno::Reference<
 				::com::sun::star::text::XTextRange> & o_rRange,
         ::rtl::OUString & o_rXmlId,
-        ::boost::shared_ptr< ::xmloff::ParsedRDFaAttributes > &
+        ::std::shared_ptr< ::xmloff::ParsedRDFaAttributes > &
             o_rpRDFaAttributes);
 
 	::rtl::OUString FindActiveBookmarkName();
