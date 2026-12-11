@@ -25,12 +25,14 @@
 
 class SalYieldMutex;
 
-// Phase 2 skeleton: frames and graphics are the gen plugin's X11
-// ones (inherited CreateFrame/CreateGraphics). Native Qt widget
-// rendering arrives in Phase 3 (KDESalFrame/KDESalGraphics).
+// Frames are KDESalFrame (gen X11 event handling with a
+// KDESalGraphics pool for native Qt widget rendering).
 class KDESalInstance : public X11SalInstance
 {
     public:
         KDESalInstance(SalYieldMutex* pMutex) : X11SalInstance(pMutex) {}
         virtual ~KDESalInstance() {}
+
+        virtual SalFrame* CreateFrame(SalFrame* pParent, sal_uLong nStyle);
+        virtual SalFrame* CreateChildFrame(SystemParentData* pParentData, sal_uLong nStyle);
 };

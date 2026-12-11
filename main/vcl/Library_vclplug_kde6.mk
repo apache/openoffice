@@ -87,6 +87,9 @@ $(call gb_Library_use_externals,vclplug_kde6,\
 $(eval $(call gb_Library_add_exception_objects,vclplug_kde6,\
 	vcl/unx/kde6/KDE6Data \
 	vcl/unx/kde6/KDE6QtApp \
+	vcl/unx/kde6/KDE6WidgetRender \
+	vcl/unx/kde6/KDESalFrame \
+	vcl/unx/kde6/KDESalGraphics \
 	vcl/unx/kde6/KDESalInstance \
 	vcl/unx/kde6/KDEXLib \
 	vcl/unx/kde6/main \
