@@ -125,6 +125,9 @@ $(MISC)$/$(TARGET)-common : makefile.mk
 .IF "$(ENABLE_KDE)" != ""
 	@-echo $(DLLPRE)vclplug_kde$(DFTDLLPOST) >> $@
 .ENDIF # ENABLE_KDE
+.IF "$(ENABLE_KDE6)" != ""
+	@-echo $(DLLPRE)vclplug_kde6$(DFTDLLPOST) >> $@
+.ENDIF # ENABLE_KDE6
 #
 	@-echo $(DLLPRE)basegfx$(DFTDLLPOST) >> $@
 	@-echo $(DLLPRE)sot$(DFTDLLPOST)     >> $@

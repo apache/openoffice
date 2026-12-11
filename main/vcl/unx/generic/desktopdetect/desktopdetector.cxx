@@ -46,10 +46,11 @@ enum {
     DESKTOP_GNOME,
     DESKTOP_KDE,
     DESKTOP_KDE4,
-    DESKTOP_CDE
+    DESKTOP_CDE,
+    DESKTOP_KDE6
 };
 
-static const char * desktop_strings[] = { "none", "unknown", "GNOME", "KDE", "KDE4", "CDE" };
+static const char * desktop_strings[] = { "none", "unknown", "GNOME", "KDE", "KDE4", "CDE", "KDE6" };
 
 static bool is_gnome_desktop( Display* pDisplay )
 {
@@ -230,6 +231,23 @@ static bool is_kde4_desktop( Display* pDisplay )
     return false;
 }
 
+static bool is_kde6_desktop( Display* pDisplay )
+{
+    if ( NULL != getenv( "KDE_FULL_SESSION" ) )
+    {
+        rtl::OUString aVer( RTL_CONSTASCII_USTRINGPARAM( "6" ) );
+
+        const char *pVer = getenv( "KDE_SESSION_VERSION" );
+        if ( pVer && aVer.equalsIgnoreAsciiCaseAscii( pVer ) )
+            return true;
+    }
+
+    if ( KDEVersion( pDisplay ) == 6 )
+        return true;
+
+    return false;
+}
+
 static bool is_cde_desktop( Display* pDisplay )
 {
     void* pLibrary = NULL;
@@ -261,6 +279,8 @@ DESKTOP_DETECTOR_PUBLIC rtl::OUString get_desktop_environment()
             aRet.appendAscii( desktop_strings[DESKTOP_CDE] );
         if ( aOver.equalsIgnoreAsciiCase( "kde4" ) )
             aRet.appendAscii( desktop_strings[DESKTOP_KDE4] );
+        if ( aOver.equalsIgnoreAsciiCase( "kde6" ) )
+            aRet.appendAscii( desktop_strings[DESKTOP_KDE6] );
         if ( aOver.equalsIgnoreAsciiCase( "gnome" ) )
             aRet.appendAscii( desktop_strings[DESKTOP_GNOME] );
         if ( aOver.equalsIgnoreAsciiCase( "kde" ) )
@@ -313,7 +333,9 @@ DESKTOP_DETECTOR_PUBLIC rtl::OUString get_desktop_environment()
             {
                 XErrorHandler pOldHdl = XSetErrorHandler( autodect_error_handler );
 
-                if ( is_kde4_desktop( pDisplay ) )
+                if ( is_kde6_desktop( pDisplay ) )
+                    aRet.appendAscii( desktop_strings[DESKTOP_KDE6] );
+                else if ( is_kde4_desktop( pDisplay ) )
                     aRet.appendAscii( desktop_strings[DESKTOP_KDE4] );
                 else if ( is_gnome_desktop( pDisplay ) )
                     aRet.appendAscii( desktop_strings[DESKTOP_GNOME] );

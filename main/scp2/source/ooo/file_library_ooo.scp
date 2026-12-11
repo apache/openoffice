@@ -1158,6 +1158,16 @@ File gid_File_Lib_Vclplug_Kde4
 End
 #endif
 #endif
+#ifdef ENABLE_KDE6
+#ifndef MACOSX
+File gid_File_Lib_Vclplug_Kde6
+    Name = LIBNAME(vclplug_kde6);
+    TXT_FILE_BODY;
+    Styles = (PACKED);
+    Dir = gid_Dir_Common_Ure;
+End
+#endif
+#endif
 #endif
 
 #if defined(QUARTZ)

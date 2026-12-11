@@ -50,10 +50,11 @@ enum {
     DESKTOP_GNOME,
     DESKTOP_KDE,
     DESKTOP_KDE4,
-    DESKTOP_CDE
+    DESKTOP_CDE,
+    DESKTOP_KDE6
 };
 
-static const char * desktop_strings[] = { "none", "unknown", "GNOME", "KDE", "KDE4", "CDE" };
+static const char * desktop_strings[] = { "none", "unknown", "GNOME", "KDE", "KDE4", "CDE", "KDE6" };
 
 static SalInstance* tryInstance( const OUString& rModuleBase )
 {
@@ -99,6 +100,10 @@ static SalInstance* tryInstance( const OUString& rModuleBase )
                  * handler, which cannot be resolved anymore if the plugin is already unloaded.
                  */
                 else if( rModuleBase.equalsAscii("kde") )
+                {
+                    pCloseModule = NULL;
+                }
+                else if( rModuleBase.equalsAscii("kde6") )
                 {
                     pCloseModule = NULL;
                 }
@@ -157,7 +162,7 @@ static SalInstance* autodetect_plugin()
 {
     static const char* pKDEFallbackList[] =
     {
-        "kde4", "kde", "gtk", "gen", 0
+        "kde6", "kde4", "kde", "gtk", "gen", 0
     };
 
     static const char* pStandardFallbackList[] =
@@ -185,6 +190,8 @@ static SalInstance* autodetect_plugin()
         nListEntry = 1;
     }
     else if( desktop.equalsAscii( desktop_strings[DESKTOP_KDE4] ) )
+        pList = pKDEFallbackList;
+    else if( desktop.equalsAscii( desktop_strings[DESKTOP_KDE6] ) )
         pList = pKDEFallbackList;
 
     SalInstance* pInst = NULL;

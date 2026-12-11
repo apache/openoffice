@@ -46,9 +46,58 @@ $(eval $(call gb_Library_add_cxxflags,vclplug_kde6,\
 	-std=gnu++17 \
 ))
 
+$(eval $(call gb_Library_add_defs,vclplug_kde6,\
+	-DVCLPLUG_KDE6_IMPLEMENTATION \
+))
+
 $(eval $(call gb_Library_add_libs,vclplug_kde6,\
 	$(QT6_LIBS) \
 	$(KDE6_LIBS) \
 ))
+
+$(eval $(call gb_Library_add_linked_libs,vclplug_kde6,\
+	vclplug_gen \
+	vcl \
+	tl \
+	utl \
+	sot \
+	ucbhelper \
+	basegfx \
+	comphelper \
+	cppuhelper \
+	i18nisolang1 \
+	i18npaper \
+	i18nutil \
+	jvmaccess \
+	stl \
+	cppu \
+	sal \
+	vos3 \
+	X11 \
+	Xext \
+	SM \
+	ICE \
+))
+
+$(call gb_Library_use_externals,vclplug_kde6,\
+	icule \
+	icuuc \
+)
+
+$(eval $(call gb_Library_add_exception_objects,vclplug_kde6,\
+	vcl/unx/kde6/KDE6Data \
+	vcl/unx/kde6/KDE6QtApp \
+	vcl/unx/kde6/KDESalInstance \
+	vcl/unx/kde6/KDEXLib \
+	vcl/unx/kde6/main \
+))
+
+ifeq ($(OS),LINUX)
+$(eval $(call gb_Library_add_linked_libs,vclplug_kde6,\
+	dl \
+	m \
+	pthread \
+))
+endif
 
 # vim: set noet sw=4 ts=4:
