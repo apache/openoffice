@@ -845,7 +845,7 @@ public:
 //	----------------------------------------------------
 //	class VCLXFormattedSpinField
 //	----------------------------------------------------
-class VCLXFormattedSpinField : public VCLXSpinField
+class TOOLKIT_DLLPUBLIC VCLXFormattedSpinField : public VCLXSpinField
 {
 private:
 	FormatterBase*	mpFormatter;

@@ -30,6 +30,8 @@
 #include <com/sun/star/awt/XListBox.hpp>
 #include <com/sun/star/awt/XComboBox.hpp>
 #include <cppuhelper/implbase1.hxx>
+#include <cppuhelper/implbase2.hxx>
+#include <cppuhelper/implbase3.hxx>
 #include <com/sun/star/awt/XActionListener.hpp>
 #include <com/sun/star/awt/XItemListener.hpp>
 #include <com/sun/star/awt/XMouseListener.hpp>
@@ -46,15 +48,14 @@ using rtl::OUString;
 namespace layout
 {
 
-class EditImpl : public ControlImpl
-               , public ::cppu::WeakImplHelper1< awt::XTextListener >
+class EditImpl : public ::cppu::ImplInheritanceHelper1< ControlImpl, awt::XTextListener >
 {
 public:
     Link maModifyHdl;
 
     uno::Reference< awt::XTextComponent > mxEdit;
     EditImpl( Context *context, const PeerHandle &peer, Window *window )
-        : ControlImpl( context, peer, window )
+        : ImplInheritanceHelper1< ControlImpl, awt::XTextListener >( context, peer, window )
         , mxEdit( peer, uno::UNO_QUERY )
     {
     }
@@ -311,9 +312,7 @@ sal_Int64 MetricFormatter::GetValue( FieldUnit nUnit ) const
 
 IMPL_CONSTRUCTORS_2( MetricField, SpinField, MetricFormatter, "metricfield" );
 
-class ComboBoxImpl : public EditImpl
-                   , public ::cppu::WeakImplHelper1< awt::XActionListener >
-                   , public ::cppu::WeakImplHelper1< awt::XItemListener >
+class ComboBoxImpl : public ::cppu::ImplInheritanceHelper2< EditImpl, awt::XActionListener, awt::XItemListener >
 {
 public:
     uno::Reference< awt::XComboBox > mxComboBox;
@@ -324,7 +323,7 @@ public:
     Window *parent;
 
     ComboBoxImpl( Context *context, const PeerHandle &peer, Window *window )
-        : EditImpl( context, peer, window )
+        : ImplInheritanceHelper2< EditImpl, awt::XActionListener, awt::XItemListener >( context, peer, window )
         , mxComboBox( peer, uno::UNO_QUERY )
     {
     }
@@ -484,10 +483,7 @@ IMPL_CONSTRUCTORS_BODY( ComboBox, Edit, "combobox", getImpl()->parent = parent; 
 IMPL_GET_WINDOW (ComboBox);
 IMPL_GET_IMPL( ComboBox );
 
-class ListBoxImpl : public ControlImpl
-                  , public ::cppu::WeakImplHelper1< awt::XActionListener >
-                  , public ::cppu::WeakImplHelper1< awt::XItemListener >
-                  , public ::cppu::WeakImplHelper1< awt::XMouseListener >
+class ListBoxImpl : public ::cppu::ImplInheritanceHelper3< ControlImpl, awt::XActionListener, awt::XItemListener, awt::XMouseListener >
 {
     Link maClickHdl;
     Link maSelectHdl;
@@ -496,7 +492,7 @@ class ListBoxImpl : public ControlImpl
 public:
     uno::Reference< awt::XListBox > mxListBox;
     ListBoxImpl( Context *context, const PeerHandle &peer, Window *window )
-        : ControlImpl( context, peer, window )
+        : ImplInheritanceHelper3< ControlImpl, awt::XActionListener, awt::XItemListener, awt::XMouseListener >( context, peer, window )
         , mxListBox( peer, uno::UNO_QUERY )
     {
         SelectEntryPos (0, true);
