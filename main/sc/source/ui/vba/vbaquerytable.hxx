@@ -59,10 +59,10 @@ public:
     // MS Excel VBA: Reloads the query table from the external data source.
     // Status: implemented - delegates to area link update
     virtual sal_Bool SAL_CALL Refresh( const css::uno::Any& aBackgroundQuery )
-        throw ( css::uno::RuntimeException );
+       ;
     // MS Excel VBA: Deletes the query table and removes it from the worksheet.
     // Status: implemented - calls LinkManager::Remove()
-    virtual void SAL_CALL Delete() throw ( css::uno::RuntimeException );
+    virtual void SAL_CALL Delete();
 
     // Missing properties (per MS Excel VBA reference):
     //   CommandText, CommandType, Connection, Destination, RefreshOnFileOpen,
