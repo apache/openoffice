@@ -160,7 +160,7 @@ class PresenterSlideSorter::MouseOverManager
 public:
     MouseOverManager (
         const Reference<container::XIndexAccess>& rxSlides,
-        const ::boost::shared_ptr<PresenterTheme>& rpTheme,
+        const ::std::shared_ptr<PresenterTheme>& rpTheme,
         const Reference<awt::XWindow>& rxInvalidateTarget,
         const ::boost::shared_ptr<PresenterPaintManager>& rpPaintManager);
     ~MouseOverManager (void);
@@ -1701,7 +1701,7 @@ sal_Int32 PresenterSlideSorter::Layout::GetColumn (const sal_Int32 nSlideIndex) 
 
 PresenterSlideSorter::MouseOverManager::MouseOverManager (
     const Reference<container::XIndexAccess>& rxSlides,
-    const ::boost::shared_ptr<PresenterTheme>& rpTheme,
+    const ::std::shared_ptr<PresenterTheme>& rpTheme,
     const Reference<awt::XWindow>& rxInvalidateTarget,
     const ::boost::shared_ptr<PresenterPaintManager>& rpPaintManager)
     : mxCanvas(),
