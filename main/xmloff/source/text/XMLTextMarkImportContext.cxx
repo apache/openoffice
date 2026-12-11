@@ -245,7 +245,7 @@ void XMLTextMarkImportContext::EndElement()
 				case TypeBookmarkStart:
 					// save XTextRange for later construction of bookmark
                     {
-                        ::boost::shared_ptr< ::xmloff::ParsedRDFaAttributes >
+                        ::std::shared_ptr< ::xmloff::ParsedRDFaAttributes >
                             pRDFaAttributes;
                         if (m_bHaveAbout && (TypeBookmarkStart
                                 == static_cast<lcl_MarkType>(nTmp)))
@@ -267,7 +267,7 @@ void XMLTextMarkImportContext::EndElement()
 				{
 					// get old range, and construct
 					Reference<XTextRange> xStartRange;
-                    ::boost::shared_ptr< ::xmloff::ParsedRDFaAttributes >
+                    ::std::shared_ptr< ::xmloff::ParsedRDFaAttributes >
                         pRDFaAttributes;
                     if (m_rHelper.FindAndRemoveBookmarkStartRange(
                             m_sBookmarkName, xStartRange,
