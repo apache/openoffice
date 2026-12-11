@@ -156,7 +156,7 @@ void WaitSymbol::viewRemoved( const UnoViewSharedPtr& rView )
     maViews.erase(
         std::remove_if(
             maViews.begin(), maViews.end(),
-            [&rView]( const ViewsVecT::value_type& _rPair ) { return _rPair.first == rView; } ) ),
+            [&rView]( const ViewsVecT::value_type& _rPair ) { return _rPair.first == rView; } ),
         maViews.end() );
 }
 
@@ -167,7 +167,7 @@ void WaitSymbol::viewChanged( const UnoViewSharedPtr& rView )
         std::find_if(
             maViews.begin(),
             maViews.end(),
-            [&rView]( const ViewsVecT::value_type& _rPair ) { return _rPair.first == rView; } ))));
+            [&rView]( const ViewsVecT::value_type& _rPair ) { return _rPair.first == rView; } ));
 
     OSL_ASSERT( aModifiedEntry != maViews.end() );
     if( aModifiedEntry == maViews.end() )

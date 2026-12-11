@@ -593,6 +593,12 @@ namespace slideshow
                 Type of animation to generate (determines the
                 interface GenericAnimation will implement).
              */
+            template< typename T >
+            struct Identity
+            {
+                T operator()( const T& rValue ) const { return rValue; }
+            };
+
             template< typename AnimationBase > ::boost::shared_ptr< AnimationBase >
             	makeGenericAnimation( const ShapeManagerSharedPtr&							   rShapeManager,
                                       int													   nFlags,
@@ -603,7 +609,7 @@ namespace slideshow
             {
                 return ::boost::shared_ptr< AnimationBase >(
                     new GenericAnimation< AnimationBase,
-                    					  ::std::identity< typename AnimationBase::ValueType > >(
+                    					  Identity< typename AnimationBase::ValueType > >(
                                               rShapeManager,
                                               nFlags,
                                               pIsValid,
@@ -611,8 +617,8 @@ namespace slideshow
                                               pGetValue,
                                               pSetValue,
                                               // no modification necessary, use identity functor here
-                                              std::identity< typename AnimationBase::ValueType >(),
-                                              std::identity< typename AnimationBase::ValueType >()));
+                                              Identity< typename AnimationBase::ValueType >(),
+                                              Identity< typename AnimationBase::ValueType >()));
             }
 
             class Scaler

@@ -131,18 +131,14 @@ private:
         if( std::find_if(
                  maViewLayers.begin(),
                  maViewLayers.end(),
-                 boost::bind( std::equal_to< target::ViewLayerSharedPtr >(),
-                              boost::cref( rNewLayer ),
-                              [&rNewLayer]( const ViewVector::value_type& _rPair ) { return _rPair.first == rNewLayer; } )) == maViewLayers.end() )
+                 [&rNewLayer]( const ViewVector::value_type& _rPair ) { return _rPair.first == rNewLayer; } ) == maViewLayers.end() )
             throw std::exception();
 
         maViewLayers.erase(
             std::remove_if(
                  maViewLayers.begin(),
                  maViewLayers.end(),
-                 boost::bind( std::equal_to< target::ViewLayerSharedPtr >(),
-                              boost::cref( rNewLayer ),
-                              [&rNewLayer]( const ViewVector::value_type& _rPair ) { return _rPair.first == rNewLayer; } ))));
+                 [&rNewLayer]( const ViewVector::value_type& _rPair ) { return _rPair.first == rNewLayer; } ));
         return true;
     }
     virtual bool clearAllViewLayers()

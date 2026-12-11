@@ -624,11 +624,7 @@ SlideBitmapSharedPtr SlideImpl::getCurrentSlideBitmap( const UnoViewSharedPtr& r
     const VectorOfVectorOfSlideBitmaps::iterator aEnd( maSlideBitmaps.end() );
     if( (aIter=std::find_if( maSlideBitmaps.begin(),
                              aEnd,
-                             boost::bind(
-                                  std::equal_to<UnoViewSharedPtr>(),
-                                  rView,
-                                  // select view:
-                                  [&rView]( const VectorOfVectorOfSlideBitmaps::value_type& _rPair ) { return _rPair.first == rView; } )))) == aEnd )
+                             [&rView]( const VectorOfVectorOfSlideBitmaps::value_type& _rPair ) { return _rPair.first == rView; } )) == aEnd )
     {
         // corresponding view not found - maybe view was not
         // added to Slide?
@@ -696,11 +692,7 @@ void SlideImpl::viewRemoved( const UnoViewSharedPtr& rView )
     maSlideBitmaps.erase(
         std::remove_if( maSlideBitmaps.begin(),
                         aEnd,
-                        boost::bind(
-                            std::equal_to<UnoViewSharedPtr>(),
-                            rView,
-                            // select view:
-                            [&rView]( const VectorOfVectorOfSlideBitmaps::value_type& _rPair ) { return _rPair.first == rView; } ))),
+                        [&rView]( const VectorOfVectorOfSlideBitmaps::value_type& _rPair ) { return _rPair.first == rView; } ),
         aEnd );
 }
 
