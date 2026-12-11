@@ -355,7 +355,7 @@ void SlotManager::FuSupport (SfxRequest& rRequest)
             if (pBase != NULL)
             {
                 ::std::shared_ptr<DrawViewShell> pDrawViewShell (
-                    ::boost::dynamic_pointer_cast<DrawViewShell>(pBase->GetMainViewShell()));
+                    ::std::dynamic_pointer_cast<DrawViewShell>(pBase->GetMainViewShell()));
                 if (pDrawViewShell.get() != NULL)
                     pDrawViewShell->FuSupport(rRequest);
             }
@@ -720,7 +720,7 @@ void SlotManager::GetClipboardState ( SfxItemSet& rSet)
                 if (pBase != NULL)
                 {
                     ::std::shared_ptr<DrawViewShell> pDrawViewShell (
-                        ::boost::dynamic_pointer_cast<DrawViewShell>(pBase->GetMainViewShell()));
+                        ::std::dynamic_pointer_cast<DrawViewShell>(pBase->GetMainViewShell()));
                     if (pDrawViewShell.get() != NULL)
                     {
                         TransferableDataHelper aDataHelper (

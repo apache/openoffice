@@ -123,8 +123,8 @@ class Clipboard::UndoContext
 public:
     UndoContext (
         SdDrawDocument* pDocument,
-        const ::boost::shared_ptr<ViewShell>& rpMainViewShell,
-        const ::boost::shared_ptr<view::Theme>& rpTheme)
+        const ::std::shared_ptr<ViewShell>& rpMainViewShell,
+        const ::std::shared_ptr<view::Theme>& rpTheme)
         : mpDocument(pDocument),
           mpMainViewShell(rpMainViewShell)
     {
@@ -150,7 +150,7 @@ public:
     }
 private:
     SdDrawDocument* mpDocument;
-    ::boost::shared_ptr<ViewShell> mpMainViewShell;
+    ::std::shared_ptr<ViewShell> mpMainViewShell;
 };
 
 
@@ -307,7 +307,7 @@ sal_Int32 Clipboard::GetInsertionPosition (::Window* pWindow)
     // selection.
     // d) After the last page when there is no selection and no focus.
 
-    ::boost::shared_ptr<controller::InsertionIndicatorHandler> pInsertionIndicatorHandler (
+    ::std::shared_ptr<controller::InsertionIndicatorHandler> pInsertionIndicatorHandler (
         mrController.GetInsertionIndicatorHandler());
     if (pInsertionIndicatorHandler->IsActive())
     {
@@ -447,7 +447,7 @@ void Clipboard::CreateSlideTransferable (
     aSelectedPages.Rewind();
     ::std::vector<TransferableData::Representative> aRepresentatives;
     aRepresentatives.reserve(3);
-    ::boost::shared_ptr<cache::PageCache> pPreviewCache (
+    ::std::shared_ptr<cache::PageCache> pPreviewCache (
         mrSlideSorter.GetView().GetPreviewCache());
     while (aSelectedPages.HasMoreElements())
     {
@@ -573,7 +573,7 @@ void Clipboard::CreateSlideTransferable (
         // Create preview.
         ::std::vector<TransferableData::Representative> aRepresentatives;
         aRepresentatives.reserve(1);
-        ::boost::shared_ptr<cache::PageCache> pPreviewCache (
+        ::std::shared_ptr<cache::PageCache> pPreviewCache (
             rSlideSorter.GetView().GetPreviewCache());
         model::SharedPageDescriptor pDescriptor (rSlideSorter.GetModel().GetPageDescriptor((nPageIndex-1)/2));
         if ( ! pDescriptor || pDescriptor->GetPage()==NULL)
@@ -803,7 +803,7 @@ sal_Int8 Clipboard::ExecuteDrop (
                 ( pDragTransferable->GetView() != &mrSlideSorter.GetView() )
                 || ( nXOffset >= 2 && nYOffset >= 2 );
 
-            ::boost::shared_ptr<InsertionIndicatorHandler> pInsertionIndicatorHandler(
+            ::std::shared_ptr<InsertionIndicatorHandler> pInsertionIndicatorHandler(
                         mrController.GetInsertionIndicatorHandler());
             // Get insertion position and then turn off the insertion indicator.
             pInsertionIndicatorHandler->UpdatePosition(aEventModelPosition, rEvent.mnAction);
@@ -995,9 +995,9 @@ sal_Int8 Clipboard::ExecuteOrAcceptShapeDrop (
     // technical reasons:  The actual code to accept or execute a shape drop
     // is implemented in the ViewShell class and uses the page view of the
     // main edit view.  This is not possible without a DrawViewShell.
-    ::boost::shared_ptr<DrawViewShell> pDrawViewShell;
+    ::std::shared_ptr<DrawViewShell> pDrawViewShell;
     if (mrSlideSorter.GetViewShell() != NULL)
-        pDrawViewShell = ::boost::dynamic_pointer_cast<DrawViewShell>(
+        pDrawViewShell = ::std::dynamic_pointer_cast<DrawViewShell>(
             mrSlideSorter.GetViewShell()->GetViewShellBase().GetMainViewShell());
     if (pDrawViewShell.get() != NULL
         && (pDrawViewShell->GetShellType() == ViewShell::ST_IMPRESS

@@ -752,10 +752,10 @@ void ButtonBar::StartFadeAnimation (
 			: Theme::Integer_ButtonFadeOutDuration));
 	pDescriptor->GetVisualState().SetButtonAlphaAnimationId(
 		mrSlideSorter.GetController().GetAnimator()->AddAnimation(
-			[pDescriptor, &mrSlideSorter, &aButtonBlendFunctor, &aButtonBarBlendFunctor](double t) {
+			[this, pDescriptor, &aButtonBlendFunctor, &aButtonBarBlendFunctor](double t) {
 				return controller::AnimationFunction::ApplyButtonAlphaChange(
 					pDescriptor,
-					mrSlideSorter.GetView(),
+					this->mrSlideSorter.GetView(),
 					aButtonBlendFunctor( t ),
 					aButtonBarBlendFunctor( t ));
 			},

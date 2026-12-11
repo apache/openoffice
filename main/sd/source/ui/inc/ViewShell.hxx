@@ -476,18 +476,18 @@ protected:
         document.
     */
 
-    ::boost::shared_ptr<sd::Window> mpContentWindow;
+    ::std::shared_ptr<sd::Window> mpContentWindow;
 
     /// Horizontal scroll bar for the current slide is displayed when needed.
-    ::boost::shared_ptr<ScrollBar> mpHorizontalScrollBar;
+    ::std::shared_ptr<ScrollBar> mpHorizontalScrollBar;
     /// Vertical scroll bar for whole document is always visible.
-    ::boost::shared_ptr<ScrollBar> mpVerticalScrollBar;
+    ::std::shared_ptr<ScrollBar> mpVerticalScrollBar;
 	/// Horizontal ruler is not shown by default.
 	::std::unique_ptr<SvxRuler> mpHorizontalRuler;
     /// Vertical ruler is not shown by default.
 	::std::unique_ptr<SvxRuler> mpVerticalRuler;
     /// Filler of the little square enclosed by the two scroll bars.
-    ::boost::shared_ptr<ScrollBarBox> mpScrollBarBox;
+    ::std::shared_ptr<ScrollBarBox> mpScrollBarBox;
     /// Layer tab bar.
     ::std::unique_ptr<LayerTabBar> mpLayerTabBar;
 

@@ -48,7 +48,7 @@ public:
 	virtual void RemoveRun (const ::boost::shared_ptr<PageObjectRun> pRun) = 0;
 	virtual model::SlideSorterModel& GetModel (void) const = 0;
 	virtual view::SlideSorterView& GetView (void) const = 0;
-	virtual ::boost::shared_ptr<controller::Animator> GetAnimator (void) = 0;
+	virtual ::std::shared_ptr<controller::Animator> GetAnimator (void) = 0;
 	virtual SharedSdWindow GetContentWindow (void) = 0;
 };
 
@@ -137,14 +137,14 @@ public:
 
 	virtual model::SlideSorterModel& GetModel (void) const { return mrModel; }
 	virtual view::SlideSorterView& GetView (void) const { return mrView; }
-	virtual ::boost::shared_ptr<controller::Animator> GetAnimator (void) { return mpAnimator; }
+	virtual ::std::shared_ptr<controller::Animator> GetAnimator (void) { return mpAnimator; }
 	virtual SharedSdWindow GetContentWindow (void) { return mrSlideSorter.GetContentWindow(); }
 
 private:
 	model::SlideSorterModel& mrModel;
 	view::SlideSorterView& mrView;
 	SlideSorter& mrSlideSorter;
-	::boost::shared_ptr<controller::Animator> mpAnimator;
+	::std::shared_ptr<controller::Animator> mpAnimator;
 	typedef ::std::set<SharedPageObjectRun, PageObjectRun::Comparator> RunContainer;
 	RunContainer maRuns;
 	InsertPosition maInsertPosition;

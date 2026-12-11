@@ -269,8 +269,8 @@ void CurrentMasterPagesSelector::ProcessPopupMenu (Menu& rMenu)
             rMenu.EnableItem(SID_DELETE_MASTER_PAGE, sal_False);
     }
 
-    ::boost::shared_ptr<DrawViewShell> pDrawViewShell (
-        ::boost::dynamic_pointer_cast<DrawViewShell>(mrBase.GetMainViewShell()));
+    ::std::shared_ptr<DrawViewShell> pDrawViewShell (
+        ::std::dynamic_pointer_cast<DrawViewShell>(mrBase.GetMainViewShell()));
 	if (pDrawViewShell
         && pDrawViewShell->GetEditMode() == EM_MASTERPAGE)
     {
@@ -334,8 +334,8 @@ void CurrentMasterPagesSelector::Notify (SfxBroadcaster&, const SfxHint& rHint)
         if (pSimpleHint->GetId() == SFX_HINT_DOCCHANGED)
         {
             // Is the edit view visible in the center pane?
-            ::boost::shared_ptr<DrawViewShell> pDrawViewShell (
-                ::boost::dynamic_pointer_cast<DrawViewShell>(mrBase.GetMainViewShell()));
+            ::std::shared_ptr<DrawViewShell> pDrawViewShell (
+                ::std::dynamic_pointer_cast<DrawViewShell>(mrBase.GetMainViewShell()));
             if (pDrawViewShell.get() != NULL)
             {
                 // Is the edit view in master page mode?

@@ -306,7 +306,7 @@ bool InsertionIndicatorHandler::IsInsertionTrivial (const sal_Int8 nDndAction)
 //===== InsertionIndicatorHandler::ForceShowContext ===========================
 
 InsertionIndicatorHandler::ForceShowContext::ForceShowContext (
-    const ::boost::shared_ptr<InsertionIndicatorHandler>& rpHandler)
+    const ::std::shared_ptr<InsertionIndicatorHandler>& rpHandler)
     : mpHandler(rpHandler)
 {
     mpHandler->ForceShow();

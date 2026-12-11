@@ -74,10 +74,10 @@ public:
 
     Layouter (
         const SharedSdWindow& rpWindow,
-        const ::boost::shared_ptr<Theme>& rpTheme);
+        const ::std::shared_ptr<Theme>& rpTheme);
     ~Layouter (void);
 
-    ::boost::shared_ptr<PageObjectLayouter> GetPageObjectLayouter (void) const;
+    ::std::shared_ptr<PageObjectLayouter> GetPageObjectLayouter (void) const;
     /** Set the horizontal and vertical borders in pixel coordinates between
         the enclosing window and page objects.  The borders may be painted
         larger then the given values when the space for the insertion marker
@@ -232,7 +232,7 @@ public:
     class Implementation;
 
 private:
-    ::boost::scoped_ptr<Implementation> mpImplementation;
+    ::std::unique_ptr<Implementation> mpImplementation;
     SharedSdWindow mpWindow;
 };
 

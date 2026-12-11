@@ -252,7 +252,7 @@ void SAL_CALL BasicViewFactory::releaseResource (const Reference<XResource>& rxV
             ::std::find_if(
                 mpViewShellContainer->begin(),
                 mpViewShellContainer->end(),
-                [&rxView](const auto& desc) { return desc.CompareView( rxView ); }));
+                [&rxView](const auto& desc) { return ViewDescriptor::CompareView( desc, rxView ); }));
         if (iViewShell != mpViewShellContainer->end())
         {
             ::std::shared_ptr<ViewShell> pViewShell ((*iViewShell)->mpViewShell);

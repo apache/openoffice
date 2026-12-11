@@ -72,10 +72,10 @@ public:
     class ForceShowContext
     {
     public:
-        ForceShowContext (const ::boost::shared_ptr<InsertionIndicatorHandler>& rpHandler);
+        ForceShowContext (const ::std::shared_ptr<InsertionIndicatorHandler>& rpHandler);
         ~ForceShowContext (void);
     private:
-        const ::boost::shared_ptr<InsertionIndicatorHandler> mpHandler;
+        const ::std::shared_ptr<InsertionIndicatorHandler> mpHandler;
     };
 
     /** Update the indicator icon from the current transferable (from the

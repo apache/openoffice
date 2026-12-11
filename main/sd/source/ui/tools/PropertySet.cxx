@@ -130,7 +130,7 @@ void SAL_CALL PropertySet::removePropertyChangeListener (
         ::std::find_if(
             aRange.first,
             aRange.second,
-            [&rxListener]( const ChangeListenerContainer::value_type& _rPair ) { return _rPair.second == rxListener; })));
+            [&rxListener]( const ChangeListenerContainer::value_type& _rPair ) { return _rPair.second == rxListener; }));
     if (iListener != mpChangeListeners->end())
     {
         mpChangeListeners->erase(iListener);
