@@ -220,13 +220,24 @@ final class PdfiEngine extends PDFGraphicsStreamEngine
         final double[] aSize = pageSize( m_aCropBox, getPage().getRotation() );
         m_aOut.cmd( "startPage" ).d( aSize[0] ).d( aSize[1] ).eol();
 
-        processPage( getPage() );
-
-        endTextRun();
-        closeClipBracket();
-        emitLinks();
-
-        m_aOut.cmd( "endPage" ).eol();
+        try
+        {
+            processPage( getPage() );
+        }
+        finally
+        {
+            // A page that fails partway must still be closed, or the next page starts inside it.
+            try
+            {
+                endTextRun();
+                closeClipBracket();
+                emitLinks();
+            }
+            finally
+            {
+                m_aOut.cmd( "endPage" ).eol();
+            }
+        }
     }
 
     private void emitLinks() throws IOException
