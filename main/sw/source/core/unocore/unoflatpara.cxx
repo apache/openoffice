@@ -105,6 +105,11 @@ void SAL_CALL SwXFlatParagraph::acquire() throw()
     SwXTextMarkup::acquire();
 }
 
+::com::sun::star::uno::Reference< ::com::sun::star::uno::XAdapter > SAL_CALL SwXFlatParagraph::queryAdapter()
+{
+	return SwXTextMarkup::queryAdapter();
+}
+
 void SAL_CALL SwXFlatParagraph::release() throw()
 {
     SwXTextMarkup::release();
