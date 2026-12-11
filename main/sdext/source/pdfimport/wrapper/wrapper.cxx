@@ -208,6 +208,20 @@ public:
 namespace
 {
 
+    /** Thread body: copies a helper's stderr to ours until it reaches EOF. */
+    void SAL_CALL forwardStderr( void* pHandle )
+    {
+        const oslFileHandle pErr = static_cast< oslFileHandle >( pHandle );
+        sal_Char   aBuf[1024];
+        sal_uInt64 nRead = 0;
+        while( osl_readFile( pErr, aBuf, sizeof(aBuf)-1, &nRead ) == osl_File_E_None
+               && nRead > 0 )
+        {
+            aBuf[nRead] = 0;
+            fprintf( stderr, "%s", aBuf );
+        }
+    }
+
     /** Unescapes line-ending characters in input string. These
         characters are encoded as pairs of characters: '\\' 'n', resp.
         '\\' 'r'. This function converts them back to '\n', resp. '\r'.
@@ -1065,6 +1079,7 @@ bool xpdf_ImportFromFile( const ::rtl::OUString&                             rUR
                                             &aProcess, &pIn, &pOut, &pErr);
 
     bool bRet=true;
+    oslThread aStderrReader = NULL;
     try
     {
         if( eErr!=osl_Process_E_None )
@@ -1094,6 +1109,10 @@ bool xpdf_ImportFromFile( const ::rtl::OUString&                             rUR
         const oslFileHandle pBinary =
             ( aBackend.eBinaryChannel == BINARY_ON_STDERR ) ? pErr : pOut;
 
+        // A helper that fills the stderr pipe blocks, and with it stdout: read it alongside.
+        if( pErr && aBackend.eBinaryChannel == BINARY_INLINE )
+            aStderrReader = osl_createThread( forwardStderr, pErr );
+
         if( pOut && pBinary )
         {
             // read results of the PDF parser: one line, one ContentSink call
@@ -1112,29 +1131,42 @@ bool xpdf_ImportFromFile( const ::rtl::OUString&                             rUR
         bRet = false;
     }
 
-    // Forward whatever the helper said on its stderr.  osl always redirects it
-    // into a pipe, so without this the backend's own diagnostics -- the one
-    // place a failing helper explains itself -- are swallowed entirely.  Read
-    // it only after stdout has ended, by which point the helper is done
-    // writing and this cannot deadlock against it.
-    if( pErr )
-    {
-        sal_Char  aBuf[1024];
-        sal_uInt64 nRead = 0;
-        while( osl_readFile( pErr, aBuf, sizeof(aBuf)-1, &nRead ) == osl_File_E_None
-               && nRead > 0 )
-        {
-            aBuf[nRead] = 0;
-            fprintf( stderr, "%s", aBuf );
-        }
-    }
-
+    // Closing stdout first makes a helper still writing there fail instead of blocking.
     if( pIn )
         osl_closeFile(pIn);
     if( pOut )
         osl_closeFile(pOut);
+
+    // v1 binary data shares stderr, so there it is read only once stdout is done.
+    if( pErr && !aStderrReader )
+        forwardStderr( pErr );
+
+    TimeValue aWait = { 30, 0 };
+    if( osl_joinProcessWithTimeout( aProcess, &aWait ) == osl_Process_E_TimedOut )
+    {
+        fprintf( stderr, "pdfi: backend did not exit, terminating it\n" );
+        osl_terminateProcess( aProcess );
+        osl_joinProcess( aProcess );
+        bRet = false;
+    }
+
+    if( aStderrReader )
+    {
+        osl_joinWithThread( aStderrReader );
+        osl_destroyThread( aStderrReader );
+    }
     if( pErr )
         osl_closeFile(pErr);
+
+    oslProcessInfo aInfo;
+    aInfo.Size = sizeof( aInfo );
+    if( osl_getProcessInfo( aProcess, osl_Process_EXITCODE, &aInfo ) == osl_Process_E_None
+        && ( aInfo.Fields & osl_Process_EXITCODE ) && aInfo.Code != 0 )
+    {
+        fprintf( stderr, "pdfi: backend failed (exit code %d)\n", (int)aInfo.Code );
+        bRet = false;
+    }
+
     osl_freeProcessHandle(aProcess);
     return bRet;
 }
