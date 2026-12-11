@@ -23,7 +23,7 @@
 
 #include "macros.inc"
 
-#if defined( ENABLE_KDE ) || defined( ENABLE_KDE4 ) || defined( ENABLE_KDE6 )
+#if defined( ENABLE_KDE ) || defined( ENABLE_KDE6 )
 Module gid_Module_Optional_Kde
     ParentID = gid_Module_Optional;
     Default = YES;
@@ -33,16 +33,10 @@ Module gid_Module_Optional_Kde
     Files = (
 #ifdef ENABLE_KDE
     gid_File_Lib_Kdebe
-#if defined( ENABLE_KDE4 ) || defined( ENABLE_KDE6 )
-    ,
-#endif // ENABLE_KDE4 || ENABLE_KDE6
-#endif // ENABLE_KDE
-#ifdef ENABLE_KDE4
-    gid_File_Lib_Kde4be
 #ifdef ENABLE_KDE6
     ,
 #endif // ENABLE_KDE6
-#endif // ENABLE_KDE4
+#endif // ENABLE_KDE
 #ifdef ENABLE_KDE6
     gid_File_Lib_Kde6be
 #endif // ENABLE_KDE6

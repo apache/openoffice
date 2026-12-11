@@ -265,10 +265,6 @@ my_components += component/ucb/source/ucp/gvfs/ucpgvfs
 my_components += kdebe1
 .END
 
-.IF "$(ENABLE_KDE4)" != ""
-my_components += kde4be1
-.END
-
 .IF "$(ENABLE_OPENGL)" == "TRUE"
 my_components += component/slideshow/source/engine/OGLTrans/ogltrans
 .END
@@ -369,10 +365,6 @@ my_components += desktopbe1
 
 .IF "$(GTK_TWO_FOUR)" != ""
 my_components += component/fpicker/source/unx/gnome/fps_gnome
-.END
-
-.IF "$(OS)" != "MACOSX" && "$(OS)" != "WNT" && "$(ENABLE_KDE4)" != ""
-my_components += component/fpicker/source/unx/kde4/fps_kde4
 .END
 
 .IF "$(OS)" != "MACOSX" && "$(OS)" != "WNT" && "$(ENABLE_KDE6)" != ""

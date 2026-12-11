@@ -209,7 +209,6 @@ $(eval $(call gb_Helper_register_libraries,OOOLIBS, \
 	vclplug_gen \
 	vclplug_gtk \
 	vclplug_kde \
-	vclplug_kde4 \
 	vclplug_kde6 \
 	vclplug_svp \
 	uui \
@@ -270,7 +269,6 @@ $(eval $(call gb_Helper_register_libraries,UNOLIBS_OOO, \
 	fpicker \
 	fps_aqua \
 	fps_gnome \
-	fps_kde4 \
 	fps_kde6 \
 	fps_office \
 	fsstorage \
