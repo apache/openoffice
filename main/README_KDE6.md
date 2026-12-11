@@ -203,3 +203,53 @@ leaves `ENABLE_KDE6` unset and the build unchanged. Both stub
 libraries link (`libvclplug_kde6.so`, `fps_kde6.uno.so`). The tree is
 left configured *without* `--enable-kde6`; re-run configure with it
 to enable the stubs for Phase 2.
+
+## Phase 2: VCL plugin skeleton
+
+New `vcl/unx/kde6/` plugin (separate X connections per architecture
+decision 1; Qt/KF and X11 headers in separate translation units per
+decision 5, exchanging plain types):
+
+* `main.cxx` — `create_SalInstance` with `VCLPLUG_KDE6_PUBLIC`
+  (`vcl/inc/vclpluginapi.h`), Qt major-version check,
+  `XInitThreads` handling ported from KDE4.
+* `KDE6QtApp.{hxx,cxx}` — the only TU including Qt/KF headers.
+  Creates the `QApplication` with `QT_QPA_PLATFORM=xcb` and
+  `QT_ENABLE_HIGHDPI_SCALING=0` forced then restored (decisions 2/3),
+  `KAboutData::setApplicationData` with the version from the
+  bootstrap `ProductKey`, quit-on-last-window-closed disabled.
+  KF6 has no `KApplication` and Qt6 has no public
+  session-management toggle, so plain `QApplication` is used.
+  Also owns the modal pump: `QSocketNotifier` on the VCL display fd
+  plus a 1 ms `QTimer`, both invoking a plain callback (no moc,
+  functor connects throughout).
+* `KDEXLib.{hxx,cxx}` — Xlib side: fake argv with `-display`
+  passthrough, `kde6qt::CreateApplication`, then the shared gen
+  `SalXLib::Init()` (display/input-method/keyboard extension, no
+  duplication of KDE4's setup), modal pump installed on the VCL
+  display fd. `Yield` drains Qt events via `kde6qt::ProcessEvents`
+  then delegates to the base blocking `SalXLib::Yield`; the modal
+  callback re-enters only the base yield (threading/SolarMutex
+  contract documented in the file).
+* `KDE6Data` (SalData, NWF flags as KDE4), `KDESalInstance`
+  (gen `X11SalInstance` — frames/graphics are the gen ones until
+  Phase 3).
+* Detection/loading: `DESKTOP_KDE6` appended in
+  `desktopdetector.cxx` and the `salplug.cxx` copy,
+  `is_kde6_desktop` (`KDE_SESSION_VERSION=6`) checked before GNOME,
+  `OOO_FORCE_DESKTOP=kde6` accepted, `kde6` first in the KDE
+  fallback list in `salplug.cxx`, and `kde6` added to the
+  never-unload case. Packaging: `libvclplug_kde6` in
+  `file_library_ooo.scp`, `module_hidden_ooo.scp`, and
+  `desktop/source/pagein/makefile.mk` (preloc).
+
+Gate: with the tree configured `--enable-kde6`,
+`SAL_USE_VCLPLUGIN=kde6 soffice --writer` starts under WSLg
+(process alive, `libvclplug_kde6.so` + Qt6 xcb + KF6CoreAddons/
+WindowSystem mapped, user profile created); the same happens with
+`SAL_USE_VCLPLUGIN` unset and `KDE_SESSION_VERSION=6` (auto-detect).
+Not tested (no automation tools available in this environment;
+needs interactive verification): typing incl. input method/dead
+keys, resize handling, and clean exit-0 via window close (SIGTERM
+exits 255 as usual). Qt falls back to `C.UTF-8` here because no
+`en_US.UTF-8` locale is generated on this system.
