@@ -43,6 +43,7 @@ public:
 
     // XInterface
     DECLARE_XINTERFACE()
+    virtual ::com::sun::star::uno::Reference< ::com::sun::star::uno::XAdapter > SAL_CALL queryAdapter() { return VCLXWindow::queryAdapter(); }
 
     // XTypeProvider
     DECLARE_XTYPEPROVIDER()

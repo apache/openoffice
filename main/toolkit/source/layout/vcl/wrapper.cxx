@@ -985,8 +985,7 @@ MESSAGE_BOX_IMPL (Query);
 MESSAGE_BOX_IMPL (Warning);
 
 class TabControlImpl
-    : public ControlImpl
-    , public ::cppu::WeakImplHelper1 <awt::XTabListener>
+    : public ::cppu::ImplInheritanceHelper1< ControlImpl, awt::XTabListener >
 {
     Link mActivatePageHdl;
     Link mDeactivatePageHdl;
@@ -994,7 +993,7 @@ class TabControlImpl
 public:
     uno::Reference <awt::XSimpleTabController> mxTabControl;
     TabControlImpl (Context *context, const PeerHandle &peer, Window *window)
-        : ControlImpl (context, peer, window)
+        : ImplInheritanceHelper1< ControlImpl, awt::XTabListener > (context, peer, window)
         ,  mxTabControl (peer, uno::UNO_QUERY)
     {
     }

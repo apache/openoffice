@@ -70,6 +70,7 @@ public:
     virtual void SAL_CALL acquire() throw() { PropHelper::acquire(); }
     virtual void SAL_CALL release() throw() { PropHelper::release(); }
     virtual ::com::sun::star::uno::Any SAL_CALL queryInterface( const ::com::sun::star::uno::Type & rType );
+    virtual css::uno::Reference< css::uno::XAdapter > SAL_CALL queryAdapter();
 
     // css::awt::XLayoutContainer
     virtual void SAL_CALL addChild( const css::uno::Reference< css::awt::XLayoutConstrains >& Child ) = 0;
