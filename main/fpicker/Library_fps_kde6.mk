@@ -21,6 +21,8 @@
 
 $(eval $(call gb_Library_Library,fps_kde6))
 
+$(eval $(call gb_Library_set_componentfile,fps_kde6,fpicker/source/unx/kde6/fps_kde6))
+
 $(eval $(call gb_Library_set_include,fps_kde6,\
 	$$(INCLUDE) \
 	$(filter -I%,$(QT6_CFLAGS)) \
@@ -54,6 +56,12 @@ $(eval $(call gb_Library_add_linked_libs,fps_kde6,\
 $(eval $(call gb_Library_add_libs,fps_kde6,\
 	$(QT6_LIBS) \
 	$(KDE6_LIBS) \
+))
+
+$(eval $(call gb_Library_add_exception_objects,fps_kde6,\
+	fpicker/source/unx/kde6/KDE6FilePicker \
+	fpicker/source/unx/kde6/KDE6FPEntry \
+	fpicker/source/unx/kde6/KDE6FileDialog \
 ))
 
 # vim: set noet sw=4 ts=4:

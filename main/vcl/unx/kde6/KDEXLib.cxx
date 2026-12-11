@@ -29,6 +29,8 @@
 #include <osl/thread.h>
 #include <rtl/string.hxx>
 #include <rtl/ustring.hxx>
+#include <vcl/svapp.hxx>
+#include <vos/mutex.hxx>
 
 #if OSL_DEBUG_LEVEL > 1
 #include <stdio.h>
@@ -122,6 +124,10 @@ void KDEXLib::Yield(bool bWait, bool bHandleAllCurrentEvents)
 
 void KDEXLib::OnXActivity(void* pData)
 {
+    // The SolarMutex may or may not already be held by an outer
+    // frame (execute() holds it throughout the modal loop); the
+    // osl mutex is recursive, so acquiring unconditionally is safe.
+    ::vos::OGuard aGuard(Application::GetSolarMutex());
     static_cast<KDEXLib*>(pData)->SalXLib::Yield(false, false);
 }
 
