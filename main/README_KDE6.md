@@ -288,3 +288,33 @@ in this environment): per-control visual states (hover/pressed/
 focused/disabled), Breeze light vs dark (needs Phase 4 settings),
 and the valgrind/ASan copy-path run (valgrind not installed).
 Direction flag is currently always LTR (KDE4 ignored it too).
+
+## Phase 4: colors, fonts, settings
+
+`KDESalFrame::UpdateSettings` ported, split across the TU boundary:
+
+* `KDE6Settings.{hxx,cxx}` (Qt TU): `FetchSettings` fills plain
+  data from the live `QApplication` palette/fonts (menu colors/font
+  from a real `QMenuBar`), `KSharedConfig::openConfig("kdeglobals")`
+  for `WM/titleFont`, `Icons/toolbarFont` and `Icons/Theme`
+  (`readEntryUntranslated` → explicit UTF-8, no lossy `toAscii()`),
+  cursor flash time, scrollbar extent, high-contrast style check.
+  No Plasma 6 `kdeglobals` exists on this system to verify group
+  names against; KDE4-era keys are used behind `hasKey()` guards
+  with app-font fallbacks (Plasma 6 no longer writes `toolbarFont`).
+* `KDESalFrame::UpdateSettings` (Xlib TU): applies the fetched
+  colors/fonts via the KDE4 setter sequence. Font conversion stays
+  on the Xlib side (`psp::PrintFontManager::matchFont` +
+  `PspGraphics::ToFont*`) with new ladders for Qt6 scales:
+  weight 100–900 → psp weights, stretch percent with **0 treated
+  as normal** (the old `<=` ladder mapped Qt6's 0="any" to
+  UltraCondensed). Icon theme `breeze*` maps to AOO's shipped
+  `default` style instead of passing the name through blindly.
+
+Gate: with `QT_QPA_PLATFORMTHEME=kde` and a custom dark
+`kdeglobals` (Colors:* groups, `DejaVu Sans` UI font,
+`Theme=breeze`), `--enable-kde6` Writer starts cleanly (KF6Config
+mapped, profile created, no crash). Visual confirmation of the
+dark scheme/readability and the font change still needs a human
+look (a Writer window with that kdeglobals is left open on the
+WSLg display); light-scheme default path is unchanged.

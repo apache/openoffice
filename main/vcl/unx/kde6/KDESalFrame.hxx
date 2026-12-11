@@ -28,7 +28,8 @@
 // from the gen X11SalFrame (the KDE4 plugin's Qt event-filter bridge
 // does not exist in this design); only the graphics pool returning
 // KDESalGraphics and the startup notification are KDE-specific.
-// UpdateSettings (KDE colors/fonts) arrives in Phase 4.
+// UpdateSettings applies the Qt/KF settings fetched by
+// KDE6Settings.cxx (Phase 4).
 class KDESalFrame : public X11SalFrame
 {
     private:
@@ -54,4 +55,5 @@ class KDESalFrame : public X11SalFrame
         virtual void ReleaseGraphics(SalGraphics* pGraphics);
         virtual void updateGraphics(bool bClear);
         virtual void Show(sal_Bool bVisible, sal_Bool bNoActivate);
+        virtual void UpdateSettings(AllSettings& rSettings);
 };
