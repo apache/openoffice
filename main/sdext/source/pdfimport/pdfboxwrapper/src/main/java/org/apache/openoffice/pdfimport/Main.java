@@ -49,6 +49,9 @@ public final class Main
 
     public static void main( String[] args )
     {
+        // Must precede any AWT use: otherwise macOS shows a "Main" app that steals focus.
+        System.setProperty( "java.awt.headless", "true" );
+
         String aOwnerPassword = null;
         String aUserPassword = null;
         String aPath = null;
