@@ -106,6 +106,13 @@ void SAL_CALL Graphic::release() throw()
 
 // ------------------------------------------------------------------------------
 
+uno::Reference< uno::XAdapter > SAL_CALL Graphic::queryAdapter()
+{
+	return ::unographic::GraphicDescriptor::queryAdapter();
+}
+
+// ------------------------------------------------------------------------------
+
 uno::Sequence< sal_Int8 > SAL_CALL Graphic::getImplementationId_Static()
 {
 	vos::OGuard 						aGuard( Application::GetSolarMutex() );
