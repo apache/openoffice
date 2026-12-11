@@ -71,7 +71,7 @@ namespace {
     {
     public:
         RendererPaneStyle (
-            const ::boost::shared_ptr<PresenterTheme>& rpTheme,
+            const ::std::shared_ptr<PresenterTheme>& rpTheme,
             const OUString& rsStyleName);
 
         awt::Rectangle AddBorder (
@@ -105,7 +105,7 @@ namespace {
     private:
         void UpdateBorderSizes (void);
         SharedBitmapDescriptor GetBitmap(
-            const ::boost::shared_ptr<PresenterTheme>& rpTheme,
+            const ::std::shared_ptr<PresenterTheme>& rpTheme,
             const OUString& rsStyleName,
             const OUString& rsBitmapName);
     };
@@ -118,7 +118,7 @@ class  PresenterPaneBorderPainter::Renderer
 public:
     Renderer (
         const Reference<XComponentContext>& rxContext,
-        const ::boost::shared_ptr<PresenterTheme>& rpTheme);
+        const ::std::shared_ptr<PresenterTheme>& rpTheme);
     ~Renderer (void);
 
     void SetCanvas (const Reference<rendering::XCanvas>& rxCanvas);
@@ -143,7 +143,7 @@ public:
         const awt::Point& rCalloutAnchor);
 
 private:
-    ::boost::shared_ptr<PresenterTheme> mpTheme;
+    ::std::shared_ptr<PresenterTheme> mpTheme;
     typedef ::std::map<OUString, ::boost::shared_ptr<RendererPaneStyle> > RendererPaneStyleContainer;
     RendererPaneStyleContainer maRendererPaneStyles;
     Reference<rendering::XCanvas> mxCanvas;
@@ -386,7 +386,7 @@ bool PresenterPaneBorderPainter::HasTheme (void) const
 
 
 
-void PresenterPaneBorderPainter::SetTheme (const ::boost::shared_ptr<PresenterTheme>& rpTheme)
+void PresenterPaneBorderPainter::SetTheme (const ::std::shared_ptr<PresenterTheme>& rpTheme)
 {
     mpTheme = rpTheme;
     if (mpRenderer.get() == NULL)
@@ -449,7 +449,7 @@ void PresenterPaneBorderPainter::ThrowIfDisposed (void) const
 
 PresenterPaneBorderPainter::Renderer::Renderer (
     const Reference<XComponentContext>& rxContext,
-    const ::boost::shared_ptr<PresenterTheme>& rpTheme)
+    const ::std::shared_ptr<PresenterTheme>& rpTheme)
     : mpTheme(rpTheme),
       maRendererPaneStyles(),
       mxCanvas(),
@@ -907,7 +907,7 @@ BorderSize& BorderSize::operator= (const BorderSize& rBorderSize)
 //===== RendererPaneStyle  ============================================================
 
 RendererPaneStyle::RendererPaneStyle (
-    const ::boost::shared_ptr<PresenterTheme>& rpTheme,
+    const ::std::shared_ptr<PresenterTheme>& rpTheme,
     const OUString& rsStyleName)
     : mpTopLeft(),
       mpTop(),
@@ -1072,7 +1072,7 @@ void RendererPaneStyle::UpdateBorderSizes (void)
 
 
 SharedBitmapDescriptor RendererPaneStyle::GetBitmap(
-    const ::boost::shared_ptr<PresenterTheme>& rpTheme,
+    const ::std::shared_ptr<PresenterTheme>& rpTheme,
     const OUString& rsStyleName,
     const OUString& rsBitmapName)
 {

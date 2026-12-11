@@ -498,7 +498,7 @@ PresenterTheme::SharedFontDescriptor
 
 
 
-::boost::shared_ptr<PresenterTheme> PresenterController::GetTheme (void) const
+::std::shared_ptr<PresenterTheme> PresenterController::GetTheme (void) const
 {
     return mpTheme;
 }

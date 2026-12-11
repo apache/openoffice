@@ -548,7 +548,7 @@ void UnfoldInCenterAnimator::ShowPane (void)
     }
 
     // Animate the upper and lower window bitmaps.
-    ::boost::shared_ptr<MultiAnimation> pMultiAnimation (
+    ::std::shared_ptr<MultiAnimation> pMultiAnimation (
         new MultiAnimation(mbDoAnimation ? 500 : 0));
 
     // Animate the pane group sprites to be moved up or down.
@@ -626,7 +626,7 @@ void UnfoldInCenterAnimator::HidePane (void)
 
     // Animate the upper and lower window bitmaps.
     Reference<rendering::XSpriteCanvas> xSpriteCanvas (mpWindowManager->GetParentCanvas(), UNO_QUERY);
-    ::boost::shared_ptr<MultiAnimation> pMultiAnimation (new MultiAnimation(mbDoAnimation ? 500 : 1));
+    ::std::shared_ptr<MultiAnimation> pMultiAnimation (new MultiAnimation(mbDoAnimation ? 500 : 1));
 
     vector<SharedPaneGroup>::const_iterator iGroup;
     for (iGroup=maPaneGroups.begin(); iGroup!=maPaneGroups.end(); ++iGroup)
@@ -844,7 +844,7 @@ void MoveInFromBottomAnimator::HidePane (void)
 
     aPanes->ShowPanes();
 
-    ::boost::shared_ptr<MultiAnimation> pMultiAnimation (
+    ::std::shared_ptr<MultiAnimation> pMultiAnimation (
         new MultiAnimation(mbDoAnimation ? 500 : 0));
     awt::Rectangle aWindowBox (xParentWindow->getPosSize());
 
@@ -884,7 +884,7 @@ void MoveInFromBottomAnimator::CreateShowAnimation (
     const geometry::RealPoint2D& rEndLocation)
 {
     // Animate the upper and lower window bitmaps.
-    ::boost::shared_ptr<MultiAnimation> pMultiAnimation (new MultiAnimation(bAnimate ? 500 : 0));
+    ::std::shared_ptr<MultiAnimation> pMultiAnimation (new MultiAnimation(bAnimate ? 500 : 0));
 
     // Animate new pane to move in from the bottom.
     pMultiAnimation->AddAnimation(

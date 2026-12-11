@@ -53,6 +53,7 @@
 #include <boost/function.hpp>
 #include <boost/shared_ptr.hpp>
 #include <boost/scoped_ptr.hpp>
+#include <memory>
 
 namespace css = ::com::sun::star;
 
@@ -107,7 +108,7 @@ public:
         GetViewBackground (const ::rtl::OUString& rsViewURL) const;
     PresenterTheme::SharedFontDescriptor
         GetViewFont (const ::rtl::OUString& rsViewURL) const;
-    ::boost::shared_ptr<PresenterTheme> GetTheme (void) const;
+    ::std::shared_ptr<PresenterTheme> GetTheme (void) const;
     ::rtl::Reference<PresenterWindowManager> GetWindowManager (void) const;
     css::uno::Reference<css::presentation::XSlideShowController>
         GetSlideShowController (void) const;
@@ -209,7 +210,7 @@ private:
     ::rtl::Reference<PresenterWindowManager> mpWindowManager;
     ::boost::shared_ptr<PresenterPaneAnimator> mpCurrentPaneAnimation;
     sal_Int32 mnWindowBackgroundColor;
-    ::boost::shared_ptr<PresenterTheme> mpTheme;
+    ::std::shared_ptr<PresenterTheme> mpTheme;
     css::uno::Reference<css::awt::XWindow> mxMainWindow;
     ::rtl::Reference<PresenterPaneBorderPainter> mpPaneBorderPainter;
     ::boost::shared_ptr<PresenterAnimator> mpAnimator;
