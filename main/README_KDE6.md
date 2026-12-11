@@ -405,3 +405,24 @@ proxy in `~/.config/kioslaverc`, Writer starts with the kde6
 plugin and `kde6be1.uno.so` mapped (backend selected and loaded);
 whether the values surface in Tools > Options > Internet was not
 verified (no UNO bridge available here) — check interactively.
+
+## Phase 7: remove KDE4
+
+Deleted the three KDE4 source trees (`vcl/unx/kde4`,
+`fpicker/source/unx/kde4`, `shell/source/backends/kde4be`) and every
+`ENABLE_KDE4` / `KDE4_*` / `MOC4` / `kde4be1` / `fps_kde4` /
+`vclplug_kde4` / `DESKTOP_KDE4` reference: configure probe block and
+platform gates, `set_soenv` exports, `gbuild.mk` define, module/
+repository registrations, cui options branch, packcomponents and
+scp2 entries (file lists, module lists, SCPDEFS), desktopdetector
+(`DESKTOP_KDE4` enum/string, `is_kde4_desktop`, force-override,
+detection branch) and salplug (enum copy, fallback list, autodetect
+branch). `--enable-kde4` now fails immediately with
+"use --enable-kde6 instead". KDE3 support is untouched.
+
+Gate: `git grep -niE 'kde4|moc4'` over tracked files shows only
+the intentional error-path strings in `configure.ac`, comments in
+the KDE6 sources referencing their KDE4 origins, this file, and
+unrelated binary content. Full build passes with `--enable-kde6`;
+configure without the option also succeeds and leaves the build
+unchanged (spot-checked modules rebuilt without KDE6).

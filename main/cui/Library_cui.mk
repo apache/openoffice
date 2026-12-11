@@ -49,10 +49,6 @@ ifeq ($(ENABLE_KDE),TRUE)
 $(eval $(call gb_Library_add_defs,cui,-DENABLE_KDE))
 endif
 
-ifeq ($(ENABLE_KDE4),TRUE)
-$(eval $(call gb_Library_add_defs,cui,-DENABLE_KDE4))
-endif
-
 ifeq ($(ENABLE_KDE6),TRUE)
 $(eval $(call gb_Library_add_defs,cui,-DENABLE_KDE6))
 endif

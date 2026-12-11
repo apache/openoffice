@@ -25,6 +25,6 @@ $(eval $(call gb_Package_Package,fpicker_xml,$(SRCDIR)/fpicker/source))
 
 $(eval $(call gb_Package_add_file,fpicker_xml,xml/fps_aqua.xml,aqua/fps_aqua.xml))
 $(eval $(call gb_Package_add_file,fpicker_xml,xml/fps_gnome.xml,unx/gnome/fps_gnome.xml))
-$(eval $(call gb_Package_add_file,fpicker_xml,xml/fps_kde4.xml,unx/kde4/fps_kde4.xml))
+$(eval $(call gb_Package_add_file,fpicker_xml,xml/fps_kde6.xml,unx/kde6/fps_kde6.xml))
 $(eval $(call gb_Package_add_file,fpicker_xml,xml/fps.xml,win32/filepicker/fps.xml))
 $(eval $(call gb_Package_add_file,fpicker_xml,xml/fop.xml,win32/folderpicker/fop.xml))

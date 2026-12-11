@@ -346,9 +346,8 @@ AC_ARG_ENABLE(kde,
                           where Qt and KDE are available.
 ],,)
 AC_ARG_ENABLE(kde4,
-[  --enable-kde4            Determines whether to use Qt4/KDE4 vclplug on platforms
-                          where Qt4 and KDE4 are available. May be used with --enable-kde
-                          if you want to support both KDE3 and KDE4.
+[  --enable-kde4            Deprecated and no longer supported.
+                          Use --enable-kde6 instead.
 ],,)
 AC_ARG_ENABLE(kde6,
 [  --enable-kde6            Determines whether to use Qt6/KF6 vclplug on platforms
@@ -1230,7 +1229,6 @@ case "$build_os" in
 		test_gtk=yes
 		test_cairo=yes
 		test_kde=yes
-		test_kde4=yes
 		test_kde6=yes
 		test_cups=yes
         	test_randr=yes
@@ -1315,7 +1313,6 @@ case "$build_os" in
 		test_gtk=yes
 		test_cairo=yes
 		test_kde=yes
-		test_kde4=yes
 		test_kde6=yes
 		test_cups=yes
         	test_randr=yes
@@ -1351,7 +1348,6 @@ case "$build_os" in
 		test_gtk=yes
 		test_cairo=yes
 		test_kde=yes
-		test_kde4=yes
 		test_cups=no
         	test_randr=yes
 		test_freetype=yes
@@ -6681,18 +6677,12 @@ if test "x$enable_kde" = "xyes"; then
 fi
 AC_SUBST(ENABLE_KDE)
 
-ENABLE_KDE4=""
 if test "x$enable_kde4" = "xyes"; then
-    ENABLE_KDE4="TRUE"
-    R="$R kde4"
+    AC_MSG_ERROR([--enable-kde4 is no longer supported. Use --enable-kde6 instead.])
 fi
-AC_SUBST(ENABLE_KDE4)
 
 ENABLE_KDE6=""
 if test "x$enable_kde6" = "xyes"; then
-    if test "x$enable_kde4" = "xyes"; then
-        AC_MSG_ERROR([--enable-kde6 and --enable-kde4 cannot be used together. Use --enable-kde6 instead of --enable-kde4.])
-    fi
     ENABLE_KDE6="TRUE"
     R="$R kde6"
 fi
@@ -7332,113 +7322,6 @@ AC_SUBST(KDE_CFLAGS)
 AC_SUBST(KDE_LIBS)
 AC_SUBST(MOC)
 
-dnl ===================================================================
-dnl KDE4 Integration
-dnl ===================================================================
-
-KDE4_CFLAGS=""
-KDE4_LIBS=""
-MOC4="moc"
-if test "$test_kde4" = "yes" -a "$ENABLE_KDE4" = "TRUE" ; then
-   qt_incdirs="$QT4INC $QT4DIR /usr/include/qt4 /usr/include $x_includes"
-   qt_libdirs="$QT4LIB /usr/lib $x_libraries"
-
-   kde_incdirs="/usr/include /usr/include/kde4 $x_includes"
-   kde_libdirs="/usr/lib /usr/lib/kde4 /usr/lib/kde4/devel $x_libraries"
-
-   if test "$build_cpu" = "x86_64" ; then
-      qt_libdirs="$qt_libdirs /usr/lib64/qt4 /usr/lib64/qt /usr/lib64"
-      kde_libdirs="$kde_libdirs /usr/lib64 /usr/lib64/kde4 /usr/lib64/kde4/devel"
-   fi
-
-   if test -n "$KDE4DIR" ; then
-      kde_incdirs="$KDE4DIR/include $kde_incdirs"
-      if test "$build_cpu" != "x86_64" ; then
-         kde_libdirs="$KDE4DIR/lib $kde_libdirs"
-      else
-         kde_libdirs="$KDE4DIR/lib64 $KDE4DIR/lib $kde_libdirs"
-      fi
-   fi
-
-   qt_test_include="Qt/qobject.h"
-   qt_test_library="libQtCore.so"
-   kde_test_include="ksharedptr.h"
-   kde_test_library="libkdeui.so"
-
-   AC_MSG_CHECKING([for Qt4 headers])
-   qt_header_dir="no"
-   for inc_dir in $qt_incdirs ; do
-      if test -r "$inc_dir/$qt_test_include" ; then
-         qt_header_dir="$inc_dir"
-         break
-      fi
-   done
-
-   AC_MSG_RESULT([$qt_header_dir])
-   if test "x$qt_header_dir" = "xno" ; then
-      AC_MSG_ERROR([Qt4 headers not found. Please specify the root of your Qt4 installation by exporting QT4DIR before running "configure".])
-   fi
-
-   AC_MSG_CHECKING([for Qt4 libraries])
-   qt_lib_dir="no"
-   for lib_dir in $qt_libdirs ; do
-      if test -r "$lib_dir/$qt_test_library" ; then
-         qt_lib_dir="$lib_dir"
-         break
-      fi
-   done
-
-   AC_MSG_RESULT([$qt_lib_dir])
-
-   if test "x$qt_lib_dir" = "xno" ; then
-      AC_MSG_ERROR([Qt4 libraries not found. Please specify the root of your Qt4 installation by exporting QT4DIR before running "configure".])
-   fi
-
-   dnl Check for Meta Object Compiler
-   AC_PATH_PROG( MOCQT4, moc-qt4, no, [$QT4DIR/bin:$PATH] )
-   MOC4="$MOCQT4"
-   if test "$MOC4" = "no" ; then
-      AC_PATH_PROG( MOC4, moc, no, [$PATH:$QT4DIR/bin] )
-      if test "$MOC4" = "no" ; then
-         AC_MSG_ERROR([Qt Meta Object Compiler not found. Please specify the root of your Qt installation by exporting QT4DIR before running "configure".])
-      fi
-   fi
-
-   dnl Check for KDE4 headers
-   AC_MSG_CHECKING([for KDE4 headers])
-   kde_incdir="no"
-   for kde_check in $kde_incdirs ; do
-      if test -r "$kde_check/$kde_test_include" ; then
-         kde_incdir="$kde_check"
-         break
-      fi
-   done
-   AC_MSG_RESULT([$kde_incdir])
-   if test "x$kde_incdir" = "xno" ; then
-      AC_MSG_ERROR([KDE4 headers not found. Please specify the root of your KDE4 installation by exporting KDE4DIR before running "configure".])
-   fi
-
-   dnl Check for KDE4 libraries
-   AC_MSG_CHECKING([for KDE4 libraries])
-   kde_libdir="no"
-   for kde_check in $kde_libdirs ; do
-      if test -r "$kde_check/$kde_test_library" ; then
-         kde_libdir="$kde_check"
-         break
-      fi
-   done
-
-   AC_MSG_RESULT([$kde_libdir])
-   if test "x$kde_libdir" = "xno" ; then
-      AC_MSG_ERROR([KDE4 libraries not found. Please specify the root of your KDE4 installation by exporting KDE4DIR before running "configure".])
-   fi
-
-   KDE4_CFLAGS="`pkg-config --cflags QtCore` `pkg-config --cflags QtGui` -I$kde_incdir -DQT_CLEAN_NAMESPACE -DQT_THREAD_SUPPORT"
-   KDE4_LIBS="-L$kde_libdir -L$qt_lib_dir -lkdeui -lkdecore -lQtCore -lQtGui"
-fi
-AC_SUBST(KDE4_CFLAGS)
-AC_SUBST(KDE4_LIBS)
-AC_SUBST(MOC4)
 
 dnl ===================================================================
 dnl KDE6 check

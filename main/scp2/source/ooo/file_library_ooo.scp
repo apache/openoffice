@@ -578,17 +578,6 @@ File gid_File_Lib_Fps_Gnome
 End
 #endif
 #endif
-#ifdef ENABLE_KDE4
-#ifndef MACOSX
-File gid_File_Lib_Fps_Kde4
-    TXT_FILE_BODY;
-    Styles = (PACKED);
-    Dir = gid_Dir_Common_Ure;
-//    Dir = gid_Dir_Program;
-    Name = SPECIAL_COMPONENT_LIB_NAME(fps_kde4.uno);
-End
-#endif
-#endif
 #ifdef ENABLE_KDE6
 #ifndef MACOSX
 File gid_File_Lib_Fps_Kde6
@@ -1154,17 +1143,6 @@ File gid_File_Lib_Vclplug_Kde
     TXT_FILE_BODY;
     Styles = (PACKED);
     Dir = SCP2_OOO_BIN_DIR;
-End
-#endif
-#endif
-#ifdef ENABLE_KDE4
-#ifndef MACOSX
-File gid_File_Lib_Vclplug_Kde4
-    Name = LIBNAME(vclplug_kde4);
-    TXT_FILE_BODY;
-    Styles = (PACKED);
-    Dir = gid_Dir_Common_Ure;
-//    Dir = gid_Dir_Program;
 End
 #endif
 #endif
