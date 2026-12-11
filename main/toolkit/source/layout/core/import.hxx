@@ -32,6 +32,7 @@
 
 #include <com/sun/star/xml/input/XRoot.hpp>
 #include <cppuhelper/implbase1.hxx>
+#include <cppuhelper/implbase2.hxx>
 #include <com/sun/star/awt/XButton.hpp>
 #include <com/sun/star/awt/XRadioButton.hpp>
 
@@ -49,8 +50,8 @@ public:
     void addItem( rtl::OUString id, css::uno::Reference< css::awt::XRadioButton > xRadio );
 
 private:
-    class RadioGroup : public ::cppu::WeakImplHelper1< css::awt::XItemListener >
-        , public ::cppu::WeakImplHelper1< css::awt::XActionListener >
+    class RadioGroup : public ::cppu::WeakImplHelper2< css::awt::XItemListener,
+                                                        css::awt::XActionListener >
     {
     public:
         RadioGroup();

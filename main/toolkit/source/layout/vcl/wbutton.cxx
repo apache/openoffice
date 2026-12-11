@@ -74,15 +74,14 @@ Image::~Image()
     delete pImpl;
 }
 
-class ButtonImpl : public ControlImpl
-                 , public ::cppu::WeakImplHelper1< awt::XActionListener >
+class ButtonImpl : public ::cppu::ImplInheritanceHelper1< ControlImpl, awt::XActionListener >
 {
     Link maClickHdl;
 
 public:
     uno::Reference< awt::XButton > mxButton;
     ButtonImpl( Context *context, const PeerHandle &peer, Window *window )
-        : ControlImpl( context, peer, window )
+        : ImplInheritanceHelper1< ControlImpl, awt::XActionListener >( context, peer, window )
         , mxButton( peer, uno::UNO_QUERY )
     {
         /* We have default action when clicked, always listen. */
@@ -178,13 +177,12 @@ IMPL_GET_IMPL( Button );
 IMPL_CONSTRUCTORS( Button, Control, "button" );
 IMPL_GET_WINDOW (Button);
 
-class PushButtonImpl : public ButtonImpl
-                 , public ::cppu::WeakImplHelper1< awt::XItemListener >
+class PushButtonImpl : public ::cppu::ImplInheritanceHelper1< ButtonImpl, awt::XItemListener >
 {
     Link maToggleHdl;
 public:
     PushButtonImpl( Context *context, const PeerHandle &peer, Window *window )
-        : ButtonImpl( context, peer, window )
+        : ImplInheritanceHelper1< ButtonImpl, awt::XItemListener >( context, peer, window )
     {
     }
 
@@ -251,14 +249,13 @@ IMPL_GET_IMPL( PushButton );
 IMPL_CONSTRUCTORS( PushButton, Button, "pushbutton" );
 IMPL_GET_WINDOW (PushButton);
 
-class RadioButtonImpl : public ButtonImpl
-                      , public ::cppu::WeakImplHelper1< awt::XItemListener >
+class RadioButtonImpl : public ::cppu::ImplInheritanceHelper1< ButtonImpl, awt::XItemListener >
 {
     Link maToggleHdl;
 public:
     uno::Reference< awt::XRadioButton > mxRadioButton;
     RadioButtonImpl( Context *context, const PeerHandle &peer, Window *window )
-        : ButtonImpl( context, peer, window )
+        : ImplInheritanceHelper1< ButtonImpl, awt::XItemListener >( context, peer, window )
         , mxRadioButton( peer, uno::UNO_QUERY )
     {
     }
@@ -357,14 +354,13 @@ IMPL_GET_WINDOW( RadioButton );
 IMPL_GET_VCLXWINDOW( RadioButton );
 IMPL_CONSTRUCTORS( RadioButton, Button, "radiobutton" );
 
-class CheckBoxImpl : public ButtonImpl
-                 , public ::cppu::WeakImplHelper1< awt::XItemListener >
+class CheckBoxImpl : public ::cppu::ImplInheritanceHelper1< ButtonImpl, awt::XItemListener >
 {
     Link maToggleHdl;
   public:
     uno::Reference< awt::XCheckBox > mxCheckBox;
     CheckBoxImpl( Context *context, const PeerHandle &peer, Window *window )
-        : ButtonImpl( context, peer, window )
+        : ImplInheritanceHelper1< ButtonImpl, awt::XItemListener >( context, peer, window )
         , mxCheckBox( peer, uno::UNO_QUERY )
     {
     }

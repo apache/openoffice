@@ -55,6 +55,12 @@ Container::queryInterface( const uno::Type & rType )
     return aRet.hasValue() ? aRet : PropHelper::queryInterface( rType );
 }
 
+css::uno::Reference< css::uno::XAdapter > SAL_CALL
+Container::queryAdapter()
+{
+    return PropHelper::queryAdapter();
+}
+
 void
 Container::allocateChildAt( const uno::Reference< awt::XLayoutConstrains > &xChild,
                             const awt::Rectangle &rArea )
