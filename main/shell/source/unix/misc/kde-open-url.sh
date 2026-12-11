@@ -22,9 +22,17 @@
 
 # special handling for mailto: uris
 if echo $1 | grep '^mailto:' > /dev/null; then
-  kmailservice "$1" &
+  if command -v kde-open > /dev/null 2>&1; then
+    kde-open "$1" &
+  elif command -v xdg-email > /dev/null 2>&1; then
+    xdg-email "$1" &
+  fi
 else
-  kfmclient openURL "$1" &
+  if command -v kde-open > /dev/null 2>&1; then
+    kde-open "$1" &
+  elif command -v xdg-open > /dev/null 2>&1; then
+    xdg-open "$1" &
+  fi
 fi
 
 exit 0
