@@ -1908,6 +1908,11 @@ uno::Any SAL_CALL SvxCustomShape::queryInterface( const uno::Type & rType )
     return SvxShapeText::queryInterface( rType );
 }
 
+uno::Reference< uno::XAdapter > SAL_CALL SvxCustomShape::queryAdapter()
+{
+    return SvxShapeText::queryAdapter();
+}
+
 uno::Any SAL_CALL SvxCustomShape::queryAggregation( const uno::Type & rType )
 {
 	::com::sun::star::uno::Any aReturn = SvxShapeText::queryAggregation( rType );
