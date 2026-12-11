@@ -93,6 +93,11 @@ public:
 	OSeekableInputStreamWrapper(SvStream& _rStream);
 	OSeekableInputStreamWrapper(SvStream* _pStream, sal_Bool _bOwner = sal_False);
 
+	// XInterface
+    virtual staruno::Any SAL_CALL queryInterface( const staruno::Type& _rType );
+    virtual void SAL_CALL acquire() throw();
+    virtual void SAL_CALL release() throw();
+
 	// XSeekable
     virtual void SAL_CALL seek( sal_Int64 _nLocation );
     virtual sal_Int64 SAL_CALL getPosition(  );

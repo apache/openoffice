@@ -186,6 +186,24 @@ OSeekableInputStreamWrapper::OSeekableInputStreamWrapper(SvStream* _pStream, sal
 }
 
 //------------------------------------------------------------------------------
+staruno::Any SAL_CALL OSeekableInputStreamWrapper::queryInterface( const staruno::Type& _rType )
+{
+	return ::cppu::ImplInheritanceHelper1< OInputStreamWrapper, ::com::sun::star::io::XSeekable >::queryInterface( _rType );
+}
+
+//------------------------------------------------------------------------------
+void SAL_CALL OSeekableInputStreamWrapper::acquire() throw()
+{
+	::cppu::ImplInheritanceHelper1< OInputStreamWrapper, ::com::sun::star::io::XSeekable >::acquire();
+}
+
+//------------------------------------------------------------------------------
+void SAL_CALL OSeekableInputStreamWrapper::release() throw()
+{
+	::cppu::ImplInheritanceHelper1< OInputStreamWrapper, ::com::sun::star::io::XSeekable >::release();
+}
+
+//------------------------------------------------------------------------------
 void SAL_CALL OSeekableInputStreamWrapper::seek( sal_Int64 _nLocation )
 {
 	::osl::MutexGuard aGuard( m_aMutex );
