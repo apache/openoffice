@@ -54,6 +54,9 @@
     Some variables have special names:
     - MD5 is the expected MD5 checksum of the library tarball.
     - SHA1 is the expected SHA1 checksum of the library tarball.
+    - SHA256 is the expected SHA256 checksum of the library tarball.
+    - SHA512 is the expected SHA512 checksum of the library tarball.
+      When more than one checksum is present, precedence is SHA512 > SHA256 > SHA1 > MD5.
     - URL1 to URL9 specify from where to download the tarball. The URLs are tried in order.
       The first successful download (download completed and checksum match) stops the iteration.
 
@@ -420,7 +423,7 @@ sub EvaluateTerm ($)
 
     Check if an external library tar ball with the basename $name already
     exists in the target directory TARFILE_LOCATION. The basename is
-    prefixed with the MD5 or SHA1 checksum.
+    prefixed with the SHA512, SHA256, SHA1, or MD5 checksum.
     If the file exists then its checksum is compared to the given one.
 
 =cut

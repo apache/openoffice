@@ -66,8 +66,6 @@ class TestDownloadExternalDependencies(unittest.TestCase):
             for _, (fname, data, _) in payloads.items():
                 (serve_dir / fname).write_bytes(data)
 
-            handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(serve_dir))
-
             class QuietHandler(http.server.SimpleHTTPRequestHandler):
                 def log_message(self, format, *args):
                     pass
