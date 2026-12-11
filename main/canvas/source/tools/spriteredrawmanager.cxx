@@ -420,10 +420,11 @@ namespace canvas
         ::basegfx::B2DRange aTrueArea( aBegin->second.getUpdateArea() );
         ::std::for_each( aBegin,
                          aEnd,
-                         ::boost::bind( ::basegfx::B2DRangeExpander(aTrueArea),
-                                        ::boost::bind( &SpriteInfo::getUpdateArea,
-                                                       []( const AreaComponent& _rPair ) { return _rPair.second; },
-                                                                      _1 ) ) ) );
+                         [&aTrueArea]( const AreaComponent& _rPair )
+                         {
+                             ::basegfx::B2DRangeExpander aExpander(aTrueArea);
+                             aExpander( _rPair.second.getUpdateArea() );
+                         } );
 
         // and check whether _any_ of the sprites tells that its area
         // update will not be opaque.
@@ -446,10 +447,10 @@ namespace canvas
             rUpdateArea.maComponentList.end() );
         return (::std::find_if( rUpdateArea.maComponentList.begin(),
                                 aEnd,
-                                ::boost::bind( &SpriteInfo::needsUpdate,
-                                               ::boost::bind(
-                                                   []( const SpriteConnectedRanges::ComponentType& _rPair ) { return _rPair.second; },
-                                                   _1 ) ) ) != aEnd );
+                                []( const SpriteConnectedRanges::ComponentType& _rPair )
+                                {
+                                    return _rPair.second.needsUpdate();
+                                } ) != aEnd );
     }
 
     SpriteRedrawManager::SpriteRedrawManager() :
