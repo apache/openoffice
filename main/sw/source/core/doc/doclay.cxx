@@ -2422,7 +2422,7 @@ std::set<SwRootFrm*> SwDoc::GetAllLayouts()
 }//swmod 070825
 
 
-void SwDoc::ShareLayout(boost::shared_ptr<SwRootFrm>& rPtr)
+void SwDoc::ShareLayout(std::shared_ptr<SwRootFrm>& rPtr)
 {
     pLayoutPtr = rPtr;
 }

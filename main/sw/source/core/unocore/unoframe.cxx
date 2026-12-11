@@ -3141,6 +3141,11 @@ void SAL_CALL SwXTextFrame::acquire(  )throw()
 	SwXFrame::acquire();
 }
 
+::com::sun::star::uno::Reference< ::com::sun::star::uno::XAdapter > SAL_CALL SwXTextFrame::queryAdapter()
+{
+	return SwXFrame::queryAdapter();
+}
+
 void SAL_CALL SwXTextFrame::release(  )throw()
 {
 	SwXFrame::release();
@@ -3438,6 +3443,11 @@ void SAL_CALL SwXTextGraphicObject::acquire(  )throw()
 	SwXFrame::acquire();
 }
 
+::com::sun::star::uno::Reference< ::com::sun::star::uno::XAdapter > SAL_CALL SwXTextGraphicObject::queryAdapter()
+{
+	return SwXFrame::queryAdapter();
+}
+
 void SAL_CALL SwXTextGraphicObject::release(  )throw()
 {
 	SwXFrame::release();
@@ -3570,6 +3580,11 @@ SwXTextEmbeddedObject::~SwXTextEmbeddedObject()
 void SAL_CALL SwXTextEmbeddedObject::acquire()throw()
 {
 	SwXFrame::acquire();
+}
+
+::com::sun::star::uno::Reference< ::com::sun::star::uno::XAdapter > SAL_CALL SwXTextEmbeddedObject::queryAdapter()
+{
+	return SwXFrame::queryAdapter();
 }
 
 void SAL_CALL SwXTextEmbeddedObject::release()throw()
