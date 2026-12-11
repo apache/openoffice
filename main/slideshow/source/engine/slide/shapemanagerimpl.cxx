@@ -74,15 +74,12 @@ void ShapeManagerImpl::activate( bool bSlideBackgoundPainted )
         uno::Reference<presentation::XShapeEventListener> xDummyListener;
         std::for_each( mrGlobalListenersMap.begin(),
                        mrGlobalListenersMap.end(),
-                        boost::bind( &ShapeManagerImpl::listenerAdded,
-                                     this,
-                                     boost::cref(xDummyListener),
-                                     [this, &xDummyListener]( const ShapeEventListenerMap::value_type& _rPair ) { this->listenerAdded( _rPair.first, xDummyListener ); } )));
+                       [this, &xDummyListener]( const ShapeEventListenerMap::value_type& _rPair ) { this->listenerAdded( xDummyListener, _rPair.first ); } );
 
         // clone cursor map
         std::for_each( mrGlobalCursorMap.begin(),
                         mrGlobalCursorMap.end(),
-                        [this]( const ShapeCursorMap::value_type& _rPair ) { this->cursorChanged( _rPair.first, _rPair.second ); } ));
+                        [this]( const ShapeCursorMap::value_type& _rPair ) { this->cursorChanged( _rPair.first, _rPair.second ); } );
 
         if( mpLayerManager )
             mpLayerManager->activate( bSlideBackgoundPainted );
