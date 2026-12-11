@@ -158,7 +158,7 @@ public:
     */
     //    ::boost::shared_ptr<sd::Window> GetWindow (void) const;
 
-    ::boost::shared_ptr<cache::PageCache> GetPreviewCache (void);
+    ::std::shared_ptr<cache::PageCache> GetPreviewCache (void);
 
     /** Set the bounding box of the insertion marker in model coordinates.
 
@@ -265,14 +265,14 @@ private:
     bool mbIsDisposed;
     ::std::unique_ptr<Layouter> mpLayouter;
     bool mbPageObjectVisibilitiesValid;
-    ::boost::shared_ptr<cache::PageCache> mpPreviewCache;
+    ::std::shared_ptr<cache::PageCache> mpPreviewCache;
     ::boost::shared_ptr<LayeredDevice> mpLayeredDevice;
     Range maVisiblePageRange;
     bool mbModelChangedWhileModifyEnabled;
     Size maPreviewSize;
     bool mbPreciousFlagUpdatePending;
     Layouter::Orientation meOrientation;
-    ::boost::shared_ptr<controller::Properties> mpProperties;
+    ::std::shared_ptr<controller::Properties> mpProperties;
     model::SharedPageDescriptor mpPageUnderMouse;
     sal_Int32 mnButtonUnderMouse;
     ::boost::shared_ptr<PageObjectPainter> mpPageObjectPainter;

@@ -185,10 +185,7 @@ void Animator::RemoveAnimation (const Animator::AnimationId nId)
     const AnimationList::iterator iAnimation (::std::find_if(
         maAnimations.begin(),
         maAnimations.end(),
-        ::std::find_if(
-            maAnimations.begin(),
-            maAnimations.end(),
-            [&nId](const auto& anim) { return nId == anim->mnAnimationId; }));
+        [&nId](const AnimationList::value_type& anim) { return nId == anim->mnAnimationId; }));
     if (iAnimation != maAnimations.end())
     {
         OSL_ASSERT((*iAnimation)->mnAnimationId == nId);

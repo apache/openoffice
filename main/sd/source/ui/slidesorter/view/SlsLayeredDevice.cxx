@@ -41,7 +41,7 @@ class LayerInvalidator : public ILayerInvalidator
 {
 public:
 	LayerInvalidator (
-		const ::boost::shared_ptr<LayeredDevice>& rpLayeredDevice,
+		const ::std::shared_ptr<LayeredDevice>& rpLayeredDevice,
 		const SharedSdWindow& rpTargetWindow,
 		const int nLayer)
 		: mpLayeredDevice(rpLayeredDevice),
@@ -57,7 +57,7 @@ public:
 	}
 
 private:
-	const ::boost::shared_ptr<LayeredDevice> mpLayeredDevice;
+	const ::std::shared_ptr<LayeredDevice> mpLayeredDevice;
 	SharedSdWindow mpTargetWindow;
 	const int mnLayer;
 };

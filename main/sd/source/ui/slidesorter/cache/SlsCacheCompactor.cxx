@@ -80,13 +80,13 @@ public:
     CacheCompactionByCompression (
         ::sd::slidesorter::cache::BitmapCache& rCache,
         sal_Int32 nMaximalCacheSize,
-        const ::boost::shared_ptr< ::sd::slidesorter::cache::BitmapCompressor>& rpCompressor);
+        const ::std::shared_ptr< ::sd::slidesorter::cache::BitmapCompressor>& rpCompressor);
 
 protected:
     virtual void Run (void);
 
 private:
-    ::boost::shared_ptr< ::sd::slidesorter::cache::BitmapCompressor>  mpCompressor;
+    ::std::shared_ptr< ::sd::slidesorter::cache::BitmapCompressor>  mpCompressor;
 };
 
 
@@ -105,7 +105,7 @@ namespace sd { namespace slidesorter { namespace cache {
     static const ::rtl::OUString sResolution (RTL_CONSTASCII_USTRINGPARAM("ResolutionReduction"));
     static const ::rtl::OUString sPNGCompression (RTL_CONSTASCII_USTRINGPARAM("PNGCompression"));
 
-    ::boost::shared_ptr<BitmapCompressor> pCompressor;
+    ::std::shared_ptr<BitmapCompressor> pCompressor;
     ::rtl::OUString sCompressionPolicy(sPNGCompression);
     Any aCompressionPolicy (CacheConfiguration::Instance()->GetValue(
         ::rtl::OUString(RTL_CONSTASCII_USTRINGPARAM("CompressionPolicy"))));
@@ -191,7 +191,7 @@ namespace {
 CacheCompactionByCompression::CacheCompactionByCompression (
     ::sd::slidesorter::cache::BitmapCache& rCache,
     sal_Int32 nMaximalCacheSize,
-    const ::boost::shared_ptr< ::sd::slidesorter::cache::BitmapCompressor>& rpCompressor)
+    const ::std::shared_ptr< ::sd::slidesorter::cache::BitmapCompressor>& rpCompressor)
     : CacheCompactor(rCache,nMaximalCacheSize),
       mpCompressor(rpCompressor)
 {

@@ -713,7 +713,7 @@ void AnnotationManagerImpl::SelectNextAnnotation(bool bForeward)
             if( pPage && !pPage->getAnnotations().empty() )
             {
                 // switch to next/previous slide with annotations
-                ::boost::shared_ptr<DrawViewShell> pDrawViewShell(::boost::dynamic_pointer_cast<DrawViewShell>(mrBase.GetMainViewShell()));
+                ::std::shared_ptr<DrawViewShell> pDrawViewShell(::std::dynamic_pointer_cast<DrawViewShell>(mrBase.GetMainViewShell()));
                 if (pDrawViewShell.get() != NULL)
                 {
                     pDrawViewShell->ChangeEditMode(pPage->IsMasterPage() ? EM_MASTERPAGE : EM_PAGE, sal_False);
@@ -1235,7 +1235,7 @@ SdPage* AnnotationManagerImpl::GetLastPage()
 SdPage* AnnotationManagerImpl::GetCurrentPage()
 {
 /*
-    ::boost::shared_ptr<DrawViewShell> pDrawViewShell(::boost::dynamic_pointer_cast<DrawViewShell>(mrBase.GetMainViewShell()));
+    ::std::shared_ptr<DrawViewShell> pDrawViewShell(::std::dynamic_pointer_cast<DrawViewShell>(mrBase.GetMainViewShell()));
     if (pDrawViewShell.get() != NULL)
         return pDrawViewShell->GetActualPage();
 */

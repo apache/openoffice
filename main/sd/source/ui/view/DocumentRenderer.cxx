@@ -1355,7 +1355,7 @@ public:
         OSL_ASSERT(pDocument!=NULL);
 
         ::std::shared_ptr<DrawViewShell> pDrawViewShell(
-            ::boost::dynamic_pointer_cast<DrawViewShell>(mrBase.GetMainViewShell()));
+            ::std::dynamic_pointer_cast<DrawViewShell>(mrBase.GetMainViewShell()));
 
         if ( ! mpPrintView)
             mpPrintView.reset(new DrawView(mrBase.GetDocShell(), &rPrinter, pDrawViewShell.get()));

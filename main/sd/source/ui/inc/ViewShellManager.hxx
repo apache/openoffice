@@ -183,11 +183,11 @@ public:
     class UpdateLock
     {
     public:
-        UpdateLock (const ::boost::shared_ptr<ViewShellManager>& rpManager)
+        UpdateLock (const ::std::shared_ptr<ViewShellManager>& rpManager)
             : mpManager(rpManager) {mpManager->LockUpdate();}
         ~UpdateLock (void) {mpManager->UnlockUpdate();};
     private:
-        ::boost::shared_ptr<ViewShellManager> mpManager;
+        ::std::shared_ptr<ViewShellManager> mpManager;
     };
     friend class UpdateLock;
 

@@ -45,8 +45,8 @@ namespace sd { namespace framework {
 //===== ConfigurationControllerResourceManager ================================
 
 ConfigurationControllerResourceManager::ConfigurationControllerResourceManager (
-    const ::boost::shared_ptr<ResourceFactoryManager>& rpResourceFactoryContainer,
-    const ::boost::shared_ptr<ConfigurationControllerBroadcaster>& rpBroadcaster)
+    const ::std::shared_ptr<ResourceFactoryManager>& rpResourceFactoryContainer,
+    const ::std::shared_ptr<ConfigurationControllerBroadcaster>& rpBroadcaster)
     : maResourceMap(ResourceComparator()),
       mpResourceFactoryContainer(rpResourceFactoryContainer),
       mpBroadcaster(rpBroadcaster)

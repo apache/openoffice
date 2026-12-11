@@ -62,7 +62,7 @@ namespace sd { namespace framework {
 
 ChangeRequestQueueProcessor::ChangeRequestQueueProcessor (
     const ::rtl::Reference<ConfigurationController>& rpConfigurationController,
-    const ::boost::shared_ptr<ConfigurationUpdater>& rpConfigurationUpdater)
+    const ::std::shared_ptr<ConfigurationUpdater>& rpConfigurationUpdater)
     : maMutex(),
       maQueue(),
       mnUserEventId(0),
