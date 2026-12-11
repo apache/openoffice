@@ -840,6 +840,7 @@ public:
 	virtual ::com::sun::star::uno::Any SAL_CALL queryInterface( const ::com::sun::star::uno::Type & rType );
 	virtual void SAL_CALL acquire() throw();
 	virtual void SAL_CALL release() throw();
+	virtual ::com::sun::star::uno::Reference< ::com::sun::star::uno::XAdapter > SAL_CALL queryAdapter();
 
     // XShapeDescriptor
     virtual ::rtl::OUString SAL_CALL getShapeType();

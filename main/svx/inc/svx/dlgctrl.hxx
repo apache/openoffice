@@ -26,6 +26,7 @@
 // include ---------------------------------------------------------------
 
 #include <svtools/ctrlbox.hxx>
+#include <memory>
 #include <sfx2/tabdlg.hxx>
 #include "svx/svxdllapi.h"
 #include <svx/rectenum.hxx>
@@ -398,7 +399,7 @@ public:
 \************************************************************************/
 
 class XDashList;
-typedef ::boost::shared_ptr< XDashList > XDashListSharedPtr;
+typedef ::std::shared_ptr< XDashList > XDashListSharedPtr;
 
 class SVX_DLLPUBLIC LineLB : public ListBox
 {
@@ -429,7 +430,7 @@ public:
 \************************************************************************/
 
 class XLineEndList;
-typedef ::boost::shared_ptr< XLineEndList > XLineEndListSharedPtr;
+typedef ::std::shared_ptr< XLineEndList > XLineEndListSharedPtr;
 
 class SVX_DLLPUBLIC LineEndLB : public ListBox
 {
