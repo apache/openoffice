@@ -426,3 +426,36 @@ the KDE6 sources referencing their KDE4 origins, this file, and
 unrelated binary content. Full build passes with `--enable-kde6`;
 configure without the option also succeeds and leaves the build
 unchanged (spot-checked modules rebuilt without KDE6).
+
+## Remaining verification (post Phase 7)
+
+Build-side work is complete; the following runtime checks still
+need a human at the display (no automation tooling installed here,
+and `sudo` requires an interactive password):
+
+* Headless convert (`--convert-to pdf`) from a fresh profile did
+  not complete in 4/4 attempts (90 s timeouts): first start
+  intermittently stops at the central-configuration error dialog
+  (see Phase 0 baseline section) which blocks headless runs
+  indefinitely. Interactive GUI launches work (dismiss the dialog
+  if it appears on first start). Root-causing the first-start
+  race in `configmgr`/`langselect` under GCC 15 remains open.
+  Verified nevertheless: headless mode loads no Qt libraries
+  (gen plugin only, Qt stays out of the headless path).
+* Interactive checks in a running Writer:
+  typing with input method/dead keys, widget states
+  (hover/pressed/focused/disabled), Breeze dark readability
+  (launch with `QT_QPA_PLATFORMTHEME=kde`; without it the palette
+  falls back to light — the window border is the WM's, not ours),
+  file picker flows (open/save/password/export/insert-image with
+  preview+link/multi-select/overwrite/cancel/special filenames),
+  proxy values in Tools > Options > Internet (backend loads
+ proved, values not read back), clean exit via window close.
+* `valgrind`/ASan run over the native-widget copy path (valgrind
+  not installed), clipboard/DnD to a Qt app, multi-monitor,
+  fullscreen slideshow, and real Plasma 6 X11/Wayland (XWayland)
+  sessions (WSLg cannot prove these, plan section 4).
+* Packaging: `services.rdb` regeneration happens through the
+  packcomponents/packaging path, not module builds; a clean
+  full build + packaging was verified to contain all three KDE6
+  libraries and both service registrations.
