@@ -1643,7 +1643,7 @@ BitmapDeviceSharedPtr createRenderer(
     typename FormatTraits::raw_accessor_type const&              rRawAccessor,
     typename FormatTraits::accessor_selector::template wrap_accessor<
           typename FormatTraits::raw_accessor_type>::type const& rAccessor,
-    boost::shared_array< sal_uInt8 >                             pMem,
+    std::shared_ptr< sal_uInt8[] >                             pMem,
     const PaletteMemorySharedVector&                             pPal )
 
 #else
@@ -1656,7 +1656,7 @@ BitmapDeviceSharedPtr createRenderer(
     sal_uInt8*                                                   pFirstScanline,
     typename FormatTraits::raw_accessor_type const&              rRawAccessor,
     Accessor const&                                              rAccessor,
-    boost::shared_array< sal_uInt8 >                             pMem,
+    std::shared_ptr< sal_uInt8[] >                             pMem,
     const PaletteMemorySharedVector&                             pPal )
 
 #endif
@@ -1709,7 +1709,7 @@ BitmapDeviceSharedPtr createRenderer(
     sal_Int32                               nScanlineFormat,
     sal_Int32                               nScanlineStride,
     sal_uInt8*                              pFirstScanline,
-    boost::shared_array< sal_uInt8 >        pMem,
+    std::shared_ptr< sal_uInt8[] >        pMem,
     const PaletteMemorySharedVector&        pPal )
 {
     return createRenderer<FormatTraits,
@@ -1731,7 +1731,7 @@ BitmapDeviceSharedPtr createRenderer(
     sal_Int32                               nScanlineFormat,
     sal_Int32                               nScanlineStride,
     sal_uInt8*                              pFirstScanline,
-    boost::shared_array< sal_uInt8 >        pMem,
+    std::shared_ptr< sal_uInt8[] >        pMem,
     PaletteMemorySharedVector               pPal,
     int                                     nBitsPerPixel )
 {
@@ -1785,7 +1785,7 @@ namespace
 BitmapDeviceSharedPtr createBitmapDeviceImpl( const basegfx::B2IVector&        rSize,
                                               bool                             bTopDown,
                                               sal_Int32                        nScanlineFormat,
-                                              boost::shared_array< sal_uInt8 > pMem,
+                                              std::shared_ptr< sal_uInt8[] > pMem,
                                               PaletteMemorySharedVector        pPal,
                                               const basegfx::B2IRange*         pSubset )
 {
@@ -1965,7 +1965,7 @@ BitmapDeviceSharedPtr createBitmapDevice( const basegfx::B2IVector& rSize,
     return createBitmapDeviceImpl( rSize,
                                    bTopDown,
                                    nScanlineFormat,
-                                   boost::shared_array< sal_uInt8 >(),
+                                   std::shared_ptr< sal_uInt8[] >(),
                                    PaletteMemorySharedVector(),
                                    NULL );
 }
@@ -1978,7 +1978,7 @@ BitmapDeviceSharedPtr createBitmapDevice( const basegfx::B2IVector&        rSize
     return createBitmapDeviceImpl( rSize,
                                    bTopDown,
                                    nScanlineFormat,
-                                   boost::shared_array< sal_uInt8 >(),
+                                   std::shared_ptr< sal_uInt8[] >(),
                                    rPalette,
                                    NULL );
 }
@@ -2014,7 +2014,7 @@ BitmapDeviceSharedPtr cloneBitmapDevice( const basegfx::B2IVector&        rSize,
     return createBitmapDeviceImpl( rSize,
                                    rProto->isTopDown(),
                                    rProto->getScanlineFormat(),
-                                   boost::shared_array< sal_uInt8 >(),
+                                   std::shared_ptr< sal_uInt8[] >(),
                                    rProto->getPalette(),
                                    NULL );
 }

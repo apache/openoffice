@@ -29,8 +29,6 @@
 
 #include <memory>
 #include <memory>
-#include <boost/shared_array.hpp>
-#include <boost/enable_shared_from_this.hpp>
 #include <boost/noncopyable.hpp>
 #include <vector>
 
@@ -57,7 +55,7 @@ namespace basebmp
 // Temporary. Use like the tools color object
 class Color;
 typedef std::shared_ptr< class BitmapDevice >         BitmapDeviceSharedPtr;
-typedef boost::shared_array< sal_uInt8 >                RawMemorySharedArray;
+typedef std::shared_ptr< sal_uInt8[] >                  RawMemorySharedArray;
 typedef std::shared_ptr< const std::vector<Color> >   PaletteMemorySharedVector;
 
 struct ImplBitmapDevice;
