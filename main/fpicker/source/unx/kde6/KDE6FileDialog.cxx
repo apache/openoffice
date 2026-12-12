@@ -32,6 +32,7 @@
 #include <QDialogButtonBox>
 #include <QGridLayout>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMetaObject>
 #include <QPushButton>
 #include <QUrl>
@@ -39,6 +40,7 @@
 #include <QWidget>
 #include <QWindow>
 
+#include <KDirOperator>
 #include <KFileFilter>
 #include <KFileWidget>
 
