@@ -323,6 +323,11 @@ if (WITH_CATB_FONTS == YES)
     URL1 = https://software.sil.org/downloads/r/gentium/GentiumBasic_1102.zip
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
 
+if (WITH_CATB_FONTS==YES)
+    MD5 = cb4c6470f5b70b62995cd0626b483a13
+    name = gelasio-5.3.1.zip
+    URL1 = $(OOO_EXTRAS)$(MD5)-$(name)
+
 if (ENABLE_CATEGORY_B==YES && SYSTEM_HYPH!=YES)
     MD5 = 5ade6ae2a99bc1e9e57031ca88d36dad
     name = hyphen-2.8.8.tar.gz

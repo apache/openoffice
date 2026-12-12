@@ -130,7 +130,19 @@ STD_FONT_FILE( gid_File_Fnt_GentiumBasicBoldItalic, GenBasBI.ttf, Gentium Basic 
 STD_FONT_FILE( gid_File_Fnt_GentiumBookBasicRegular, GenBkBasR.ttf, Gentium Book Basic)
 STD_FONT_FILE( gid_File_Fnt_GentiumBookBasicBold, GenBkBasB.ttf, Gentium Book Basic Bold)
 STD_FONT_FILE( gid_File_Fnt_GentiumBookBasicItalic, GenBkBasI.ttf, Gentium Book Basic Bold)
-STD_FONT_FILE( gid_File_Fnt_GentiumBookBasicBoldItalic, GenBkBasBI.ttf, Gentium Book Basic Bold Italic)
+STD_FONT_FILE( gid_File_Fnt_GentiumBookBasicBoldItalic, GenBkBasBI.ttf, Gentium Book Basic Bold Italic) 
+
+
+// Gelasio fonts
+
+STD_FONT_FILE( gid_File_Fnt_Gelasio_Regular, Gelasio-Regular.ttf, Gelasio Regular)
+STD_FONT_FILE( gid_File_Fnt_Gelasio_Bold, Gelasio-Bold.ttf, Gelasio Bold)
+STD_FONT_FILE( gid_File_Fnt_Gelasio_Italic, Gelasio-Italic.ttf, Gelasio Italic)
+STD_FONT_FILE( gid_File_Fnt_Gelasio_BoldItalic, Gelasio-BoldItalic.ttf, Gelasio Bold Italic)
+STD_FONT_FILE( gid_File_Fnt_Gelasio_Medium, Gelasio-Medium.ttf, Gelasio Medium)
+STD_FONT_FILE( gid_File_Fnt_Gelasio_MediumItalic, Gelasio-MediumItalic.ttf, Gelasio Medium Italic)
+STD_FONT_FILE( gid_File_Fnt_Gelasio_SemiBold, Gelasio-SemiBold.ttf, Gelasio SemiBold)
+STD_FONT_FILE( gid_File_Fnt_Gelasio_SemiBoldItalic, Gelasio-SemiBoldItalic.ttf, Gelasio SemiBold Italic)
 
 #endif // WITH_CATB_FONTS
 
