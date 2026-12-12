@@ -573,7 +573,7 @@ sal_Unicode cNewLine(0x0a);
 
         mpImpl->CheckInvariants();
 
-        mpImpl->SetEditSource( pEditSource );
+        mpImpl->SetEditSource( std::move(pEditSource) );
 
         mpImpl->CheckInvariants();
 #else
