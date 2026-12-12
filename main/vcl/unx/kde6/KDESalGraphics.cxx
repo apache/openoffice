@@ -95,7 +95,8 @@ namespace
 }
 
 KDESalGraphics::KDESalGraphics() :
-    m_aPixmap(0), m_nPixmapWidth(0), m_nPixmapHeight(0)
+    m_aPixmap(0), m_nPixmapWidth(0), m_nPixmapHeight(0),
+    m_nPixmapScreen(-1), m_nPixmapDepth(0), m_pPixmapVisual(NULL)
 {
 }
 
@@ -218,12 +219,23 @@ sal_Bool KDESalGraphics::drawNativeControl(ControlType type, ControlPart part,
     const int nDepth = GetVisual().GetDepth();
     Display* pDisplay = GetXDisplay();
 
-    if (m_aPixmap && (m_nPixmapWidth != nWidth || m_nPixmapHeight != nHeight))
+    // Cache identity includes screen, depth and visual: a pixmap
+    // created for an incompatible screen/visual must never be
+    // reused (a KDESalGraphics is normally bound to one frame and
+    // screen for life, but do not rely on that implicitly).
+    const int nScreen = GetScreenNumber();
+    Visual* pVisual = GetVisual().GetVisual();
+    if (m_aPixmap && (m_nPixmapWidth != nWidth || m_nPixmapHeight != nHeight ||
+                      m_nPixmapScreen != nScreen || m_nPixmapDepth != nDepth ||
+                      m_pPixmapVisual != pVisual))
     {
         XFreePixmap(pDisplay, m_aPixmap);
         m_aPixmap = 0;
         m_nPixmapWidth = 0;
         m_nPixmapHeight = 0;
+        m_nPixmapScreen = -1;
+        m_nPixmapDepth = 0;
+        m_pPixmapVisual = NULL;
     }
     if (!m_aPixmap)
     {
@@ -233,6 +245,9 @@ sal_Bool KDESalGraphics::drawNativeControl(ControlType type, ControlPart part,
                                   static_cast<unsigned int>(nDepth));
         m_nPixmapWidth = nWidth;
         m_nPixmapHeight = nHeight;
+        m_nPixmapScreen = nScreen;
+        m_nPixmapDepth = nDepth;
+        m_pPixmapVisual = pVisual;
     }
 
     if (nDepth != 24 && nDepth != 32)
