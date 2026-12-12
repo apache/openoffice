@@ -455,6 +455,103 @@ and `sudo` requires an interactive password):
   not installed), clipboard/DnD to a Qt app, multi-monitor,
   fullscreen slideshow, and real Plasma 6 X11/Wayland (XWayland)
   sessions (WSLg cannot prove these, plan section 4).
+
+## Engineering audit (2026-12-11)
+
+Independent audit of the KDE6 implementation and the underlying
+modernization, per the stabilization plan. Findings are classified
+as confirmed bugs (fixed, separate commits), risks (documented,
+accepted for now), and unverified assumptions.
+
+### Confirmed bugs fixed
+
+* **1.1 XImage format/stride (commit `0a42e0652c`).** The
+  depth-24 path packed pixels into 3-byte rows. A readback harness
+  against the WSLg X server (widths 1/2/3/7/16/100, depths 24+32)
+  shows packed-24 corrupts every pixel from the second column on,
+  while 32bpp storage passes all 36 cases. `KDESalGraphics` now
+  always hands Xlib 32bpp ARGB data (the server applies the visual
+  masks for depth-24 pixmaps). Xvfb was unavailable; only WSLg
+  (XWayland, depth-24 default visual) was tested.
+* **1.2 KFileWidget acceptance (commit `3e1a40b5b3`).** The button
+  box and double-click were wired straight to `QDialog::accept`,
+  bypassing `KFileWidget::slotOk()` validation (including
+  overwrite confirmation). Now: accepted → `slotOk()`,
+  `KFileWidget::accepted` → `QDialog::accept`, double-click →
+  `slotOk()`. Cancel still rejects directly (no validation needed).
+* **1.3 Pixmap cache key (commit `bfbf968b5f`).** The scratch
+  pixmap cache compared only dimensions. It now also keys on
+  screen, depth and visual, invalidating on any mismatch.
+* **1.4 bitmapdevice aliasing (commit `8d005d24b5`).**
+  `getCompatibleBitmap/ClipMask/AlphaMask` returned
+  `boost::shared_ptr` with a no-op deleter over a `dynamic_cast`
+  of the caller's `std::shared_ptr<BitmapDevice>` — lifetime not
+  tied to the source (latent dangle) and type-inconsistent.
+  Converted to aliasing constructors
+  (`std::shared_ptr<Y>(bmp, ptr)`) with consistent `std::` types
+  at all call sites in the file. All uses were synchronous, so no
+  live bug was demonstrated; the fix removes the latent risk.
+
+### Risks accepted / documented
+
+* **Event loop (audit Phase 2, commit `fb4c4bbf2f`).** Model:
+  single-threaded Qt access on the VCL main thread; SolarMutex
+  held across `Yield()` with recursive re-entry from the modal
+  pump (guarded `OGuard` in `OnXActivity`);-blocking only in the
+  base `SalXLib` select. Measured idle impact of the pump is
+  zero (0 voluntary context switches / 0 CPU ticks in 10 s) —
+  the Qt timer cannot wake the VCL select, it only fires inside
+  running Qt loops. Interval reduced 1 ms → 10 ms anyway.
+  Residual risks accepted without redesign: a Qt event flood can
+  delay X handling within one `Yield` iteration; deeply nested
+  modal loops recurse the pump correspondingly.
+* **`RawMemorySharedArray` deferred.** Still
+  `boost::shared_array<sal_uInt8>` in the public basebmp header;
+  migrating it means auditing every array-deleter call site in
+  canvas/vcl (a mechanical `shared_ptr<T>(new T[N])` replacement
+  would be UB). Tracked as follow-up, not a silent gap.
+* **Dynamic exception specifications removed** (sbamultiplex
+  macro, sc VBA classes): strictly widening — unexpected
+  exceptions now propagate to UNO boundaries instead of
+  terminating; no `noexcept` context depended on the old specs.
+* **STLport removal complete for supported platforms.** Remaining
+  `stlport` strings are dead/external: hunspell SunPRO flags,
+  graphite patch files, a comment in `RepositoryExternal.mk`, and
+  the legacy `--without-stlport` shim in `configure.cmd`.
+* **Modernization sampling:** no C++17-only constructs
+  (`std::optional`, `string_view`, `clamp`, `apply`, `if constexpr`)
+  in the shared trunk..compilers-101 diff; Windows remains
+  `-std:c++14` untouched, and all KDE6 code lives in `unx/`
+  translation units never built on Windows. Lambda captures in
+  sampled conversions are synchronous predicates/callbacks only;
+  the compiler-visible capture bugs were fixed in the baseline
+  commits referenced per phase above.
+
+### Unverified assumptions
+
+* Real Plasma 6 `kdeglobals` group/key names (no sample on this
+  system; KDE4-era keys behind `hasKey()` guards).
+* Dark scheme persistence needs `QT_QPA_PLATFORMTHEME=kde` in the
+  launch environment; plain relaunches fall back to light. The
+  window border is the WM's decoration, not VCL's.
+* Headless first-start central-configuration dialog race
+  (Phase 0 section) — still open; GUI sessions work interactively.
+* Runtime matrix (typing/IM/dead keys, picker flows, proxy
+  readback in options, clipboard/DnD, multi-monitor, fullscreen,
+  real Plasma X11/Wayland): needs interactive verification;
+  a Writer window with the current libs is left open on the
+  WSLg display for this. `valgrind` unavailable (no sudo).
+
+### Integration recommendation
+
+Not yet ready to propose: the Linux/GCC build + packaging
+evidence is complete and the four priority correctness items are
+fixed with tests, but the interactive runtime matrix, a FreeBSD
+build check, a Windows-configuration build check (shared-code
+changes only), and the ASF Qt6/KF6 licensing review (plan Phase
+1/5) remain outstanding. `compilers-101` itself now builds clean
+(156 modules) after cherry-picking the baseline fixes, so the
+modernization series can be reviewed independently of KDE6.
 * Packaging: `services.rdb` regeneration happens through the
   packcomponents/packaging path, not module builds; a clean
   full build + packaging was verified to contain all three KDE6
