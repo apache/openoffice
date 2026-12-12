@@ -36,6 +36,9 @@ class KDESalGraphics : public X11SalGraphics
     Pixmap m_aPixmap;
     int    m_nPixmapWidth;
     int    m_nPixmapHeight;
+    int    m_nPixmapScreen;
+    int    m_nPixmapDepth;
+    Visual* m_pPixmapVisual;
 
 public:
     KDESalGraphics();
