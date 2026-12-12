@@ -235,54 +235,28 @@ sal_Bool KDESalGraphics::drawNativeControl(ControlType type, ControlPart part,
         m_nPixmapHeight = nHeight;
     }
 
-    unsigned char* pImageData = aResult.mpPixels;
-    unsigned char* pConverted = NULL;
-    int nBitsPerPixel = 32;
-    int nBytesPerLine = nWidth * 4;
-
-    if (nDepth == 24)
-    {
-        // Strip the (premultiplied) alpha channel: 32bpp ARGB ->
-        // packed 24bpp BGR rows.
-        const int nConvStride = ((nWidth * 3 + 3) / 4) * 4;
-        pConverted = static_cast<unsigned char*>(
-            malloc(static_cast<size_t>(nConvStride) * static_cast<size_t>(nHeight)));
-        if (!pConverted)
-        {
-            kde6render::FreePixels(aResult.mpPixels);
-            return false;
-        }
-        for (int y = 0; y < nHeight; ++y)
-        {
-            const unsigned char* pSrc =
-                aResult.mpPixels + static_cast<size_t>(y) * nWidth * 4;
-            unsigned char* pDst = pConverted + static_cast<size_t>(y) * nConvStride;
-            for (int x = 0; x < nWidth; ++x)
-            {
-                pDst[x * 3 + 0] = pSrc[x * 4 + 0]; // B
-                pDst[x * 3 + 1] = pSrc[x * 4 + 1]; // G
-                pDst[x * 3 + 2] = pSrc[x * 4 + 2]; // R
-            }
-        }
-        pImageData = pConverted;
-        nBitsPerPixel = 24;
-        nBytesPerLine = nConvStride;
-    }
-    else if (nDepth != 32)
+    if (nDepth != 24 && nDepth != 32)
     {
         kde6render::FreePixels(aResult.mpPixels);
         return false;
     }
 
+    // Always hand Xlib 32 bits per pixel of data, also for depth-24
+    // pixmaps: XCreateImage/XPutImage accept 32bpp image data for a
+    // depth-24 drawable (the server applies the visual masks), and
+    // empirically a packed 24bpp layout corrupts every pixel after
+    // the first scanline position (see the XImage format audit in
+    // README_KDE6.md). The buffer is tightly packed ARGB32
+    // premultiplied (4 bytes per pixel, no stride padding), which
+    // matches the LSBFirst XImage byte order used below.
     XImage* pImage = XCreateImage(pDisplay, GetVisual().GetVisual(),
                                   static_cast<unsigned int>(nDepth), ZPixmap, 0,
-                                  reinterpret_cast<char*>(pImageData),
+                                  reinterpret_cast<char*>(aResult.mpPixels),
                                   static_cast<unsigned int>(nWidth),
                                   static_cast<unsigned int>(nHeight),
-                                  32, nBytesPerLine);
+                                  32, nWidth * 4);
     if (!pImage)
     {
-        free(pConverted);
         kde6render::FreePixels(aResult.mpPixels);
         return false;
     }
@@ -292,10 +266,9 @@ sal_Bool KDESalGraphics::drawNativeControl(ControlType type, ControlPart part,
               static_cast<unsigned int>(nWidth),
               static_cast<unsigned int>(nHeight));
 
-    // The pixel buffers are ours; keep XDestroyImage from freeing them.
+    // The pixel buffer is ours; keep XDestroyImage from freeing it.
     pImage->data = NULL;
     XDestroyImage(pImage);
-    free(pConverted);
     kde6render::FreePixels(aResult.mpPixels);
 
     // For CTRL_FRAME, draw just the border (see KDE4 plugin,
