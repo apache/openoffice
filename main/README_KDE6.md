@@ -538,9 +538,14 @@ accepted for now), and unverified assumptions.
   (Phase 0 section) — still open; GUI sessions work interactively.
 * Runtime matrix (typing/IM/dead keys, picker flows, proxy
   readback in options, clipboard/DnD, multi-monitor, fullscreen,
-  real Plasma X11/Wayland): needs interactive verification;
-  a Writer window with the current libs is left open on the
-  WSLg display for this. `valgrind` unavailable (no sudo).
+  real Plasma X11/Wayland): needs interactive verification in a
+  real Plasma session (WSLg synthetic-input limits make automated
+  typing/click tests here unreliable — synthetic X11 key events do
+  not reach VCL edit controls through XWayland in this
+  environment, with either plugin; physical input works, as
+  confirmed by completing the first-start wizard interactively,
+  and the dark scheme renders readable light-on-dark in dialogs).
+  `valgrind` unavailable (no sudo).
 
 ### Integration recommendation
 
@@ -556,3 +561,59 @@ modernization series can be reviewed independently of KDE6.
   packcomponents/packaging path, not module builds; a clean
   full build + packaging was verified to contain all three KDE6
   libraries and both service registrations.
+
+## Real-KDE verification checklist
+
+WSLg cannot prove input, palette, or window-management behavior
+of this port. Run in a real Plasma 6 session (X11 preferred;
+Wayland+XWayland second) after a build configured with
+`--enable-kde6` (see Phase 1 for packages):
+
+```bash
+QT_QPA_PLATFORMTHEME=kde SAL_USE_VCLPLUGIN=kde6 soffice --writer
+# auto-detect path: unset SAL_USE_VCLPLUGIN inside Plasma
+# (KDE_SESSION_VERSION=6 is set by the session)
+```
+
+Record pass/fail per item (with environment: Plasma version,
+X11/Wayland, session type):
+
+1. Window create/resize/minimize/maximize; exposure repaint
+   (click through, occlude/ uncover, resize while document open).
+2. Menus, toolbars, dialogs: Breeze-styled controls in light and
+   dark schemes; screenshot each CTRL type in normal/hover/
+   pressed/focused/disabled states; no black/clipped/garbled
+   regions (compare `SAL_USE_VCLPLUGIN=gen`).
+3. Typing incl. dead keys (e.g. `´e`, `¨u`) and an input method
+   (e.g. IBus/Fcitx5 with a CJK layout): text enters documents
+   and dialog fields; composition/preedit renders sanely.
+4. Clipboard copy/paste and drag-and-drop to/from a Qt app
+   (e.g. Kate/Dolphin).
+5. Right-to-left layout (Arabic/Hebrew UI language): mirrored
+   toolbars/dialogs, no mirrored-text bugs.
+6. Non-ASCII filenames/content through the KDE6 file picker.
+7. File picker flows: open existing, save new, save with password
+   (password checkbox + prompt), export selection, insert image
+   with preview + link checkbox, multi-select, overwrite
+   confirmation on existing file, Cancel (dialog closes, no
+   file change), invalid selection (OK must not accept:
+   e.g. empty filename in save mode, directory in open mode),
+   double-click file opens, document window repaints while
+   picker is modal.
+8. Desktop settings: set a manual proxy in System Settings >
+   Network (writes `kioslaverc`), restart, verify it appears in
+   Tools > Options > Internet; switch scheme light↔dark and
+   UI font, restart, verify AOO follows; check Calc headers/
+   menus/tooltips readable in dark.
+9. High-DPI: 150–200% display scaling — Qt/VCL metrics agreement
+   (no mismatched widget sizes or clipped text).
+10. Multi-monitor: drag window across monitors (different DPI
+    per screen if available); fullscreen slideshow
+    (F5) across the primary screen.
+11. Headless must not init Qt: `soffice --headless
+    --convert-to pdf test.odt` in an environment without DISPLAY
+    completes without Qt libraries loaded (check with
+    `grep Qt6 /proc/<pid>/maps` during conversion if desired).
+12. `valgrind --tool=memcheck` (or ASan build) over a session
+    that opens/closes the picker and paints native controls —
+    watch for the XImage/pixmap paths in `KDESalGraphics`.
