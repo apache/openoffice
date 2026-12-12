@@ -265,6 +265,10 @@ my_components += component/ucb/source/ucp/gvfs/ucpgvfs
 my_components += kdebe1
 .END
 
+.IF "$(ENABLE_KDE6)" != ""
+my_components += kde6be1
+.END
+
 .IF "$(ENABLE_OPENGL)" == "TRUE"
 my_components += component/slideshow/source/engine/OGLTrans/ogltrans
 .END
