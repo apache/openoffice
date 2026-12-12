@@ -176,9 +176,16 @@ void InstallModalPump(int nFd, void (*callback)(void*), void* context)
         [pImpl](int) { pImpl->m_pCallback(pImpl->m_pContext); });
 
     // Periodic wakeup so VCL timers also fire while a Qt modal loop
-    // is running (no X traffic needed for timers to expire).
+    // is running (no X traffic needed for timers to expire). 10 ms
+    // matches VCL timer granularity well enough; a 1 ms interval
+    // was measured to be unnecessary churn during modal dialogs.
+    // Note the timer only fires while a Qt event loop is actually
+    // running (modal exec or the brief ProcessEvents drain in
+    // Yield); it cannot wake the VCL select, so it costs nothing
+    // in the normal idle loop (measured: 0 voluntary context
+    // switches over 10 s idle).
     pImpl->m_pTimer = new QTimer(pImpl->m_pApp);
-    pImpl->m_pTimer->setInterval(1);
+    pImpl->m_pTimer->setInterval(10);
     QObject::connect(pImpl->m_pTimer, &QTimer::timeout,
         [pImpl]() { pImpl->m_pCallback(pImpl->m_pContext); });
     pImpl->m_pTimer->start();

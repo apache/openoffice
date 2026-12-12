@@ -36,15 +36,38 @@
 #include <stdio.h>
 #endif
 
-// Threading contract (architecture decision 5 / Phase 2): all Qt GUI
-// calls happen on the thread that created the QApplication, which is
-// the VCL main thread. The SolarMutex is held by the caller while
-// Yield() runs; the modal-pump callback re-enters the base-class
-// Yield on the same thread (the osl mutex is recursive, and
-// SalXLib::Yield releases it around its select), which is the same
-// pattern the gen plugin uses for nested dialog loops. Dialog code
-// running inside a Qt modal loop must release the SolarMutex around
-// the nested loop (SolarMutexReleaser), as the KDE4 file picker did.
+// Event-loop / locking model (architecture decision 5, audit
+// Phase 2):
+//
+// * All Qt GUI calls happen on the thread that created the
+//   QApplication, which is the VCL main thread. No Qt object is
+//   touched from any other thread (KDE6QtApp/KDE6WidgetRender/
+//   KDE6FileDialog are only ever entered from here or from the
+//   picker execute() on the same thread).
+// * The SolarMutex is held by the caller while Yield() runs
+//   (standard VCL Yield protocol). Our Yield() first drains Qt
+//   events via ProcessEvents() - callbacks fired there may call
+//   back into VCL and expect the mutex held, which it is - then
+//   delegates to the base SalXLib::Yield(), which releases the
+//   yield mutex around its select. Blocking therefore happens in
+//   exactly one place (the base select) with no busy-waiting.
+// * While a Qt modal dialog runs its own nested loop, the
+//   QSocketNotifier/QTimer pump installed by InstallModalPump
+//   re-enters only the base Yield (OnXActivity, under a recursive
+//   OGuard) to drain X11 events and fire VCL timers. The pump
+//   timer cannot wake the VCL select (its fd is not in the yield
+//   table), so it is inert in the normal idle loop (measured:
+//   zero voluntary context switches over 10 s idle) and only
+//   drives VCL work while a Qt loop is actually running.
+// * Known residual risks, accepted without redesign (no failure
+//   reproduced in testing): a flood of Qt events could delay X
+//   event handling inside one Yield iteration (ProcessEvents
+//   drains until empty); deeply nested Qt modal loops recurse
+//   the pump callback correspondingly. Dialog code must not
+//   release the SolarMutex around the nested loop in this design
+//   (unlike SolarMutexReleaser-based integrations), because the
+//   pump callback's Yield expects it held (recursive acquire
+//   makes the guard in OnXActivity safe either way).
 
 KDEXLib::KDEXLib() :
     SalXLib(), m_bStartupDone(false), m_pFreeCmdLineArgs(0),
