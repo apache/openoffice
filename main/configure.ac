@@ -7339,7 +7339,15 @@ if test "$ENABLE_KDE6" = "TRUE" ; then
    dnl KF6 generally provides no .pc files (except a few modules), so
    dnl locate headers and libraries directly and verify with a real
    dnl C++17 compile-and-link test below.
-   KF6INC="${KF6INC:-/usr/include/KF6}"
+   if test -z "$KF6INC" ; then
+      if test -r /usr/include/KF6/KConfigCore/KConfig ; then
+         KF6INC=/usr/include/KF6
+      elif test -r /usr/local/include/KF6/KConfigCore/KConfig ; then
+         KF6INC=/usr/local/include/KF6
+      else
+         KF6INC=/usr/include/KF6
+      fi
+   fi
    AC_MSG_CHECKING([for KF6 headers])
    if test ! -r "$KF6INC/KConfigCore/KConfig" ; then
       AC_MSG_ERROR([KF6 headers not found under $KF6INC. Please install the KF6 development packages (libkf6coreaddons-dev libkf6config-dev libkf6kio-dev libkf6windowsystem-dev) or specify their location by exporting KF6INC before running "configure".])
