@@ -230,12 +230,22 @@ bool ExecuteDialog(const DialogRequest& rRequest, DialogResult& rResult)
     QDialogButtonBox* pButtons = new QDialogButtonBox(
         QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &aDialog);
     pMainLayout->addWidget(pButtons);
+    // Acceptance must go through KFileWidget::slotOk(), which
+    // validates the selection (and asks for overwrite confirmation
+    // in Saving mode) and only then emits accepted() - possibly
+    // asynchronously. Connecting the button box directly to
+    // QDialog::accept would bypass that validation. Double-clicking
+    // a file likewise goes through slotOk(); directory
+    // double-clicks navigate inside the widget and never reach here.
+    // Cancelling needs no validation, so it rejects directly.
     QObject::connect(pButtons, &QDialogButtonBox::accepted,
+                     pFileWidget, &KFileWidget::slotOk);
+    QObject::connect(pFileWidget, &KFileWidget::accepted,
                      &aDialog, &QDialog::accept);
     QObject::connect(pButtons, &QDialogButtonBox::rejected,
                      &aDialog, &QDialog::reject);
     QObject::connect(pFileWidget, &KFileWidget::fileSelected,
-                     &aDialog, &QDialog::accept);
+                     pFileWidget, &KFileWidget::slotOk);
 
     // Listener notifications (selection / directory / control state).
     // KFileWidget has no directoryChanged signal; derive it from
