@@ -620,6 +620,7 @@ void Calendar_gregorian::setValue()
             sal_Int32 nZone2 = ucal_get(body, UCAL_ZONE_OFFSET, &status);
             if ( !U_SUCCESS(status) )
                 nZone2 = nZone1;
+            status = U_ZERO_ERROR;
             sal_Int32 nDST2 = ucal_get(body, UCAL_DST_OFFSET, &status);
             if ( !U_SUCCESS(status) )
                 nDST2 = nDST1;
