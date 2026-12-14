@@ -213,6 +213,12 @@ if (SYSTEM_EXPAT != YES)
     URL1 = https://github.com/libexpat/libexpat/releases/download/R_2_8_1/$(name)
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
 
+if (GUIBASE == unx)
+    MD5 = d1db673e83e8b7e31f87e743b5eaa3eb
+    name = harfbuzz-15.2.0.tar.xz
+    URL1 = https://github.com/harfbuzz/harfbuzz/releases/download/15.2.0/$(name)
+    URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
+
 if (SYSTEM_CURL != YES && GUI != WNT)
     MD5 = d45ab886d8224c77c91d7161ddc179c1
     name = curl-8.23.0.tar.gz

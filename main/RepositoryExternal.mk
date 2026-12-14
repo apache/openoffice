@@ -324,6 +324,20 @@ endef
 endif # SYSTEM_GRAPHITE
 
 
+ifeq ($(GUIBASE),unx)
+
+$(eval $(call gb_Helper_register_static_libraries,PLAINLIBS, \
+	ooharfbuzz \
+))
+define gb_LinkTarget__use_harfbuzz
+$(call gb_LinkTarget_add_linked_static_libs,$(1),\
+	ooharfbuzz \
+)
+endef
+
+endif # GUIBASE unx
+
+
 ifeq ($(SYSTEM_ICU),YES)
 
 define gb_LinkTarget__use_icudata

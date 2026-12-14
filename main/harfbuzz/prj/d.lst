@@ -1,0 +1,3 @@
+mkdir: %_DEST%\inc%_EXT%\external\harfbuzz
+..\%__SRC%\misc\build\harfbuzz-15.2.0\src\hb*.h %_DEST%\inc%_EXT%\external\harfbuzz\hb*.h
+..\%__SRC%\lib\libooharfbuzz.a %_DEST%\lib%_EXT%\libooharfbuzz.a
