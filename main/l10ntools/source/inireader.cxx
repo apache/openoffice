@@ -22,8 +22,6 @@
 #define U_SHOW_CPLUSPLUS_API 0
 #define U_SHOW_CPLUSPLUS_HEADER_API 0
 #include <unicode/uregex.h>
-//#include <unicode/unistr.h>
-
 #include <cstdlib>
 #include <string>
 #include <fstream>
@@ -89,7 +87,7 @@ bool INIreader::is_section( string& line , string& section_str )
 {
     // Error in regex ?
     check_status( section_status );
-    ::rtl::OUString target = ::rtl::OUString::createFromAscii( line.c_str() );
+    ::rtl::OUString target( line.c_str() , line.length() , RTL_TEXTENCODING_ISO_8859_1 );
 
     uregex_setText( section_match, (UChar*) target.getStr(), target.getLength(), &section_status );
     check_status( section_status );
@@ -98,14 +96,7 @@ bool INIreader::is_section( string& line , string& section_str )
     {
         check_status( section_status );
 
-        ::std::vector<UChar> group( 1024 );
-        int32_t size = uregex_group( section_match, 1, group.data(), group.capacity(), &section_status );
-        if (group.capacity() < size) {
-            group.reserve( size );
-            size = uregex_group( section_match, 1, group.data(), group.capacity(), &section_status );
-        }
-        check_status( section_status );
-        toStlString( group , section_str );
+        section_str = getGroup( section_match , 1 , line , section_status );
 
         return true;
     }
@@ -116,7 +107,7 @@ bool INIreader::is_parameter( string& line , string& parameter_key , string& par
 {
     // Error in regex ?
     check_status( parameter_status );
-    ::rtl::OUString target = ::rtl::OUString::createFromAscii( line.c_str() );
+    ::rtl::OUString target( line.c_str() , line.length() , RTL_TEXTENCODING_ISO_8859_1 );
 
     uregex_setText(parameter_match, (const UChar*)target.getStr(), target.getLength(), &parameter_status);
     check_status( parameter_status );
@@ -125,22 +116,8 @@ bool INIreader::is_parameter( string& line , string& parameter_key , string& par
     {
         check_status( parameter_status );
 
-        ::std::vector<UChar> group(1024);
-        int32_t size = uregex_group(parameter_match, 1 , group.data(), group.capacity(), &parameter_status);
-        if (group.capacity() < size) {
-            group.reserve(size);
-            uregex_group(parameter_match, 1 , group.data(), group.capacity(), &parameter_status);
-        }
-        check_status( parameter_status );
-        toStlString( group , parameter_key );
-
-        size = uregex_group(parameter_match, 2 , group.data(), group.capacity(), &parameter_status);
-        if (group.capacity() < size) {
-            group.reserve(size);
-            size = uregex_group(parameter_match, 2 , group.data(), group.capacity(), &parameter_status);
-        }
-        check_status( parameter_status );
-        toStlString( group , parameter_value );
+        parameter_key   = getGroup( parameter_match , 1 , line , parameter_status );
+        parameter_value = getGroup( parameter_match , 2 , line , parameter_status );
 
         return true;
     }
@@ -156,11 +133,13 @@ void INIreader::check_status( UErrorCode status )
     }
 }
 
-void INIreader::toStlString( const ::std::vector<UChar>& str , string& stl_str )
+// "line" is what "match" was run on, with one UTF-16 unit for each byte
+string INIreader::getGroup( URegularExpression* match , int32_t group , const string& line , UErrorCode& status )
 {
-    // convert to string
-    ::rtl::OUString ouString( (sal_Unicode*) str.data(), str.capacity() );
-    stl_str = string( ::rtl::OUStringToOString( ouString, RTL_TEXTENCODING_ASCII_US ).getStr() );
+    int32_t start = uregex_start( match , group , &status );
+    int32_t end   = uregex_end( match , group , &status );
+    check_status( status );
+    return line.substr( start , end - start );
 }
 
 void INIreader::trim( string& str )
