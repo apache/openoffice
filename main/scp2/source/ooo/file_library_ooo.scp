@@ -790,17 +790,6 @@ File gid_File_Lib_Icui18n
     Styles = (PACKED);
 End
 
-File gid_File_Lib_Icule
-    TXT_FILE_BODY;
-  #ifdef UNX
-    Name = STRING(CONCAT7(libicule,UNXSUFFIX,.,ICU_MAJOR,ICU_MINOR,.,ICU_MICRO));
-  #else
-    Name = STRING(CONCAT4(icule,ICU_MAJOR,ICU_MINOR,.dll));
-  #endif
-    Dir = SCP2_OOO_BIN_DIR;
-    Styles = (PACKED);
-End
-
 File gid_File_Lib_Icuuc
     TXT_FILE_BODY;
   #ifdef UNX

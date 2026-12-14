@@ -1,8 +1,6 @@
 mkdir: %_DEST%\inc%_EXT%\icu
 mkdir: %_DEST%\inc%_EXT%\external\icu
-mkdir: %_DEST%\inc%_EXT%\external\layout
 mkdir: %_DEST%\inc%_EXT%\external\unicode
-..\%__SRC%\misc\build\icu\source\layout\*.h %_DEST%\inc%_EXT%\external\layout\*.h
 ..\%__SRC%\misc\build\icu\source\common\unicode\*.h %_DEST%\inc%_EXT%\external\unicode\*.h
 ..\%__SRC%\misc\build\icu\source\i18n\unicode\*.h %_DEST%\inc%_EXT%\external\unicode\*.h
 
@@ -11,7 +9,6 @@ mkdir: %_DEST%\inc%_EXT%\external\unicode
 
 ..\%__SRC%\bin\icudt42.dll %_DEST%\bin%_EXT%\icudt42.dll
 ..\%__SRC%\bin\icuin42.dll %_DEST%\bin%_EXT%\icuin42.dll
-..\%__SRC%\bin\icule42.dll %_DEST%\bin%_EXT%\icule42.dll
 ..\%__SRC%\bin\icutu42.dll %_DEST%\bin%_EXT%\icutu42.dll
 ..\%__SRC%\bin\icuuc42.dll %_DEST%\bin%_EXT%\icuuc42.dll
 
@@ -24,13 +21,11 @@ mkdir: %_DEST%\inc%_EXT%\external\unicode
 
 ..\%__SRC%\lib\libicudata.*.*.*     %_DEST%\lib%_EXT%\
 ..\%__SRC%\lib\libicui18n.*.*.*     %_DEST%\lib%_EXT%\
-..\%__SRC%\lib\libicule.*.*.*       %_DEST%\lib%_EXT%\
 ..\%__SRC%\lib\libicuuc.*.*.*       %_DEST%\lib%_EXT%\
 ..\%__SRC%\lib\libicutu.*.*.*       %_DEST%\lib%_EXT%\
 ..\icuversion.mk %_DEST%\inc%_EXT%\icuversion.mk
 
 linklib: libicudata.*.*.*
 linklib: libicui18n.*.*.*
-linklib: libicule.*.*.*
 linklib: libicuuc.*.*.*
 linklib: libicutu.*.*.*
