@@ -5673,6 +5673,13 @@ AC_SUBST(SYSTEM_GRAPHITE)
 AC_SUBST(GRAPHITE_LIBS)
 AC_SUBST(GRAPHITE_CFLAGS)
 
+dnl ===================================================================
+dnl HarfBuzz, for text layout on X11
+dnl ===================================================================
+if test "$_os" != "WINNT" -a "$_os" != "Darwin" -a "$_os" != "OS2"; then
+    BUILD_TYPE="$BUILD_TYPE HARFBUZZ"
+fi
+
 
 dnl ===================================================================
 dnl Checks for libraries.
