@@ -291,6 +291,10 @@ namespace xforms
             ::rtl::OUString sPattern;
             OSL_VERIFY( _rNewValue >>= sPattern );
 
+            // an empty pattern means no restriction, but uregex_open rejects it
+            if ( !sPattern.getLength() )
+                return true;
+
             UErrorCode nMatchStatus = U_ZERO_ERROR;
             // UChar != sal_Unicode in MinGW
             URegularExpression *aMatcher = uregex_open( reinterpret_cast<const UChar *>(sPattern.getStr()), sPattern.getLength(), 0, NULL, &nMatchStatus );
