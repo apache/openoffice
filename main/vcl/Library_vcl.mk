@@ -95,6 +95,9 @@ ifeq ($(GUIBASE),unx)
 $(eval $(call gb_Library_add_linked_libs,vcl,\
 	freetype \
 ))
+$(call gb_Library_use_externals,vcl,\
+	harfbuzz \
+)
 endif
 
 ifeq ($(GUIBASE),os2)
