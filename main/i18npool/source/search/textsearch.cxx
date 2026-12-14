@@ -38,6 +38,7 @@
 #include <com/sun/star/registry/XRegistryKey.hpp>
 #include <cppuhelper/factory.hxx>
 #include <cppuhelper/weak.hxx>
+#include <vector>
 
 #ifdef _MSC_VER
 // get rid of that dumb compiler warning
@@ -716,6 +717,33 @@ SearchResult TextSearch::NSrchBkwrd( const OUString& searchStr, sal_Int32 startP
     return aRet;
 }
 
+#ifndef DISABLE_WORDBOUND_EMULATION
+static OUString lcl_regexReplaceAll( const OUString& rText, const sal_Char* pPattern,
+                                     const sal_Char* pReplacement, UErrorCode& rErr)
+{
+	// ICU 4.2 reports an error for an empty text
+	if( rText.isEmpty())
+		return rText;
+
+	const OUString aReplacement = OUString::createFromAscii( pReplacement);
+	URegularExpression* pMatcher = uregex_openC( pPattern, 0, NULL, &rErr);
+	uregex_setText( pMatcher, (const UChar*)rText.getStr(), rText.getLength(), &rErr);
+	const int32_t nLen = uregex_replaceAll( pMatcher, (const UChar*)aReplacement.getStr(),
+		aReplacement.getLength(), NULL, 0, &rErr);
+	OUString aResult;
+	if( rErr == U_BUFFER_OVERFLOW_ERROR)
+	{
+		rErr = U_ZERO_ERROR;
+		::std::vector< UChar > aBuf( nLen + 1);
+		uregex_replaceAll( pMatcher, (const UChar*)aReplacement.getStr(),
+			aReplacement.getLength(), &aBuf[0], nLen + 1, &rErr);
+		aResult = OUString( (const sal_Unicode*)&aBuf[0], nLen);
+	}
+	uregex_close( pMatcher);
+	return aResult;
+}
+#endif
+
 void TextSearch::RESrchPrepare( const ::com::sun::star::util::SearchOptions& rOptions)
 {
 	// select the transliterated pattern string
@@ -737,34 +765,18 @@ void TextSearch::RESrchPrepare( const ::com::sun::star::util::SearchOptions& rOp
 		nIcuSearchFlags |= UREGEX_CASE_INSENSITIVE;
 	UErrorCode nIcuErr = U_ZERO_ERROR;
 	// assumption: transliteration didn't mangle regexp control chars
+	OUString aPatternStr( rPatternStr);
 #ifndef DISABLE_WORDBOUND_EMULATION
 	// for convenience specific syntax elements of the old regex engine are emulated
 	// - by replacing \< with "word-break followed by a look-ahead word-char"
-	static const ::rtl::OUString aChevronPatternB = ::rtl::OUString::createFromAscii( "\\\\<" );
-	static const ::rtl::OUString aChevronReplaceB = ::rtl::OUString::createFromAscii( "\\\\b(?=\\\\w)" );
-    URegularExpression *aChevronMatcherB = uregex_open( (const UChar*)aChevronPatternB.getStr(), -1, 0, NULL, &nIcuErr);
-    uregex_setText(aChevronMatcherB, (const UChar*)rPatternStr.getStr(), -1, &nIcuErr);
-    ::std::vector<sal_uInt16> replacedTextB(rPatternStr.getLength() * 2);
-    int32_t realSize = uregex_replaceAll(aChevronMatcherB, (const UChar*)aChevronReplaceB.getStr(), -1, (UChar*)replacedTextB.data(), replacedTextB.capacity(), &nIcuErr);
-    if (realSize > replacedTextB.capacity()) {
-        replacedTextB.reserve(realSize);
-        realSize = uregex_replaceAll(aChevronMatcherB, (const UChar*)aChevronReplaceB.getStr(), -1, (UChar*)replacedTextB.data(), replacedTextB.capacity(), &nIcuErr);
-    }
-	uregex_close(aChevronMatcherB);
+	aPatternStr = lcl_regexReplaceAll( aPatternStr, "\\\\<", "\\\\b(?=\\\\w)", nIcuErr);
 	// - by replacing \> with "look-behind word-char followed by a word-break"
-	static const ::rtl::OUString aChevronPatternE = ::rtl::OUString::createFromAscii( "\\\\>" );
-	static const ::rtl::OUString aChevronReplaceE = ::rtl::OUString::createFromAscii( "(?<=\\\\w)\\\\b" );
-    URegularExpression *aChevronMatcherE = uregex_open( (const UChar*)aChevronPatternE.getStr(), -1, 0, NULL, &nIcuErr);
-	uregex_setText(aChevronMatcherE, (const UChar*)replacedTextB.data(), -1, &nIcuErr);
-    ::std::vector<sal_uInt16> replacedTextE(replacedTextB.capacity() * 2);
-    realSize = uregex_replaceAll(aChevronMatcherE, (const UChar*)aChevronReplaceE.getStr(), -1, (UChar*)replacedTextE.data(), replacedTextE.capacity(), &nIcuErr);
-    if (realSize > replacedTextE.capacity()) {
-        replacedTextE.reserve(realSize);
-        realSize = uregex_replaceAll(aChevronMatcherE, (const UChar*)aChevronReplaceE.getStr(), -1, (UChar*)replacedTextE.data(), replacedTextE.capacity(), &nIcuErr);
-    }
-	uregex_close(aChevronMatcherE);
+	aPatternStr = lcl_regexReplaceAll( aPatternStr, "\\\\>", "(?<=\\\\w)\\\\b", nIcuErr);
 #endif
-	pRegex = uregex_open( (const UChar*)replacedTextE.data(), -1, nIcuSearchFlags, NULL, &nIcuErr);
+	// uregex_open() refuses an empty pattern
+	if( aPatternStr.isEmpty())
+		aPatternStr = OUString::createFromAscii( "(?:)");
+	pRegex = uregex_open( (const UChar*)aPatternStr.getStr(), aPatternStr.getLength(), nIcuSearchFlags, NULL, &nIcuErr);
 	if( nIcuErr)
 		{ uregex_close(pRegex); pRegex = NULL;}
 }
@@ -784,8 +796,7 @@ SearchResult TextSearch::RESrchFrwrd( const OUString& searchStr,
 
 	// use the ICU RegexMatcher to find the matches
 	UErrorCode nIcuErr = U_ZERO_ERROR;
-	const ::rtl::OUString aSearchTargetStr = searchStr.copy(0, endPos);
-	uregex_setText(pRegex, (const UChar*)aSearchTargetStr.getStr(), -1, &nIcuErr);
+	uregex_setText(pRegex, (const UChar*)searchStr.getStr(), endPos, &nIcuErr);
 	// search until there is a valid match
 	for(;;)
 	{
@@ -833,8 +844,7 @@ SearchResult TextSearch::RESrchBkwrd( const OUString& searchStr,
 	// TODO: use ICU's backward searching once it becomes available
 	//       as its replacement using forward search is not as good as the real thing
 	UErrorCode nIcuErr = U_ZERO_ERROR;
-	const ::rtl::OUString aSearchTargetStr = searchStr.copy(0, startPos);
-	uregex_setText(pRegex, (const UChar*)aSearchTargetStr.getStr(), -1, &nIcuErr);
+	uregex_setText(pRegex, (const UChar*)searchStr.getStr(), startPos, &nIcuErr);
 	if( !uregex_find(pRegex, endPos, &nIcuErr))
 		return aRet;
 
