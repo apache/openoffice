@@ -21,7 +21,6 @@
 
 #include <string>
 #include <unordered_map>
-#include <vector>
 
 #define U_SHOW_CPLUSPLUS_API 0
 #define U_SHOW_CPLUSPLUS_HEADER_API 0
@@ -72,7 +71,7 @@ class INIreader
         bool is_section( string& line , string& section_str );
         bool is_parameter( string& line , string& parameter_key , string& parameter_value );
         inline void check_status( UErrorCode status );
-        inline void toStlString ( const ::std::vector<UChar>& str, string& stl_str );
+        string getGroup( URegularExpression* match , int32_t group , const string& line , UErrorCode& status );
         inline void trim( string& str );
 };
 
