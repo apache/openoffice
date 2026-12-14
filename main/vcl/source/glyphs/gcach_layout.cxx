@@ -36,6 +36,7 @@
 #include <rtl/instance.hxx>
 
 #include <harfbuzz/hb.h>
+#include <unicode/uchar.h>
 #include <unicode/uscript.h>
 #include <unicode/utf16.h>
 
@@ -164,7 +165,7 @@ static const hb_codepoint_t DELETED_GLYPH = 0xFFFF;
 // HarfBuzz units per pixel
 static const int HB_UNITS = 4096;
 
-// off by default in HarfBuzz, but Arabic and Syriac text always had them here
+// off by default in HarfBuzz, but Arabic text always had them here
 static const hb_feature_t aArabicFeatures[] =
 {
     { HB_TAG('d','l','i','g'), 1, HB_FEATURE_GLOBAL_START, HB_FEATURE_GLOBAL_END },
@@ -191,11 +192,10 @@ static hb_blob_t* hbGetTable( hb_face_t*, hb_tag_t nTag, void* pFont )
 
 static hb_bool_t hbGetGlyph( hb_font_t*, void* pFont, hb_codepoint_t nChar, hb_codepoint_t* pGlyph, void* )
 {
-    // joiners only steer the shaping, and a font without them must not cause glyph fallback
-    if( (nChar == 0x200C) || (nChar == 0x200D) )
+    *pGlyph = static_cast<FreetypeServerFont*>(pFont)->GetRawGlyphIndex( nChar );
+    // a font without joiners must not cause glyph fallback
+    if( !*pGlyph && ((nChar == 0x200C) || (nChar == 0x200D)) )
         *pGlyph = DELETED_GLYPH;
-    else
-        *pGlyph = static_cast<FreetypeServerFont*>(pFont)->GetRawGlyphIndex( nChar );
     return (*pGlyph != 0);
 }
 
@@ -267,6 +267,11 @@ static bool lcl_CharIsJoiner(sal_Unicode cChar)
 	return ((cChar == 0x200C) || (cChar == 0x200D));
 }
 
+static bool lcl_CharIsMark(sal_Unicode cChar)
+{
+    return IsDiacritic( cChar ) && ((U_GET_GC_MASK( cChar ) & U_GC_M_MASK) != 0);
+}
+
 bool HbLayoutEngine::operator()( ServerFontLayout& rLayout, ImplLayoutArgs& rArgs )
 {
     FreetypeServerFont& rFont = reinterpret_cast<FreetypeServerFont&>(rLayout.GetServerFont());
@@ -306,9 +311,8 @@ bool HbLayoutEngine::operator()( ServerFontLayout& rLayout, ImplLayoutArgs& rArg
         hb_buffer_clear_contents( mpHbBuffer );
         hb_buffer_set_script( mpHbBuffer, hb_script_from_string( uscript_getShortName( static_cast<UScriptCode>(eScriptCode) ), -1 ) );
         hb_buffer_set_direction( mpHbBuffer, bRightToLeft ? HB_DIRECTION_RTL : HB_DIRECTION_LTR );
+        // HB_BUFFER_FLAG_BOT would put a dotted circle before a leading mark
         int nFlags = HB_BUFFER_FLAG_PRESERVE_DEFAULT_IGNORABLES;
-        if( nMinRunPos == 0 )
-            nFlags |= HB_BUFFER_FLAG_BOT;
         if( nEndRunPos == rArgs.mnLength )
             nFlags |= HB_BUFFER_FLAG_EOT;
         hb_buffer_set_flags( mpHbBuffer, static_cast<hb_buffer_flags_t>(nFlags) );
@@ -316,14 +320,30 @@ bool HbLayoutEngine::operator()( ServerFontLayout& rLayout, ImplLayoutArgs& rArg
         hb_buffer_set_cluster_level( mpHbBuffer, HB_BUFFER_CLUSTER_LEVEL_CHARACTERS );
         hb_buffer_add_utf16( mpHbBuffer, reinterpret_cast<const uint16_t*>(rArgs.mpStr), rArgs.mnLength,
             nMinRunPos, nEndRunPos - nMinRunPos );
-        const bool bArabic = (eScriptCode == USCRIPT_ARABIC) || (eScriptCode == USCRIPT_SYRIAC);
-        if( !hb_shape_full( mpHbFont, mpHbBuffer, aArabicFeatures, bArabic ? 2 : 0, NULL ) || !hb_buffer_allocation_successful( mpHbBuffer ) )
+        if( !hb_shape_full( mpHbFont, mpHbBuffer, aArabicFeatures, (eScriptCode == USCRIPT_ARABIC) ? 2 : 0, NULL ) || !hb_buffer_allocation_successful( mpHbBuffer ) )
             return false;
 
         unsigned int nGlyphs = 0;
-        const hb_glyph_info_t* pGlyphInfos = hb_buffer_get_glyph_infos( mpHbBuffer, &nGlyphs );
-        const hb_glyph_position_t* pHbPos = hb_buffer_get_glyph_positions( mpHbBuffer, NULL );
+        hb_glyph_info_t* pGlyphInfos = hb_buffer_get_glyph_infos( mpHbBuffer, &nGlyphs );
+        hb_glyph_position_t* pHbPos = hb_buffer_get_glyph_positions( mpHbBuffer, NULL );
         const int nRawRunGlyphCount = nGlyphs;
+
+        for( int i = 0; i < nRawRunGlyphCount; ++i )
+        {
+            const sal_Unicode cChar = rArgs.mpStr[ pGlyphInfos[i].cluster ];
+            if( lcl_CharIsJoiner( cChar ) && (pGlyphInfos[i].codepoint == static_cast<hb_codepoint_t>(rFont.GetRawGlyphIndex( cChar ))) )
+            {
+                pGlyphInfos[i].codepoint = DELETED_GLYPH;
+                pHbPos[i].x_advance = 0;
+            }
+            else if( lcl_CharIsMark( cChar ) )
+            {
+                // marks get no width below, so they must not move the pen either
+                pHbPos[i].x_advance = 0;
+                if( !pGlyphInfos[i].codepoint )
+                    pHbPos[i].x_offset = 0;
+            }
+        }
 
         // pen positions, with the end of the run as last entry
         aPositions.resize( nRawRunGlyphCount + 1 );
@@ -424,7 +444,7 @@ bool HbLayoutEngine::operator()( ServerFontLayout& rLayout, ImplLayoutArgs& rArg
 
                     const GlyphMetric& rNextGM = rFont.GetGlyphMetric( nNextGlyphIndex );
                     int nNextGlyphWidth = rNextGM.GetCharWidth();
-                    if ( nNextGlyphWidth > 0 )
+                    if ( (nNextGlyphWidth > 0) && (pHbPos[j].x_advance != 0) )
                     {
                         nNewWidth = static_cast<int>(pNextPos->fX - pPos->fX);
                         break;
