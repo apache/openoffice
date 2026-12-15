@@ -215,6 +215,9 @@ $CM+          [$SP $ZW];
 $LB8Breaks    = [$LB4Breaks $ZW];
 $LB8NonBreaks = [[$LB4NonBreaks] - [$ZW]];
 
+# LB 8a        Do not break after a zero width joiner
+[:LineBreak = ZWJ:] [^$BK $CR $LF $NL $SP $ZW];
+
 
 # LB 9     Combining marks.      X   $CM needs to behave like X, where X is not $SP, $BK $CR $LF $NL 
 #                                $CM not covered by the above needs to behave like $AL   
