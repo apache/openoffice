@@ -50,6 +50,9 @@ PATCH_FILES=icu-makedata-no-testdata.patch
 .IF "$(OS)"=="MACOSX"
 PATCH_FILES+=icu-darwin.patch
 .ENDIF
+.IF "$(OS)"=="LINUX" || "$(OS)"=="FREEBSD"
+PATCH_FILES+=icu-rpath.patch
+.ENDIF
 
 .IF "$(GUI)"=="UNX"
 
