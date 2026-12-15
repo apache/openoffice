@@ -30,8 +30,6 @@
 #include <sal/main.h>
 #include <sal/types.h>
 #include <rtl/ustrbuf.hxx>
-#define U_SHOW_CPLUSPLUS_API 0
-#define U_SHOW_CPLUSPLUS_HEADER_API 0
 #include "warnings_guard_unicode_tblcoll.h"
 #include "unicode/ucol.h"
 

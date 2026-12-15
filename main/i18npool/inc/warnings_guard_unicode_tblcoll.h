@@ -24,8 +24,6 @@
 #ifndef INCLUDED_WARNINGS_GUARD_UNICODE_TBLCOLL_H
 #define INCLUDED_WARNINGS_GUARD_UNICODE_TBLCOLL_H
 
-#define U_SHOW_CPLUSPLUS_API 0
-#define U_SHOW_CPLUSPLUS_HEADER_API 0
 
 // Because the GCC system_header mechanism doesn't work in .c/.cxx compilation
 // units and more important affects the rest of the current include file, the
