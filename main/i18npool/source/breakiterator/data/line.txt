@@ -346,6 +346,10 @@ $POcm $ALcm;
 #
 ($PRcm | $POcm)? ($OPcm)? $NUcm ($NUcm | $SYcm | $IScm)* $CLcm? ($PRcm | $POcm)?;
 
+# No break after a slash before a letter or digit, nor after a hyphen that starts a word or number
+$SYcm ($ALcm | $NUcm);
+^$HYcm ($ALcm | $NUcm);
+
 # LB 26  Do not break a Korean syllable
 #
 $JLcm ($JLcm | $JVcm | $H2cm | $H3cm);
