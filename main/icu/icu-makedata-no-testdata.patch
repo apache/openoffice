@@ -1,0 +1,12 @@
+diff -ur misc/icu/source/data/makedata.mak misc/build/icu/source/data/makedata.mak
+--- misc/icu/source/data/makedata.mak
++++ misc/build/icu/source/data/makedata.mak
+@@ -263,7 +263,7 @@
+ #
+ #############################################################################
+ !IF "$(ARM_CROSS_BUILD)" == ""
+-ALL : GODATA "$(ICU_LIB_TARGET)" "$(TESTDATAOUT)\testdata.dat"
++ALL : GODATA "$(ICU_LIB_TARGET)"
+ 	@echo All targets are up to date
+ 
+ !IF "$(UWP)" == "UWP"

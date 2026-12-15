@@ -368,7 +368,7 @@ define gb_LinkTarget__use_icudata
 ifeq ($(OS)$(COM),WNTMSC)
 $(call gb_LinkTarget_add_libs,$(1),icudata.lib)
 else ifeq ($(OS)$(COM),WNTGCC)
-$(call gb_LinkTarget_add_libs,$(1),-licudt40)
+$(call gb_LinkTarget_add_libs,$(1),-licudt74)
 else ifeq ($(OS),OS2)
 $(call gb_LinkTarget_add_libs,$(1),-licudt)
 else
@@ -380,7 +380,7 @@ define gb_LinkTarget__use_icui18n
 ifeq ($(OS)$(COM),WNTMSC)
 $(call gb_LinkTarget_add_libs,$(1),icuin.lib)
 else ifeq ($(OS)$(COM),WNTGCC)
-$(call gb_LinkTarget_add_libs,$(1),-licuin40)
+$(call gb_LinkTarget_add_libs,$(1),-licuin74)
 else ifeq ($(OS),OS2)
 $(call gb_LinkTarget_add_libs,$(1),-licuin)
 else
@@ -393,7 +393,7 @@ define gb_LinkTarget__use_icuuc
 ifeq ($(OS)$(COM),WNTMSC)
 $(call gb_LinkTarget_add_libs,$(1),icuuc.lib)
 else ifeq ($(OS)$(COM),WNTGCC)
-$(call gb_LinkTarget_add_libs,$(1),-licuuc40)
+$(call gb_LinkTarget_add_libs,$(1),-licuuc74)
 else
 $(call gb_LinkTarget_add_libs,$(1),-licuuc)
 endif
