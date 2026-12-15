@@ -14,7 +14,6 @@
 #
 
 !!chain;
-!!LBCMNoChain;
 
 
 !!lookAheadHardBreak;
@@ -55,21 +54,21 @@
 
 $AI = [:LineBreak =  Ambiguous:];
 $DG = \u00B0;
-$AL = [[:LineBreak =  Alphabetic:] $DG];
+$AL = [[:LineBreak =  Alphabetic:] [:LineBreak = Hebrew_Letter:] [:LineBreak = Regional_Indicator:] [:LineBreak = Aksara:] [:LineBreak = Aksara_Prebase:] [:LineBreak = Aksara_Start:] $DG];
 $BA = [:LineBreak =  Break_After:];
 $BB = [:LineBreak =  Break_Before:];
 $BK = [:LineBreak =  Mandatory_Break:];
 $B2 = [:LineBreak =  Break_Both:];
 $CB = [:LineBreak =  Contingent_Break:];
-$CL = [:LineBreak =  Close_Punctuation:] ;
-$CM = [:LineBreak =  Combining_Mark:];
+$CL = [[:LineBreak =  Close_Punctuation:] [:LineBreak = Close_Parenthesis:]] ;
+$CM = [[:LineBreak =  Combining_Mark:] [:LineBreak = ZWJ:] [:LineBreak = Virama:] [:LineBreak = Virama_Final:]];
 $CR = [:LineBreak =  Carriage_Return:];
 $EX = [:LineBreak =  Exclamation:];
 $GL = [:LineBreak =  Glue:];
 $HY = [:LineBreak =  Hyphen:];
 $H2 = [:LineBreak =  H2:];
 $H3 = [:LineBreak =  H3:];
-$ID = [[:LineBreak =  Ideographic:] - [\ufe30]];
+$ID = [[:LineBreak =  Ideographic:] [:LineBreak = E_Base:] [:LineBreak = E_Modifier:] - [\ufe30]];
 $IN = [:LineBreak =  Inseperable:];
 $IS = [[:LineBreak =  Infix_Numeric:] [\ufe30]];
 $JL = [:LineBreak =  JL:];
@@ -77,7 +76,7 @@ $JV = [:LineBreak =  JV:];
 $JT = [:LineBreak =  JT:];
 $LF = [:LineBreak =  Line_Feed:];
 $NL = [:LineBreak =  Next_Line:];
-$NS = [:LineBreak =  Nonstarter:];
+$NS = [[:LineBreak =  Nonstarter:] [:LineBreak = Conditional_Japanese_Starter:]];
 $NU = [:LineBreak =  Numeric:];
 $OP = [[:LineBreak =  Open_Punctuation:] - $DG];
 $PO = [:LineBreak =  Postfix_Numeric:];
