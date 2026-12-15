@@ -141,25 +141,9 @@ $(WORKDIR)/CustomTarget/i18npool/source/collator/lrl_include.hxx : $(wildcard $(
 	&& echo \#define LOCAL_RULE_LANGS \"$${LOCAL_RULE_LANGS}\" > $@
 
 
-# fdo#31271 ")" reclassified in more recent ICU/Unicode Standards
-# icuversion.mk is only delivered when building the bundled ICU; with
-# SYSTEM_ICU=YES it's never produced, and even -include still lets make try
-# (and fail) to remake it via the generic Package delivery rule. ICU_MAJOR/
-# ICU_MINOR are already set from the system ICU in that case, so just skip it.
-ifneq ($(SYSTEM_ICU),YES)
--include $(OUTDIR)/inc/icuversion.mk
-endif
-ICU_RECLASSIFIED_BRACKET := $(shell [ ${ICU_MAJOR} -ge 5 -o \( ${ICU_MAJOR} -eq 4 -a ${ICU_MINOR} -ge 4 \) ] && echo YES)
-
-
 $(WORKDIR)/CustomTarget/i18npool/source/breakiterator/data/%.txt : $(SRCDIR)/i18npool/source/breakiterator/data/%.txt
-ifeq ($(ICU_RECLASSIFIED_BRACKET),YES)
-	mkdir -p $(dir $@) && \
-	sed "s#\[:LineBreak =  Close_Punctuation:\]#\[\[:LineBreak =  Close_Punctuation:\] \[:LineBreak = Close_Parenthesis:\]\]#" $< > $@
-else
 	mkdir -p $(dir $@) && \
 	cp $< $@
-endif
 
 
 ifeq ($(SYSTEM_ICU),YES)
