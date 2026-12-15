@@ -43,43 +43,78 @@
 #include <dlfcn.h>
 #include <fcntl.h>
 #include <unistd.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <vector>
+
+namespace
+{
+    // Per-thread stack of SolarMutex recursion depths saved by
+    // ThreadsLeave and restored by the matching ThreadsEnter. A saved
+    // value of 0 marks a ThreadsLeave that had no matching enter on this
+    // thread (possible in nested GTK dialog error paths); the next
+    // ThreadsEnter undoes its own acquire for such a marker.
+    std::vector<sal_uIntPtr>& GetSavedDepths()
+    {
+        thread_local std::vector<sal_uIntPtr> aSavedDepths;
+        return aSavedDepths;
+    }
+}
 
 GtkHookedYieldMutex::GtkHookedYieldMutex()
 {
 }
 
 /*
- * These methods always occur in pairs
- * A ThreadsEnter is followed by a ThreadsLeave
- * We need to queue up the recursive lock count
- * for each pair, so we can accurately restore
- * it later.
+ * These methods always occur in pairs, and GDK entry can nest
+ * (enter/enter/leave/leave), e.g. a modal GTK dialog run from VCL code
+ * that already holds the SolarMutex. ThreadsLeave therefore releases
+ * the *entire* current recursion depth — mirroring the GDK lock being
+ * dropped for the nested loop — after saving that depth on a
+ * per-thread stack. The matching ThreadsEnter reacquires one level and
+ * then restores the saved depth. Per-thread storage is essential: a
+ * shared stack lets one thread consume another thread's saved depth
+ * when a leave/enter toggle (such as the one inside gtk_dialog_run())
+ * interleaves with an enter on a second thread.
+ *
+ * A ThreadsLeave by a thread that does not own the mutex (or at depth
+ * zero) saves a 0 marker instead of touching the lock; the next
+ * ThreadsEnter on that thread pops the marker and undoes its own
+ * acquire, keeping pair accounting balanced.
  */
 void GtkHookedYieldMutex::ThreadsEnter()
 {
 	acquire();
-	if( !aYieldStack.empty() )
-	{ /* Previously called ThreadsLeave() */
-		sal_uLong nCount = aYieldStack.front();
-		aYieldStack.pop_front();
-		while( nCount-- > 1 )
-			acquire();
+	std::vector<sal_uIntPtr>& rSavedDepths = GetSavedDepths();
+	if( !rSavedDepths.empty() )
+	{
+		const sal_uIntPtr nSaved = rSavedDepths.back();
+		rSavedDepths.pop_back();
+		if( nSaved == 0 )
+			release();
+		else
+		{
+			for( sal_uIntPtr nRestore = 1; nRestore < nSaved; ++nRestore )
+				acquire();
+		}
 	}
 }
 
 void GtkHookedYieldMutex::ThreadsLeave()
 {
-	aYieldStack.push_front( mnCount );
-
-#if OSL_DEBUG_LEVEL > 1
-	if( mnThreadId &&
-		mnThreadId != vos::OThread::getCurrentIdentifier())
-		fprintf( stderr, "\n\n--- A different thread owns the mutex ...---\n\n\n");
-#endif
-
-	while( mnCount > 1 )
-		release();
-	release();
+	std::vector<sal_uIntPtr>& rSavedDepths = GetSavedDepths();
+	if( mnCount == 0 ||
+		mnThreadId != vos::OThread::getCurrentIdentifier() )
+	{
+		rSavedDepths.push_back( 0 );
+	}
+	else
+	{
+		const sal_uIntPtr nSaved = mnCount;
+		rSavedDepths.push_back( nSaved );
+		for( sal_uIntPtr nRelease = 0; nRelease < nSaved; ++nRelease )
+			release();
+	}
 }
 
 void GtkHookedYieldMutex::acquire()
@@ -297,7 +332,9 @@ sal_Bool GtkYieldMutex::tryToAcquire()
     // HACK: gdk_threads_mutex is private, we shouldn't use it.
     // how to we do a try_lock without having a gdk_threads_try_enter ?
     if( ! g_mutex_trylock( gdk_threads_mutex ) )
+    {
         return sal_False;
+    }
 
     // obtained gdk mutex, now lock count is one by definition
     OMutex::acquire();
