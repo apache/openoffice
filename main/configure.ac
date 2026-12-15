@@ -5570,10 +5570,6 @@ if test -n "$with_system_icu" -o -n "$with_system_libs" && \
 	test "$with_system_icu" != "no"; then
    AC_MSG_RESULT([external])
    SYSTEM_ICU=YES
-   AC_LANG_PUSH([C++])
-   AC_MSG_CHECKING([for unicode/rbbi.h])
-   AC_PREPROC_IFELSE([AC_LANG_SOURCE([[unicode/rbbi.h]])],[AC_MSG_RESULT(checked.)],[AC_MSG_ERROR(icu headers not found.)])
-   AC_LANG_POP([C++])
    AC_PATH_PROG(SYSTEM_GENBRK, genbrk, [], [$PATH:/usr/sbin:/sbin])
    if test -z "$SYSTEM_GENBRK"; then
       AC_MSG_ERROR([\"genbrk\" not found in \$PATH, install the icu development tool \"genbrk"\])
@@ -5589,21 +5585,31 @@ if test -n "$with_system_icu" -o -n "$with_system_libs" && \
 
    AC_PATH_PROG( ICUCONFIG, icu-config)
    AC_MSG_CHECKING([ICU version])
-   if test "$_os" = "OS2"; then
-      ICU_MAJOR=4
-   else
+   if test -n "$ICUCONFIG"; then
       ICU_VERSION=`$ICUCONFIG --version`
-      ICU_MAJOR=`$ICUCONFIG --version | cut -d"." -f1`
-      ICU_MINOR=`$ICUCONFIG --version | cut -d"." -f2`
-      ICU_MICRO=`$ICUCONFIG --version | cut -d"." -f3`
       ICU_CFLAGS=`$ICUCONFIG --cppflags`
+   elif test -n "$PKG_CONFIG"; then
+      ICU_VERSION=`$PKG_CONFIG --modversion icu-i18n 2>/dev/null`
+      ICU_CFLAGS=`$PKG_CONFIG --cflags icu-i18n 2>/dev/null`
+   fi
+   ICU_MAJOR=`echo "$ICU_VERSION" | cut -d"." -f1`
+   ICU_MINOR=`echo "$ICU_VERSION" | cut -d"." -f2`
+   ICU_MICRO=`echo "$ICU_VERSION" | cut -d"." -f3`
+   if test -z "$ICU_VERSION"; then
+      AC_MSG_ERROR([no ICU version found: install icu-config, or pkg-config and its icu-i18n file])
+   elif test "$ICU_MAJOR" -ge 74 2>/dev/null; then
+      AC_MSG_RESULT([$ICU_VERSION])
+   else
+      AC_MSG_ERROR([ICU $ICU_VERSION is too old, 74 or later is needed])
    fi
 
-   if test "$ICU_MAJOR" -ge "4"; then
-      AC_MSG_RESULT([OK])
-   else
-      AC_MSG_ERROR([not suitable, only >= 4.0 supported currently])
-   fi
+   AC_LANG_PUSH([C++])
+   save_CPPFLAGS=$CPPFLAGS
+   CPPFLAGS="$CPPFLAGS $ICU_CFLAGS"
+   AC_MSG_CHECKING([for unicode/ubrk.h])
+   AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <unicode/ubrk.h>]], [[]])],[AC_MSG_RESULT([yes])],[AC_MSG_ERROR([ICU headers not found])])
+   CPPFLAGS=$save_CPPFLAGS
+   AC_LANG_POP([C++])
 
 else
     AC_MSG_RESULT([internal])
