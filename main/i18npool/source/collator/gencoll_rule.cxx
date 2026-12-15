@@ -111,7 +111,7 @@ SAL_IMPLEMENT_MAIN_WITH_ARGS(argc, argv)
 
     UErrorCode status = U_ZERO_ERROR;
     UParseError parseError;
-    UCollator *coll = ucol_openRules(reinterpret_cast<const UChar *>(Obuf.getStr()), -1, UCOL_OFF,	// UChar != sal_Unicode in MinGW
+    UCollator *coll = ucol_openRules(reinterpret_cast<const UChar *>(Obuf.getStr()), -1, UCOL_DEFAULT,	// UChar != sal_Unicode in MinGW
             UCOL_DEFAULT_STRENGTH, &parseError, &status);
 
     if (U_SUCCESS(status)) {

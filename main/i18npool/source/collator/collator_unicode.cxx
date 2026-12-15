@@ -149,6 +149,10 @@ Collator_Unicode::loadCollatorAlgorithm(const OUString& rAlgorithm, const lang::
 			// load ICU collator
             collator = ucol_open(icuLocale, &status);
 			if (! U_SUCCESS(status)) throw RuntimeException();
+            // keep Latin before the locale's own script, as ICU 4.2.1 sorted
+            const int32_t nNoReorder = UCOL_REORDER_CODE_NONE;
+            ucol_setReorderCodes(collator, &nNoReorder, 1, &status);
+			if (! U_SUCCESS(status)) throw RuntimeException();
 		}
     }
 

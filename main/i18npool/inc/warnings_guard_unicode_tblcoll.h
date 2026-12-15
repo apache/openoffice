@@ -39,7 +39,6 @@
 #elif defined __GNUC__
 #pragma GCC system_header
 #endif
-#include <unicode/tblcoll.h>
 #include <unicode/ucol.h>
 #ifdef _MSC_VER
 #pragma warning(pop)
