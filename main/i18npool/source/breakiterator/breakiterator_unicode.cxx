@@ -85,11 +85,7 @@ static UBreakIterator* open_udata_BreakIterator( const sal_Char* pName, UDataMem
         info.size = sizeof(info);
         udata_getInfo( pData, &info );
         if (  !(
-#if defined(OSL_LITENDIAN)
-                !info.isBigEndian  &&
-#else
-                info.isBigEndian &&
-#endif
+                info.isBigEndian == U_IS_BIG_ENDIAN &&
                 info.charsetFamily == U_CHARSET_FAMILY &&
                 info.dataFormat[0] == 0x42 &&  // dataFormat="Brk "
                 info.dataFormat[1] == 0x72 &&
