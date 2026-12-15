@@ -333,21 +333,88 @@ of old import libraries on `LIB`. That is safe by ordering rather than by luck:
 Windows 10 copies of `kernel32.lib` and friends win, and v7.0 supplies only what
 the earlier directories do not have — which is `mscoree.lib`.
 
-## Known gap: the staged CRT is still VC90
+## Setting up a build machine
 
-`bootstrap` calls `oowintool --msvc-copy-dlls`, which finds a compiler through
-the pre-Windows-8 registry keys it knows about, and on a machine that still has
-VS2008 installed that is VS2008. So `main/external/msvcp90/` receives
-`msvcr90.dll`, `msvcp90.dll`, `msvcm90.dll` and `Microsoft.VC90.CRT.manifest`,
-`main/external/prj/d.lst` delivers them, and the installer ships them --
-while everything else is now built against the UCRT.
+Beyond the toolchain, `configure` needs a few things that it does not fetch
+itself. These are what a Windows 10 machine with VS2022 Professional and the
+14.29 (v142) toolset needed to get through `configure`.
 
-This does **not** stop a build: the files exist, they are copied, nothing
-references them at link time. What it produces is an installation carrying
-three dead VC90 DLLs and missing the runtime it actually needs
-(`vcruntime140.dll`, `msvcp140.dll`, and the UCRT). On a developer machine
-that runs anyway, because installing Visual Studio installs the redistributable
-system-wide; on a clean machine it would not.
+**Five files under `main/external/`.** `configure` stops if any is missing,
+and its error messages point at old Microsoft download pages. Each must be
+executable (`chmod 755`), and git ignores them.
+
+| file | where to get it |
+| --- | --- |
+| `dbghelp/dbghelp.dll` | the Windows 10 SDK: `Windows Kits/10/Debuggers/x86/` |
+| `vcredist/vcredist_x86.exe` | Visual Studio: `VC/Redist/MSVC/<version>/vc_redist.x86.exe`, renamed |
+| `vcredist/vcredist_x64.exe` | the same directory: `vc_redist.x64.exe`, renamed |
+| `gdiplus/gdiplus.dll` | `C:/Windows/SysWOW64/` |
+| `msvcp100/msvcr100.dll` | the VC++ 2010 SP1 x86 redistributable; `cabextract` unpacks it from the `.exe` (7-Zip sees only the stub) |
+
+The installer copies the two redistributables into its `redist/` folder.
+Whether it runs them on a clean machine has not been checked.
+
+**NSS** needs MozillaBuild (`--with-mozilla-build`). `configure` stops
+without it.
+
+**DirectX** is on by default and needs the June 2010 DirectX SDK
+(`--with-directx-home`), or `--disable-directx`. That SDK's installer fails
+on a machine without .NET 3.5 (exit code 1023; its log shows
+`LoadLibraryShim` returning `0x80131700`). The build needs only `Include/`
+and `Lib/`, and 7-Zip extracts them from the installer.
+
+**ATL/MFC** must be pointed at by hand. `configure` looks for `atls.lib` in
+`<toolset>/atlmfc/lib`, but a modern toolset keeps it one level down, in
+`atlmfc/lib/x86`. When it is not found, `configure` prints
+`ATL/MFC disabled` and carries on. That also turns off ActiveX, and
+`embedserv`, `extensions/source/ole` and `winaccessibility/source/UAccCOM`
+are then not built. To keep them, pass
+`--with-atl-lib-dir` and `--with-mfc-lib-dir` with the `x86` directory. One
+catch remains: `configure` then takes the 64-bit library directory to be
+`<dir>/../amd64`, and a modern toolset calls it `x64`. What that does to the
+64-bit ActiveX control has not been measured.
+
+This line got `configure` through on that machine. It has not yet been taken
+through a full build.
+
+    ./configure \
+      --with-cl-home="/cygdrive/c/Program Files/Microsoft Visual Studio/2022/Professional/VC/Tools/MSVC/14.29.30133" \
+      --with-frame-home=/cygdrive/c/Microsoft_SDKs/Windows/v7.0 \
+      --with-host-python=/cygdrive/c/Python312/python.exe \
+      --with-jdk-home="/cygdrive/c/Program Files/OpenLogic/jdk-8.0.502.07-hotspot" \
+      --with-ant-home=/cygdrive/c/tools/apache-ant-1.10.18 \
+      --with-nasm-home=/cygdrive/c/tools/nasm-2.16.03 \
+      --with-nsis-path=/cygdrive/c/NSIS \
+      --with-mozilla-build=/cygdrive/c/mozilla-build \
+      --with-directx-home=/cygdrive/c/Microsoft_DirectX_SDK_June_2010 \
+      --with-atl-lib-dir=<toolset>/atlmfc/lib/x86 \
+      --with-mfc-lib-dir=<toolset>/atlmfc/lib/x86 \
+      --with-dmake-url=https://github.com/jimjag/dmake/archive/v4.13.1/dmake-4.13.1.tar.gz \
+      --disable-cli --without-junit --without-stlport --disable-odk --disable-werror \
+      --enable-category-b --with-lang=en-US
+
+There the two ATL paths were given in 8.3 form (`cygpath -d` of the toolset
+directory); the long form, with its spaces, was not tried.
+
+## Known gap: no modern CRT is staged
+
+With a modern toolset, `configure` used to call `oowintool --msvc-copy-dlls`,
+which finds a compiler only through the registry keys VS2008 and older write.
+On a machine that still had VS2008, that put `msvcr90.dll`, `msvcp90.dll`, `msvcm90.dll` and
+`Microsoft.VC90.CRT.manifest` into `main/external/msvcp90/`, and
+`main/external/prj/d.lst` delivered them, while everything else is built
+against the UCRT. On a machine without VS2008, `configure` stopped:
+
+    Can't find MS Visual Studio / VC++ at ./oowintool line 248.
+    configure: error: oowintool failed to copy CRT
+
+A modern toolset now skips that step. `deliver` skips the `msvcp90` entries
+in `d.lst`, which then match no file.
+
+The gap itself is still open. Nothing stages the runtime the build actually
+needs (`vcruntime140.dll`, `msvcp140.dll`, and the UCRT) next to the
+program. On a developer machine that does not show, because installing Visual
+Studio installs the redistributable system-wide; on a clean machine it would.
 
 The modern equivalent is `VC/Redist/MSVC/<toolset>/<arch>/Microsoft.VC142.CRT`,
 and note it is *not* a like-for-like swap: the UCRT is an operating-system
@@ -360,7 +427,12 @@ branch targets compiling; the CRT/SxS story is the phase after" -- so this is
 inherited, not newly introduced. It is recorded here because it is invisible
 until someone installs the result on a machine without Visual Studio.
 
-Related, same cause, harmless: `bootstrap` prints
+Two extensions still copy the VC90 files on x86: `solenv/inc/extension_post.mk`
+packs them into any extension with `COMPONENT_LIBRARIES`, which is `mysqlc` and
+`sdext/source/pdfimport`. Both are off by default. With either one enabled, a
+modern build without VS2008 has no such files to copy; that has not been tried.
+
+Related, same cause, harmless: `configure` prints
 `Can't find MS Visual Studio / VC++ at ./oowintool line 228`. That is
 `find_msvs()`, which looks for the Visual Studio IDE through the same old
 registry keys; VS2019 BuildTools registers none of them. Nothing downstream
@@ -570,7 +642,7 @@ Honest accounting, because the gap still matters more than the list of changes.
   exercises it.
 * Nothing has been **run**. The build produces libraries; whether the product
   starts is a question this branch has not asked. See also
-  [Known gap: the staged CRT is still VC90](#known-gap-the-staged-crt-is-still-vc90),
+  [Known gap: no modern CRT is staged](#known-gap-no-modern-crt-is-staged),
   which is a runtime problem by construction.
 
 The rate is the useful number here. On `win10-64-minimal` the last mile was six
