@@ -59,7 +59,6 @@ class GtkHookedYieldMutex : public GtkYieldMutex
 {
 	virtual int		 Grab()				{ return 0; };
 	virtual void	 Ungrab(int )		{};
-	std::list<sal_uLong> aYieldStack;
 public:
 	GtkHookedYieldMutex();
 	virtual void      acquire();
