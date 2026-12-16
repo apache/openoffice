@@ -108,6 +108,14 @@ static UBreakIterator* open_udata_BreakIterator( const sal_Char* pName, UDataMem
     return pBreakIterator;
 }
 
+// ICU 74 moves an offset inside a surrogate pair back to the pair's start, so preceding() skips a break there
+static sal_Int32 lastLineBreak( UBreakIterator* pBreakIterator, const OUString& rText, sal_Int32 nPos )
+{
+    if ( nPos > 0 && nPos < rText.getLength() && U16_IS_TRAIL( rText[nPos] ) && U16_IS_LEAD( rText[nPos - 1] ) )
+        nPos--;
+    return ubrk_isBoundary( pBreakIterator, nPos ) ? nPos : ubrk_preceding( pBreakIterator, nPos );
+}
+
 // loading ICU breakiterator on demand.
 void SAL_CALL BreakIterator_Unicode::loadICUBreakIterator(const com::sun::star::lang::Locale& rLocale,
         sal_Int16 rBreakType, sal_Int16 rWordType, const sal_Char *rule, const OUString& rText)
@@ -387,7 +395,8 @@ LineBreakResults SAL_CALL BreakIterator_Unicode::getLineBreak(
 
         sal_Bool GlueSpace=sal_True;
         while (GlueSpace) {
-            if (ubrk_preceding(line.aBreakIterator, nStartPos + 1) == nStartPos) { //Line boundary break
+            sal_Int32 nBreak = lastLineBreak(line.aBreakIterator, Text, nStartPos);
+            if (nBreak == nStartPos) { //Line boundary break
                 lbr.breakIndex = nStartPos;
                 lbr.breakType = BreakType::WORDBOUNDARY;
             } else if (hOptions.rHyphenator.is()) { //Hyphenation break
@@ -405,11 +414,11 @@ LineBreakResults SAL_CALL BreakIterator_Unicode::getLineBreak(
                         lbr.breakIndex = wBoundary.startPos; //aHyphenatedWord->getHyphenationPos();
                     lbr.breakType = BreakType::HYPHENATION;
                 } else {
-                    lbr.breakIndex = ubrk_preceding(line.aBreakIterator, nStartPos);
+                    lbr.breakIndex = nBreak;
                     lbr.breakType = BreakType::WORDBOUNDARY;
                 }
             } else { //word boundary break
-                lbr.breakIndex = ubrk_preceding(line.aBreakIterator, nStartPos);
+                lbr.breakIndex = nBreak;
                 lbr.breakType = BreakType::WORDBOUNDARY;
             }
 
