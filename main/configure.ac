@@ -6637,8 +6637,9 @@ fi
 
 dnl ===================================================================
 dnl Windows builds - use oowintool to copy CRT dlls and manifest
+dnl oowintool finds only VS2008-era compilers, so a modern toolset skips this
 dnl ===================================================================
-if test "$_os" = "WINNT" -a "$WITH_MINGWIN" != "yes"; then
+if test "$_os" = "WINNT" -a "$WITH_MINGWIN" != "yes" -a -z "$MSVC_MODERN"; then
        if $OOWINTOOL --msvc-copy-dlls ./external/msvcp ; then
           :
        else
