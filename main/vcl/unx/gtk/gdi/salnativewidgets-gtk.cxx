@@ -498,7 +498,7 @@ void GtkSalGraphics::copyBits( const SalTwoRect& rPosAry,
         GdkWindow* pWin = GetGdkWindow();
         if( pWin )
         {
-            aWin = GDK_WINDOW_XWINDOW(pWin);
+            aWin = gdk_x11_drawable_get_xid(pWin);
             if( aWin != None )
                 XSetWindowBackgroundPixmap( pFrame->getDisplay()->GetDisplay(),
                                             aWin,
@@ -3682,7 +3682,7 @@ sal_Bool GtkSalGraphics::NWRenderPixmapToScreen( GdkPixmap* pPixmap, Rectangle d
 
     // Copy the background of the screen into a composite pixmap
     CopyScreenArea( GetXDisplay(),
-              GDK_DRAWABLE_XID(pPixmap),
+              gdk_x11_drawable_get_xid(pPixmap),
               gdk_screen_get_number( gdk_drawable_get_screen( GDK_DRAWABLE(pPixmap) ) ),
               gdk_drawable_get_depth( GDK_DRAWABLE(pPixmap) ),
               GetDrawable(), m_nScreen, GetVisual().GetDepth(),

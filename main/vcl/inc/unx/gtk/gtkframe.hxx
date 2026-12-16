@@ -283,7 +283,7 @@ public:
     XLIB_Window	getXWindow() const
     {
         GdkWindow* pWin = getGdkWindow();
-        return pWin ? GDK_WINDOW_XWINDOW( pWin ) : None;
+        return pWin ? gdk_x11_drawable_get_xid( pWin ) : None;
     }
     GtkFixed*	getFixedContainer() const { return m_pFixedContainer; }
     GdkWindow*	getForeignParent() const { return m_pForeignParent; }
