@@ -32,13 +32,13 @@ $(eval $(call gb_Module_add_targets,fpicker,\
 
 ifeq ($(GUIBASE),unx)
 ifeq ($(ENABLE_GTK),TRUE)
-GTK_TWO_FOUR:=$(shell pkg-config --exists 'gtk+-2.0 >= 2.4.0' && echo ok)
+GTK_TWO_FOUR:=$(shell pkg-config --exists 'gtk+-2.0 >= 2.18.0' && echo ok)
 ifeq ($(GTK_TWO_FOUR),ok)
 $(eval $(call gb_Module_add_targets,fpicker,\
 	Library_fps_gnome \
 ))
 else
-	_GTK_VERSION_ERR := $(shell pkg-config --print-errors --exists 'gtk+-2.0 >= 2.4.0')
+	_GTK_VERSION_ERR := $(shell pkg-config --print-errors --exists 'gtk+-2.0 >= 2.18.0')
 endif
 endif
 endif
