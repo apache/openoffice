@@ -32,7 +32,7 @@ Shortcut gid_Shortcut_Lib_Icudata
   #if defined MACOSX
     Name = STRING(CONCAT4(libicudata,.,ICU_MAJOR,UNXSUFFIX));
   #else
-    Name = STRING(CONCAT4(libicudata,UNXSUFFIX,.,ICU_MAJOR));
+    Name = STRING(CONCAT4(libicudataaoo,UNXSUFFIX,.,ICU_MAJOR));
   #endif
     Styles = (NETWORK,RELATIVE,FORCE_INTO_UPDATE_PACKAGE);
 End
@@ -43,7 +43,7 @@ Shortcut gid_Shortcut_Lib_Icui18n
   #if defined MACOSX
     Name = STRING(CONCAT4(libicui18n,.,ICU_MAJOR,UNXSUFFIX));
   #else
-    Name = STRING(CONCAT4(libicui18n,UNXSUFFIX,.,ICU_MAJOR));
+    Name = STRING(CONCAT4(libicui18naoo,UNXSUFFIX,.,ICU_MAJOR));
   #endif
     Styles = (NETWORK,RELATIVE,FORCE_INTO_UPDATE_PACKAGE);
 End
@@ -54,7 +54,7 @@ Shortcut gid_Shortcut_Lib_Icuuc
   #if defined MACOSX
     Name = STRING(CONCAT4(libicuuc,.,ICU_MAJOR,UNXSUFFIX));
   #else
-    Name = STRING(CONCAT4(libicuuc,UNXSUFFIX,.,ICU_MAJOR));
+    Name = STRING(CONCAT4(libicuucaoo,UNXSUFFIX,.,ICU_MAJOR));
   #endif
     Styles = (NETWORK,RELATIVE,FORCE_INTO_UPDATE_PACKAGE);
 End

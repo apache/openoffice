@@ -26,10 +26,16 @@ What is delivered
 -----------------
 
 Libraries:  libicuuc, libicui18n, libicudata and libicutu, as
-libicuuc.so.74.2 on Linux and FreeBSD, libicuuc.74.2.dylib on macOS (each
+libicuucaoo.so.74.2 on Linux and FreeBSD, libicuuc.74.2.dylib on macOS (each
 with its major-only and unversioned links), icuuc74.dll and the import
 libraries icuuc.lib, icuin.lib, icutu.lib and icudata.lib on Windows (ICU
 calls the last one icudt.lib; it is copied to the name the tree links).
+
+Outside macOS and Windows the libraries and their functions carry the suffix
+"aoo" (--with-library-suffix=aoo, ubrk_open_74_aoo).  A system ICU 74 has
+the same SONAMEs and function names, and an ELF loader would let it stand in
+for ours.  The build prepends ICU's uconfig.h.prepend to the delivered
+uconfig.h, so all code compiled against these headers uses the suffixed names.
 
 Tools:  genbrk, genccode and gencmn, which i18npool uses to compile its own
 break rules into OpenOffice_dat.

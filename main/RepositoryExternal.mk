@@ -371,8 +371,10 @@ else ifeq ($(OS)$(COM),WNTGCC)
 $(call gb_LinkTarget_add_libs,$(1),-licudt74)
 else ifeq ($(OS),OS2)
 $(call gb_LinkTarget_add_libs,$(1),-licudt)
-else
+else ifeq ($(OS),MACOSX)
 $(call gb_LinkTarget_add_libs,$(1),-licudata)
+else
+$(call gb_LinkTarget_add_libs,$(1),-licudataaoo)
 endif
 endef
 
@@ -383,8 +385,10 @@ else ifeq ($(OS)$(COM),WNTGCC)
 $(call gb_LinkTarget_add_libs,$(1),-licuin74)
 else ifeq ($(OS),OS2)
 $(call gb_LinkTarget_add_libs,$(1),-licuin)
-else
+else ifeq ($(OS),MACOSX)
 $(call gb_LinkTarget_add_libs,$(1),-licui18n)
+else
+$(call gb_LinkTarget_add_libs,$(1),-licui18naoo)
 endif
 endef
 
@@ -394,8 +398,10 @@ ifeq ($(OS)$(COM),WNTMSC)
 $(call gb_LinkTarget_add_libs,$(1),icuuc.lib)
 else ifeq ($(OS)$(COM),WNTGCC)
 $(call gb_LinkTarget_add_libs,$(1),-licuuc74)
-else
+else ifneq ($(filter MACOSX OS2,$(OS)),)
 $(call gb_LinkTarget_add_libs,$(1),-licuuc)
+else
+$(call gb_LinkTarget_add_libs,$(1),-licuucaoo)
 endif
 endef
 
