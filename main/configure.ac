@@ -5630,7 +5630,7 @@ if test -n "$with_system_icu" -o -n "$with_system_libs" && \
 
    AC_LANG_PUSH([C++])
    save_CPPFLAGS=$CPPFLAGS
-   CPPFLAGS="$CPPFLAGS $ICU_CFLAGS"
+   CPPFLAGS="$CPPFLAGS $ICU_CFLAGS -DU_SHOW_CPLUSPLUS_API=0 -DU_SHOW_CPLUSPLUS_HEADER_API=0"
    AC_MSG_CHECKING([for unicode/ubrk.h])
    AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <unicode/ubrk.h>]], [[]])],[AC_MSG_RESULT([yes])],[AC_MSG_ERROR([ICU headers not found])])
    CPPFLAGS=$save_CPPFLAGS
