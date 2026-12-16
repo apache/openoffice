@@ -2466,6 +2466,14 @@ void GtkSalFrame::createNewWindow( XLIB_Window aNewParent, bool bXEmbed, int nSc
     }
     if( m_pRegion )
         gdk_region_destroy( m_pRegion );
+    if( m_hBackgroundPixmap )
+    {
+        XSetWindowBackgroundPixmap( getDisplay()->GetDisplay(),
+                                    getXWindow(),
+                                    None );
+        XFreePixmap( getDisplay()->GetDisplay(), m_hBackgroundPixmap );
+        m_hBackgroundPixmap = None;
+    }
     if( m_pWindow && getGdkWindow() )
         getDisplay()->deregisterFrameWindow( getXWindow(), this );
     if( m_aForeignParentWindow != None )
