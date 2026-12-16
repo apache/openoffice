@@ -236,20 +236,23 @@ HbLayoutEngine::HbLayoutEngine( FreetypeServerFont& rServerFont )
 {
     hb_face_t* pHbFace = hb_face_create_for_tables( hbGetTable, &rServerFont, NULL );
     hb_face_set_upem( pHbFace, rServerFont.GetEmUnits() );
-    mpHbFont = hb_font_create( pHbFace );
+    // HarfBuzz's own functions stay in the parent: mark fallback positioning needs its glyph extents
+    hb_font_t* pHbParent = hb_font_create( pHbFace );
     hb_face_destroy( pHbFace );
+
+    const ImplFontSelectData& rFSD = rServerFont.GetFontSelData();
+    const int nXPixels = rFSD.mnWidth ? rFSD.mnWidth : rFSD.mnHeight;
+    const int nYPixels = rFSD.mnHeight;
+    hb_font_set_scale( pHbParent, nXPixels * HB_UNITS, -nYPixels * HB_UNITS );
+    hb_font_set_ppem( pHbParent, nXPixels, nYPixels );
+    mpHbFont = hb_font_create_sub_font( pHbParent );
+    hb_font_destroy( pHbParent );
 
     hb_font_funcs_t* pFuncs = hb_font_funcs_create();
     hb_font_funcs_set_nominal_glyph_func( pFuncs, hbGetGlyph, NULL, NULL );
     hb_font_funcs_set_glyph_h_advance_func( pFuncs, hbGetAdvance, NULL, NULL );
     hb_font_set_funcs( mpHbFont, pFuncs, &rServerFont, NULL );
     hb_font_funcs_destroy( pFuncs );
-
-    const ImplFontSelectData& rFSD = rServerFont.GetFontSelData();
-    const int nXPixels = rFSD.mnWidth ? rFSD.mnWidth : rFSD.mnHeight;
-    const int nYPixels = rFSD.mnHeight;
-    hb_font_set_scale( mpHbFont, nXPixels * HB_UNITS, -nYPixels * HB_UNITS );
-    hb_font_set_ppem( mpHbFont, nXPixels, nYPixels );
 }
 
 // -----------------------------------------------------------------------
