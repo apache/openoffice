@@ -344,7 +344,7 @@ bool HbLayoutEngine::operator()( ServerFontLayout& rLayout, ImplLayoutArgs& rArg
                 // marks get no width below, so they must not move the pen either
                 pHbPos[i].x_advance = 0;
                 if( !pGlyphInfos[i].codepoint )
-                    pHbPos[i].x_offset = 0;
+                    pHbPos[i].x_offset = pHbPos[i].y_offset = 0;
             }
         }
 
