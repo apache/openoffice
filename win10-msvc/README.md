@@ -401,6 +401,32 @@ on a branch from trunk `6ffe8a44f9` with the `extension_post.mk` fix below.
 There the two ATL paths were given in 8.3 form (`cygpath -d` of the toolset
 directory); the long form, with its spaces, was not tried.
 
+**Over ssh,** a command that starts a background job does not return until
+the job ends, even with `nohup` and every stream redirected. The job itself
+survives a dropped connection. To start a long build and get the prompt
+back, start it through WMI from PowerShell:
+
+    Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
+      CommandLine = 'C:\cygwin64\bin\bash.exe -l -c "<build command> > <log> 2>&1"'
+      CurrentDirectory = 'C:\src' }
+
+## Running a build
+
+**To try a build without installing it,** an administrative install unpacks
+the MSI into a folder and registers nothing with Windows:
+
+    msiexec /a openoffice510.msi /qn TARGETDIR=C:\offices\try
+
+`program\soffice.exe` is then under that folder.
+
+**The office's own `python.exe` cannot `import uno`.** Its launcher,
+`main/pyuno/zipcore/python.cxx`, puts `program\` on `PATH`, but in the MSVC
+build it sets `PYTHONPATH` to `python-core-<version>\lib` and its
+`site-packages` only. `uno.py` and `pyuno.pyd` are in `program\`, so the
+import fails with `No module named 'uno'` until `PYTHONPATH` names that
+folder. This was seen on a build of `icu-74-dev`, a branch from trunk
+`6ffe8a44f9` whose `pyuno` and `python` modules are trunk's.
+
 ## Known gap: no modern CRT is staged
 
 With a modern toolset, `configure` used to call `oowintool --msvc-copy-dlls`,
