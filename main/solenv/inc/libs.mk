@@ -41,10 +41,14 @@ ICUDATALIB=-licudt$(ICU_MAJOR)
 ICUINLIB=-licuin
 ICUUCLIB=-licuuc
 ICUDATALIB=-licudt
-.ELSE			# "$(GUI)$(COM)"=="WNTGCC"
+.ELIF "$(OS)"=="MACOSX" || "$(SYSTEM_ICU)"=="YES"
 ICUINLIB=-licui18n
 ICUUCLIB=-licuuc
 ICUDATALIB=-licudata
+.ELSE			# "$(GUI)$(COM)"=="WNTGCC"
+ICUINLIB=-licui18naoo
+ICUUCLIB=-licuucaoo
+ICUDATALIB=-licudataaoo
 .ENDIF			# "$(GUI)$(COM)"=="WNTGCC"
 .IF "$(GUI)"=="OS2"
 I18NUTILLIB=-li18nutil

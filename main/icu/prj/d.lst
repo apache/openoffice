@@ -20,15 +20,23 @@ mkdir: %_DEST%\inc%_EXT%\external\unicode
 ..\%__SRC%\bin\gencmn.exe   %_DEST%\bin%_EXT%\gencmn.exe
 
 ..\%__SRC%\lib\libicudata.*.*.*     %_DEST%\lib%_EXT%\
+..\%__SRC%\lib\libicudataaoo.*.*.*  %_DEST%\lib%_EXT%\
 ..\%__SRC%\lib\libicui18n.*.*.*     %_DEST%\lib%_EXT%\
+..\%__SRC%\lib\libicui18naoo.*.*.*  %_DEST%\lib%_EXT%\
 ..\%__SRC%\lib\libicuuc.*.*.*       %_DEST%\lib%_EXT%\
+..\%__SRC%\lib\libicuucaoo.*.*.*    %_DEST%\lib%_EXT%\
 ..\%__SRC%\lib\libicutu.*.*.*       %_DEST%\lib%_EXT%\
+..\%__SRC%\lib\libicutuaoo.*.*.*    %_DEST%\lib%_EXT%\
 ..\icuversion.mk %_DEST%\inc%_EXT%\icuversion.mk
 
 linklib: libicudata.*.*.*
+linklib: libicudataaoo.*.*.*
 linklib: libicui18n.*.*.*
+linklib: libicui18naoo.*.*.*
 linklib: libicuuc.*.*.*
+linklib: libicuucaoo.*.*.*
 linklib: libicutu.*.*.*
+linklib: libicutuaoo.*.*.*
 symlink: %_DEST%\lib%_EXT%\libicudata.74.2.dylib %_DEST%\lib%_EXT%\libicudata.74.dylib
 symlink: %_DEST%\lib%_EXT%\libicui18n.74.2.dylib %_DEST%\lib%_EXT%\libicui18n.74.dylib
 symlink: %_DEST%\lib%_EXT%\libicuuc.74.2.dylib %_DEST%\lib%_EXT%\libicuuc.74.dylib

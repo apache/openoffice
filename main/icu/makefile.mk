@@ -34,7 +34,7 @@ TARGET=so_icu
 .INCLUDE :	icuversion.mk
 
 # Since ICU 49 the version is two numbers.  A Windows DLL carries only the
-# MAJOR one (icuuc74.dll), a Unix library MAJOR.MINOR (libicuuc.so.74.2,
+# MAJOR one (icuuc74.dll), a Unix library MAJOR.MINOR (libicuucaoo.so.74.2,
 # libicuuc.74.2.dylib).  ICU 58 removed the layout engine (icule/iculx).
 TARFILE_NAME=icu4c-$(ICU_MAJOR)_$(ICU_MINOR)-src
 TARFILE_MD5=94c0b370f43123ea92b146ebea9c709d
@@ -80,7 +80,15 @@ LDFLAGSADD+=$(FBSD_GCC_RPATH)
 
 CONFIGURE_DIR=source
 
-CONFIGURE_ACTION=sh -c 'CFLAGS="$(icu_CFLAGS)" CXXFLAGS="$(icu_CXXFLAGS)" LDFLAGS="$(icu_LDFLAGS) $(LDFLAGSADD)" ./configure --disable-samples --disable-tests --disable-extras --enable-shared=yes'
+# A system ICU 74 has the same SONAMEs and symbols, and an ELF loader would let
+# it stand in for ours.  The suffix renames both; uconfig.h then carries it.
+.IF "$(OS)"!="MACOSX"
+icu_LIBSUFFIX=--with-library-suffix=aoo
+.ENDIF
+CONFIGURE_ACTION=sh -c 'CFLAGS="$(icu_CFLAGS)" CXXFLAGS="$(icu_CXXFLAGS)" LDFLAGS="$(icu_LDFLAGS) $(LDFLAGSADD)" ./configure --disable-samples --disable-tests --disable-extras --enable-shared=yes $(icu_LIBSUFFIX)'
+.IF "$(OS)"!="MACOSX"
+CONFIGURE_ACTION+=&& cat uconfig.h.prepend common$/unicode$/uconfig.h > uconfig.h.aoo && mv uconfig.h.aoo common$/unicode$/uconfig.h
+.ENDIF
 CONFIGURE_FLAGS=
 
 BUILD_DIR=$(CONFIGURE_DIR)
@@ -101,18 +109,18 @@ OUT2LIB= \
 	$(BUILD_DIR)$/lib$/libicutu$(DLLPOST)
 .ELSE
 OUT2LIB= \
-	$(BUILD_DIR)$/lib$/libicudata$(DLLPOST).$(ICU_MAJOR).$(ICU_MINOR) \
-	$(BUILD_DIR)$/lib$/libicudata$(DLLPOST).$(ICU_MAJOR) \
-	$(BUILD_DIR)$/lib$/libicudata$(DLLPOST) \
-	$(BUILD_DIR)$/lib$/libicuuc$(DLLPOST).$(ICU_MAJOR).$(ICU_MINOR) \
-	$(BUILD_DIR)$/lib$/libicuuc$(DLLPOST).$(ICU_MAJOR) \
-	$(BUILD_DIR)$/lib$/libicuuc$(DLLPOST) \
-	$(BUILD_DIR)$/lib$/libicui18n$(DLLPOST).$(ICU_MAJOR).$(ICU_MINOR) \
-	$(BUILD_DIR)$/lib$/libicui18n$(DLLPOST).$(ICU_MAJOR) \
-	$(BUILD_DIR)$/lib$/libicui18n$(DLLPOST) \
-	$(BUILD_DIR)$/lib$/libicutu$(DLLPOST).$(ICU_MAJOR).$(ICU_MINOR) \
-	$(BUILD_DIR)$/lib$/libicutu$(DLLPOST).$(ICU_MAJOR) \
-	$(BUILD_DIR)$/lib$/libicutu$(DLLPOST)
+	$(BUILD_DIR)$/lib$/libicudataaoo$(DLLPOST).$(ICU_MAJOR).$(ICU_MINOR) \
+	$(BUILD_DIR)$/lib$/libicudataaoo$(DLLPOST).$(ICU_MAJOR) \
+	$(BUILD_DIR)$/lib$/libicudataaoo$(DLLPOST) \
+	$(BUILD_DIR)$/lib$/libicuucaoo$(DLLPOST).$(ICU_MAJOR).$(ICU_MINOR) \
+	$(BUILD_DIR)$/lib$/libicuucaoo$(DLLPOST).$(ICU_MAJOR) \
+	$(BUILD_DIR)$/lib$/libicuucaoo$(DLLPOST) \
+	$(BUILD_DIR)$/lib$/libicui18naoo$(DLLPOST).$(ICU_MAJOR).$(ICU_MINOR) \
+	$(BUILD_DIR)$/lib$/libicui18naoo$(DLLPOST).$(ICU_MAJOR) \
+	$(BUILD_DIR)$/lib$/libicui18naoo$(DLLPOST) \
+	$(BUILD_DIR)$/lib$/libicutuaoo$(DLLPOST).$(ICU_MAJOR).$(ICU_MINOR) \
+	$(BUILD_DIR)$/lib$/libicutuaoo$(DLLPOST).$(ICU_MAJOR) \
+	$(BUILD_DIR)$/lib$/libicutuaoo$(DLLPOST)
 .ENDIF
 
 OUT2BIN= \
