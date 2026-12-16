@@ -381,6 +381,9 @@ $IScm ($ALcm | $NUcm);
 $CM+ $OPcm;
 $CLcm ($ALcm | $NUcm);
 
+# LB 30b  Do not break between an emoji base and an emoji modifier
+[:LineBreak = E_Base:] $CM* [:LineBreak = E_Modifier:];
+
 
 
 #
