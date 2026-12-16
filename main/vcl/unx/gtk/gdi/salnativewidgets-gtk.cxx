@@ -718,6 +718,11 @@ sal_Bool GtkSalGraphics::drawNativeControl(	ControlType nType,
 							const OUString& rCaption )
 {
 	sal_Bool			returnVal = sal_False;
+	// Contract: only return sal_False before any output has reached the
+	// drawable. On sal_False VCL falls back to generic drawing, so a
+	// mid-paint failure here would draw the control twice. All current
+	// sal_False returns in the NWPaint* paths are pre-paint guards
+	// (null drawable/pixmap, degenerate rects). See Phase 16 audit.
 	// get a GC with current clipping region set
     GetFontGC();
 
