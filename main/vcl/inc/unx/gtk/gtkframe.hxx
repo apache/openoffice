@@ -185,6 +185,7 @@ class GtkSalFrame : public SalFrame
     bool                            m_bSendModChangeOnRelease;
     bool                            m_bWindowIsGtkPlug;
     bool                            m_bSetFocusOnMap;
+    bool                            m_bFloatGrabCounted;
     String                          m_aTitle;
 
     IMHandler*                      m_pIMHandler;
@@ -244,6 +245,10 @@ class GtkSalFrame : public SalFrame
             !(m_nStyle & SAL_FRAME_STYLE_OWNERDRAWDECORATION) && // toolbars are also not
             !(m_nStyle & SAL_FRAME_STYLE_FLOAT_FOCUSABLE);       // focusable floats are not
     }
+
+    // Balances a counted float-grab contribution of this frame against
+    // the process-global m_nFloats counter (see Show()/dtor/teardown).
+    void decFloatGrabCount();
 
     bool isChild( bool bPlug = true, bool bSysChild = true )
     {
