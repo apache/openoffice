@@ -697,7 +697,7 @@ static void lcl_set_accept_focus( GtkWindow* pWindow, gboolean bAccept, bool bBe
     else if( ! bBeforeRealize )
     {
         Display* pDisplay = GetX11SalData()->GetDisplay()->GetDisplay();
-        XLIB_Window aWindow = GDK_WINDOW_XWINDOW( GTK_WIDGET(pWindow)->window );
+        XLIB_Window aWindow = gdk_x11_drawable_get_xid( GTK_WIDGET(pWindow)->window );
         XWMHints* pHints = XGetWMHints( pDisplay, aWindow );
         if( ! pHints )
         {
@@ -758,7 +758,7 @@ static void lcl_set_user_time( GdkWindow* i_pWindow, guint32 i_nTime )
     else
     {
         Display* pDisplay = GetX11SalData()->GetDisplay()->GetDisplay();
-        XLIB_Window aWindow = GDK_WINDOW_XWINDOW( i_pWindow );
+        XLIB_Window aWindow = gdk_x11_drawable_get_xid( i_pWindow );
         Atom nUserTime = XInternAtom( pDisplay, "_NET_WM_USER_TIME", True );
         if( nUserTime )
         {
@@ -1881,7 +1881,7 @@ void GtkSalFrame::ShowFullScreen( sal_Bool bFullScreen, sal_Int32 nScreen )
                 // _NET_WM_STATE_FULLSCREEN (Metacity <-> KWin)
                 if( ! getDisplay()->getWMAdaptor()->isLegacyPartialFullscreen() )
                 {
-                    pDisp->getWMAdaptor()->setFullScreenMonitors( GDK_WINDOW_XWINDOW( GTK_WIDGET(m_pWindow)->window ), nScreen );
+                    pDisp->getWMAdaptor()->setFullScreenMonitors( gdk_x11_drawable_get_xid( GTK_WIDGET(m_pWindow)->window ), nScreen );
                     if( !(m_nStyle & SAL_FRAME_STYLE_SIZEABLE) )
                         gtk_window_set_resizable( GTK_WINDOW(m_pWindow), sal_True );
                     gtk_window_fullscreen( GTK_WINDOW( m_pWindow ) );
@@ -1960,7 +1960,7 @@ void GtkSalFrame::setAutoLock( bool bLock )
 	int nMessage = bLock ? XAUTOLOCK_ENABLE : XAUTOLOCK_DISABLE;
 
 	XChangeProperty( GDK_DISPLAY_XDISPLAY( pDisplay ),
-					 GDK_WINDOW_XID( pRootWin ),
+					 gdk_x11_drawable_get_xid( pRootWin ),
 					 nAtom, XA_INTEGER,
 					 8, PropModeReplace,
 					 (unsigned char*)&nMessage,
@@ -2256,7 +2256,7 @@ void GtkSalFrame::SetPointerPos( long nX, long nY )
     unsigned int nWindowTop  = maGeometry.nY + nY;
 
     XWarpPointer( GDK_DISPLAY_XDISPLAY (pDisplay), None,
-				  GDK_WINDOW_XID (gdk_screen_get_root_window( pScreen ) ),
+				  gdk_x11_drawable_get_xid(gdk_screen_get_root_window( pScreen ) ),
                   0, 0, 0, 0, nWindowLeft, nWindowTop);
     // #i38648# ask for the next motion hint
     gint x, y;
@@ -2349,7 +2349,7 @@ SalBitmap* GtkSalFrame::SnapShot()
 	X11SalBitmap *pBmp = new X11SalBitmap;
 	GdkWindow *pWin = getGdkWindow();
 	if( pBmp->SnapShot( GDK_DISPLAY_XDISPLAY( getGdkDisplay() ),
-						GDK_WINDOW_XID( pWin ) ) )
+						gdk_x11_drawable_get_xid( pWin ) ) )
 		return pBmp;
 	else
 		delete pBmp;
@@ -2991,7 +2991,7 @@ gboolean GtkSalFrame::signalMap( GtkWidget*, GdkEvent*, gpointer frame )
     if( bSetFocus )
     {
         XSetInputFocus( pThis->getDisplay()->GetDisplay(),
-                        GDK_WINDOW_XWINDOW( GTK_WIDGET(pThis->m_pWindow)->window),
+                        gdk_x11_drawable_get_xid( GTK_WIDGET(pThis->m_pWindow)->window),
                         RevertToParent, CurrentTime );
     }
 
@@ -3039,7 +3039,7 @@ gboolean GtkSalFrame::signalConfigure( GtkWidget*, GdkEventConfigure* pEvent, gp
      */
     XLIB_Window aChild;
     XTranslateCoordinates( pThis->getDisplay()->GetDisplay(),
-                           GDK_WINDOW_XWINDOW(GTK_WIDGET(pThis->m_pWindow)->window),
+                           gdk_x11_drawable_get_xid(GTK_WIDGET(pThis->m_pWindow)->window),
                            pThis->getDisplay()->GetRootWindow( pThis->getDisplay()->GetDefaultScreenNumber() ),
                            0, 0,
                            &x, &y,
@@ -3287,7 +3287,7 @@ void GtkSalFrame::signalStyleSet( GtkWidget*, GtkStyle* pPrevious, gpointer fram
     GdkWindow* pWin = GTK_WIDGET(pThis->getWindow())->window;
     if( pWin )
     {
-        XLIB_Window aWin = GDK_WINDOW_XWINDOW(pWin);
+        XLIB_Window aWin = gdk_x11_drawable_get_xid(pWin);
         if( aWin != None )
             XSetWindowBackgroundPixmap( pThis->getDisplay()->GetDisplay(),
                                         aWin,
