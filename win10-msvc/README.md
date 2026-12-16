@@ -374,14 +374,19 @@ catch remains: `configure` then takes the 64-bit library directory to be
 `<dir>/../amd64`, and a modern toolset calls it `x64`. What that does to the
 64-bit ActiveX control has not been measured.
 
-This line got `configure` through on that machine. It has not yet been taken
-through a full build.
+**Java** must be a 32-bit JDK 8. `configure` accepts a 64-bit one, but then
+`bean` cannot link `officebean.dll`: the JDK's `jawt.lib` is x64 (`LNK4272`),
+so `JAWT_GetAWT@8` stays unresolved (`LNK2019`). The OpenLogic 8u502
+`windows-x32` zip works unpacked, with no installer.
+
+This line took a full build through to `openoffice510.msi` on that machine,
+on a branch from trunk `6ffe8a44f9` with the `extension_post.mk` fix below.
 
     ./configure \
       --with-cl-home="/cygdrive/c/Program Files/Microsoft Visual Studio/2022/Professional/VC/Tools/MSVC/14.29.30133" \
       --with-frame-home=/cygdrive/c/Microsoft_SDKs/Windows/v7.0 \
       --with-host-python=/cygdrive/c/Python312/python.exe \
-      --with-jdk-home="/cygdrive/c/Program Files/OpenLogic/jdk-8.0.502.07-hotspot" \
+      --with-jdk-home=/cygdrive/c/tools/openlogic-openjdk-8u502-b07-windows-x32 \
       --with-ant-home=/cygdrive/c/tools/apache-ant-1.10.18 \
       --with-nasm-home=/cygdrive/c/tools/nasm-2.16.03 \
       --with-nsis-path=/cygdrive/c/NSIS \
@@ -427,10 +432,13 @@ branch targets compiling; the CRT/SxS story is the phase after" -- so this is
 inherited, not newly introduced. It is recorded here because it is invisible
 until someone installs the result on a machine without Visual Studio.
 
-Two extensions still copy the VC90 files on x86: `solenv/inc/extension_post.mk`
-packs them into any extension with `COMPONENT_LIBRARIES`, which is `mysqlc` and
-`sdext/source/pdfimport`. Both are off by default. With either one enabled, a
-modern build without VS2008 has no such files to copy; that has not been tried.
+Two extensions also packed the VC90 files on x86: `solenv/inc/extension_post.mk`
+copies them into any extension with `COMPONENT_LIBRARIES`, which is `mysqlc` and
+`sdext/source/pdfimport`. PDF import is now on by default, and a build without
+VS2008 stopped there with `cp: cannot stat .../msvcr90.dll`. The copy now runs
+only for VS2008 (`COMEX` 12). The old guard, `"$(CCNUMVER)" > "001499999999"`,
+never filtered anything: in dmake 4.13 `>` and `<` always test true (`2 > 3`
+does), while `>=` compares correctly.
 
 Related, same cause, harmless: `configure` prints
 `Can't find MS Visual Studio / VC++ at ./oowintool line 228`. That is
