@@ -394,6 +394,7 @@ GtkSalFrame::GtkSalFrame( SalFrame* pParent, sal_uLong nStyle )
     m_bDefaultPos		= true;
     m_bDefaultSize		= ( (nStyle & SAL_FRAME_STYLE_SIZEABLE) && ! pParent );
     m_bWindowIsGtkPlug  = false;
+    m_bFloatGrabCounted = false;
     Init( pParent, nStyle );
 }
 
@@ -409,6 +410,7 @@ GtkSalFrame::GtkSalFrame( SystemParentData* pSysData )
     getDisplay()->setHaveSystemChildFrame();
     m_bDefaultPos		= true;
     m_bDefaultSize		= true;
+    m_bFloatGrabCounted = false;
     Init( pSysData );
 }
 
@@ -449,6 +451,8 @@ GtkSalFrame::~GtkSalFrame()
 
     if( m_pIMHandler )
         delete m_pIMHandler;
+
+    decFloatGrabCount();
 
     if( m_pFixedContainer )
         gtk_widget_destroy( GTK_WIDGET(m_pFixedContainer) );
@@ -1330,6 +1334,16 @@ static void initClientId()
     }
 }
 
+void GtkSalFrame::decFloatGrabCount()
+{
+    if( ! m_bFloatGrabCounted )
+        return;
+    m_bFloatGrabCounted = false;
+    m_nFloats--;
+    if( ! getDisplay()->GetCaptureFrame() && m_nFloats == 0 )
+        grabPointer( sal_False );
+}
+
 void GtkSalFrame::Show( sal_Bool bVisible, sal_Bool bNoActivate )
 {
     if( m_pWindow )
@@ -1408,8 +1422,9 @@ void GtkSalFrame::Show( sal_Bool bVisible, sal_Bool bNoActivate )
 
             gtk_widget_show( m_pWindow );
 
-            if( isFloatGrabWindow() )
+            if( isFloatGrabWindow() && ! m_bFloatGrabCounted )
             {
+                m_bFloatGrabCounted = true;
                 m_nFloats++;
                 if( ! getDisplay()->GetCaptureFrame() && m_nFloats == 1 )
                     grabPointer( sal_True, sal_True );
@@ -1423,11 +1438,7 @@ void GtkSalFrame::Show( sal_Bool bVisible, sal_Bool bNoActivate )
         else
         {
             if( isFloatGrabWindow() )
-            {
-                m_nFloats--;
-                if( ! getDisplay()->GetCaptureFrame() && m_nFloats == 0)
-                    grabPointer( sal_False );
-            }
+                decFloatGrabCount();
             gtk_widget_hide( m_pWindow );
             if( m_pIMHandler )
                 m_pIMHandler->focusChanged( false );
@@ -2461,6 +2472,7 @@ void GtkSalFrame::createNewWindow( XLIB_Window aNewParent, bool bXEmbed, int nSc
         getDisplay()->deregisterFrameWindow( (XLIB_Window)m_aForeignParentWindow, this );
     if( m_aForeignTopLevelWindow != None )
         getDisplay()->deregisterFrameWindow( (XLIB_Window)m_aForeignTopLevelWindow, this );
+    decFloatGrabCount();
     if( m_pFixedContainer )
         gtk_widget_destroy( GTK_WIDGET(m_pFixedContainer) );
     if( m_pWindow )
