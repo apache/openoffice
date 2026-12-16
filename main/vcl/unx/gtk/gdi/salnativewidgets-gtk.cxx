@@ -1162,12 +1162,12 @@ sal_Bool GtkSalGraphics::NWPaintGTKButton(
         clipRect.height = it->GetHeight();
 
         // Buttons must paint opaque since some themes have alpha-channel enabled buttons
-        gtk_paint_flat_box( gWidgetData[m_nScreen].gBtnWidget->style, gdkDrawable, GTK_STATE_NORMAL, GTK_SHADOW_NONE,
+        gtk_paint_flat_box( gtk_widget_get_style(gWidgetData[m_nScreen].gBtnWidget), gdkDrawable, GTK_STATE_NORMAL, GTK_SHADOW_NONE,
                             &clipRect, m_pWindow, "base", x, y, w, h );
 
         if ( (nState & CTRL_STATE_DEFAULT) && (GTK_BUTTON(gWidgetData[m_nScreen].gBtnWidget)->relief == GTK_RELIEF_NORMAL) )
         {
-            gtk_paint_box( gWidgetData[m_nScreen].gBtnWidget->style, gdkDrawable, GTK_STATE_NORMAL, GTK_SHADOW_IN,
+            gtk_paint_box( gtk_widget_get_style(gWidgetData[m_nScreen].gBtnWidget), gdkDrawable, GTK_STATE_NORMAL, GTK_SHADOW_IN,
                            &clipRect, gWidgetData[m_nScreen].gBtnWidget, "buttondefault", x, y, w, h );
         }
 
@@ -1175,7 +1175,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKButton(
             || (nState & CTRL_STATE_PRESSED)
 		    || (nState & CTRL_STATE_ROLLOVER) )
         {
-            gtk_paint_box( gWidgetData[m_nScreen].gBtnWidget->style, gdkDrawable, stateType, shadowType,
+            gtk_paint_box( gtk_widget_get_style(gWidgetData[m_nScreen].gBtnWidget), gdkDrawable, stateType, shadowType,
                            &clipRect, gWidgetData[m_nScreen].gBtnWidget, "button", xi, yi, wi, hi );
         }
     }
@@ -1185,10 +1185,10 @@ sal_Bool GtkSalGraphics::NWPaintGTKButton(
 	{
 		if (interiorFocus)
 		{
-			x += gWidgetData[m_nScreen].gBtnWidget->style->xthickness + focusPad;
-			y += gWidgetData[m_nScreen].gBtnWidget->style->ythickness + focusPad;
-			w -= 2 * (gWidgetData[m_nScreen].gBtnWidget->style->xthickness + focusPad);
-			h -=  2 * (gWidgetData[m_nScreen].gBtnWidget->style->xthickness + focusPad);
+			x += gtk_widget_get_style(gWidgetData[m_nScreen].gBtnWidget)->xthickness + focusPad;
+			y += gtk_widget_get_style(gWidgetData[m_nScreen].gBtnWidget)->ythickness + focusPad;
+			w -= 2 * (gtk_widget_get_style(gWidgetData[m_nScreen].gBtnWidget)->xthickness + focusPad);
+			h -=  2 * (gtk_widget_get_style(gWidgetData[m_nScreen].gBtnWidget)->xthickness + focusPad);
 		}
 		else
 		{
@@ -1198,7 +1198,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKButton(
 			h += 2 * (focusWidth + focusPad);
 		}
 		if ( !interiorFocus )
-			gtk_paint_focus( gWidgetData[m_nScreen].gBtnWidget->style, gdkDrawable, stateType, &clipRect,
+			gtk_paint_focus( gtk_widget_get_style(gWidgetData[m_nScreen].gBtnWidget), gdkDrawable, stateType, &clipRect,
                              gWidgetData[m_nScreen].gBtnWidget, "button", x, y, w, h );
 	}
 #endif
@@ -1307,7 +1307,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKRadio( GdkDrawable* gdkDrawable,
         clipRect.width = it->GetWidth();
         clipRect.height = it->GetHeight();
 
-        gtk_paint_option( gWidgetData[m_nScreen].gRadioWidget->style, gdkDrawable, stateType, shadowType,
+        gtk_paint_option( gtk_widget_get_style(gWidgetData[m_nScreen].gRadioWidget), gdkDrawable, stateType, shadowType,
                           &clipRect, gWidgetData[m_nScreen].gRadioWidget, "radiobutton",
                           x, y, indicator_size, indicator_size );
     }
@@ -1354,7 +1354,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKCheck( GdkDrawable* gdkDrawable,
         clipRect.width = it->GetWidth();
         clipRect.height = it->GetHeight();
 
-        gtk_paint_check( gWidgetData[m_nScreen].gCheckWidget->style, gdkDrawable, stateType, shadowType,
+        gtk_paint_check( gtk_widget_get_style(gWidgetData[m_nScreen].gCheckWidget), gdkDrawable, stateType, shadowType,
                          &clipRect, gWidgetData[m_nScreen].gCheckWidget, "checkbutton",
                          x, y, indicator_size, indicator_size );
     }
@@ -1593,10 +1593,10 @@ sal_Bool GtkSalGraphics::NWPaintGTKScrollbar( ControlType, ControlPart nPart,
 	NWConvertVCLStateToGTKState( nState, &stateType, &shadowType );
 	NWSetWidgetState( GTK_WIDGET(scrollbarWidget), nState, stateType );
 	NWSetWidgetState( gWidgetData[m_nScreen].gBtnWidget, nState, stateType );
-	style = GTK_WIDGET( scrollbarWidget )->style;
+	style = gtk_widget_get_style(GTK_WIDGET( scrollbarWidget ));
 
 	// ----------------- TROUGH
-	gtk_paint_flat_box( gWidgetData[m_nScreen].gBtnWidget->style, gdkDrawable,
+	gtk_paint_flat_box( gtk_widget_get_style(gWidgetData[m_nScreen].gBtnWidget), gdkDrawable,
                         GTK_STATE_NORMAL, GTK_SHADOW_NONE, gdkRect,
                         m_pWindow, "base", x, y,
                         w, h );
@@ -1904,11 +1904,11 @@ static void NWPaintOneEditBox(	int nScreen,
     }
 	NWSetWidgetState( widget, nState, stateType );
 
-	gtk_paint_flat_box( pBGWidget->style, gdkDrawable, stateType, GTK_SHADOW_NONE,
+	gtk_paint_flat_box( gtk_widget_get_style(pBGWidget), gdkDrawable, stateType, GTK_SHADOW_NONE,
                         gdkRect, pBGWidget, "entry_bg",
                         aEditBoxRect.Left(), aEditBoxRect.Top(),
                         aEditBoxRect.GetWidth(), aEditBoxRect.GetHeight() );
-	gtk_paint_shadow( widget->style, gdkDrawable, GTK_STATE_NORMAL, GTK_SHADOW_IN,
+	gtk_paint_shadow( gtk_widget_get_style(widget), gdkDrawable, GTK_STATE_NORMAL, GTK_SHADOW_IN,
                       gdkRect, widget, "entry",
                       aEditBoxRect.Left(), aEditBoxRect.Top(),
                       aEditBoxRect.GetWidth(), aEditBoxRect.GetHeight() );
@@ -1994,7 +1994,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKSpinBox( ControlType nType, ControlPart nPart
 		Rectangle		shadowRect( upBtnRect );
 
 		shadowRect.Union( downBtnRect );
-		gtk_paint_box( gWidgetData[m_nScreen].gSpinButtonWidget->style, pixmap, GTK_STATE_NORMAL, shadowType, NULL,
+		gtk_paint_box( gtk_widget_get_style(gWidgetData[m_nScreen].gSpinButtonWidget), pixmap, GTK_STATE_NORMAL, shadowType, NULL,
 			gWidgetData[m_nScreen].gSpinButtonWidget, "spinbutton",
 			(shadowRect.Left() - pixmapRect.Left()), (shadowRect.Top() - pixmapRect.Top()),
 			shadowRect.GetWidth(), shadowRect.GetHeight() );
@@ -2028,10 +2028,10 @@ static Rectangle NWGetSpinButtonRect( int nScreen,
 
 	NWEnsureGTKSpinButton( nScreen );
 
-	buttonSize = MAX( PANGO_PIXELS( pango_font_description_get_size(GTK_WIDGET(gWidgetData[nScreen].gSpinButtonWidget)->style->font_desc) ),
+	buttonSize = MAX( PANGO_PIXELS( pango_font_description_get_size(gtk_widget_get_style(GTK_WIDGET(gWidgetData[nScreen].gSpinButtonWidget))->font_desc) ),
 				   MIN_SPIN_ARROW_WIDTH );
 	buttonSize -= buttonSize % 2 - 1; /* force odd */
-	buttonRect.SetSize( Size( buttonSize + 2 * gWidgetData[nScreen].gSpinButtonWidget->style->xthickness,
+	buttonRect.SetSize( Size( buttonSize + 2 * gtk_widget_get_style(gWidgetData[nScreen].gSpinButtonWidget)->xthickness,
                               buttonRect.GetHeight() ) );
 	buttonRect.setX( aAreaRect.Left() + (aAreaRect.GetWidth() - buttonRect.GetWidth()) );
 	if ( nPart == PART_BUTTON_UP )
@@ -2078,12 +2078,12 @@ static void NWPaintOneSpinButton( int nScreen,
 	buttonRect = NWGetSpinButtonRect( nScreen, nType, nPart, aAreaRect, nState, aValue, rCaption );
 
 	NWSetWidgetState( gWidgetData[nScreen].gSpinButtonWidget, nState, stateType );
-	gtk_paint_box( gWidgetData[nScreen].gSpinButtonWidget->style, pixmap, stateType, shadowType, NULL, gWidgetData[nScreen].gSpinButtonWidget,
+	gtk_paint_box( gtk_widget_get_style(gWidgetData[nScreen].gSpinButtonWidget), pixmap, stateType, shadowType, NULL, gWidgetData[nScreen].gSpinButtonWidget,
 			(nPart == PART_BUTTON_UP) ? "spinbutton_up" : "spinbutton_down",
 			(buttonRect.Left() - aAreaRect.Left()), (buttonRect.Top() - aAreaRect.Top()),
 			buttonRect.GetWidth(), buttonRect.GetHeight() );
 
-	arrowSize = (buttonRect.GetWidth() - (2 * gWidgetData[nScreen].gSpinButtonWidget->style->xthickness)) - 4;
+	arrowSize = (buttonRect.GetWidth() - (2 * gtk_widget_get_style(gWidgetData[nScreen].gSpinButtonWidget)->xthickness)) - 4;
 	arrowSize -= arrowSize % 2 - 1; /* force odd */
     arrowRect.SetSize( Size( arrowSize, arrowSize ) );
 	arrowRect.setX( buttonRect.Left() + (buttonRect.GetWidth() - arrowRect.GetWidth()) / 2 );
@@ -2092,7 +2092,7 @@ static void NWPaintOneSpinButton( int nScreen,
 	else
 		arrowRect.setY( buttonRect.Top() + (buttonRect.GetHeight() - arrowRect.GetHeight()) / 2 - 1);
 
-	gtk_paint_arrow( gWidgetData[nScreen].gSpinButtonWidget->style, pixmap, stateType, GTK_SHADOW_OUT, NULL, gWidgetData[nScreen].gSpinButtonWidget,
+	gtk_paint_arrow( gtk_widget_get_style(gWidgetData[nScreen].gSpinButtonWidget), pixmap, stateType, GTK_SHADOW_OUT, NULL, gWidgetData[nScreen].gSpinButtonWidget,
 			"spinbutton", (nPart == PART_BUTTON_UP) ? GTK_ARROW_UP : GTK_ARROW_DOWN, sal_True,
 			(arrowRect.Left() - aAreaRect.Left()), (arrowRect.Top() - aAreaRect.Top()),
 			arrowRect.GetWidth(), arrowRect.GetHeight() );
@@ -2157,18 +2157,18 @@ sal_Bool GtkSalGraphics::NWPaintGTKComboBox( GdkDrawable* gdkDrawable,
                                nState, aValue, rCaption );
 
         // Buttons must paint opaque since some themes have alpha-channel enabled buttons
-        gtk_paint_flat_box( gWidgetData[m_nScreen].gBtnWidget->style, gdkDrawable, GTK_STATE_NORMAL, GTK_SHADOW_NONE,
+        gtk_paint_flat_box( gtk_widget_get_style(gWidgetData[m_nScreen].gBtnWidget), gdkDrawable, GTK_STATE_NORMAL, GTK_SHADOW_NONE,
                             &clipRect, m_pWindow, "base",
                             x+(buttonRect.Left() - pixmapRect.Left()),
                             y+(buttonRect.Top() - pixmapRect.Top()),
                             buttonRect.GetWidth(), buttonRect.GetHeight() );
-        gtk_paint_box( GTK_COMBO(gWidgetData[m_nScreen].gComboWidget)->button->style, gdkDrawable, stateType, shadowType,
+        gtk_paint_box( gtk_widget_get_style(GTK_COMBO(gWidgetData[m_nScreen].gComboWidget)->button), gdkDrawable, stateType, shadowType,
                        &clipRect, GTK_COMBO(gWidgetData[m_nScreen].gComboWidget)->button, "button",
                        x+(buttonRect.Left() - pixmapRect.Left()),
                        y+(buttonRect.Top() - pixmapRect.Top()),
                        buttonRect.GetWidth(), buttonRect.GetHeight() );
 
-        gtk_paint_arrow( gWidgetData[m_nScreen].gArrowWidget->style, gdkDrawable, stateType, shadowType,
+        gtk_paint_arrow( gtk_widget_get_style(gWidgetData[m_nScreen].gArrowWidget), gdkDrawable, stateType, shadowType,
                          &clipRect, gWidgetData[m_nScreen].gArrowWidget, "arrow", GTK_ARROW_DOWN, sal_True,
                          x+(arrowRect.Left() - pixmapRect.Left()), y+(arrowRect.Top() - pixmapRect.Top()),
                          arrowRect.GetWidth(), arrowRect.GetHeight() );
@@ -2202,7 +2202,7 @@ static Rectangle NWGetComboBoxButtonRect( int nScreen,
 
 	nArrowWidth = MIN_ARROW_SIZE + (GTK_MISC(gWidgetData[nScreen].gArrowWidget)->xpad * 2);
     nButtonWidth = nArrowWidth +
-                   ((BTN_CHILD_SPACING + gWidgetData[nScreen].gDropdownWidget->style->xthickness) * 2)
+                   ((BTN_CHILD_SPACING + gtk_widget_get_style(gWidgetData[nScreen].gDropdownWidget)->xthickness) * 2)
 				   + (2 * (nFocusWidth+nFocusPad));
     if( nPart == PART_BUTTON_DOWN )
     {
@@ -2217,8 +2217,8 @@ static Rectangle NWGetComboBoxButtonRect( int nScreen,
         gint adjust_x = GTK_CONTAINER(gWidgetData[nScreen].gComboWidget)->border_width +
                         nFocusWidth +
                         nFocusPad;
-        gint adjust_y = adjust_x + gWidgetData[nScreen].gComboWidget->style->ythickness;
-        adjust_x     += gWidgetData[nScreen].gComboWidget->style->xthickness;
+        gint adjust_y = adjust_x + gtk_widget_get_style(gWidgetData[nScreen].gComboWidget)->ythickness;
+        adjust_x     += gtk_widget_get_style(gWidgetData[nScreen].gComboWidget)->xthickness;
         aButtonRect.SetSize( Size( aAreaRect.GetWidth() - nButtonWidth - 2 * adjust_x,
                                    aAreaRect.GetHeight() - 2 * adjust_y ) );
         Point aEditPos = aAreaRect.TopLeft();
@@ -2336,20 +2336,20 @@ sal_Bool GtkSalGraphics::NWPaintGTKTabItem( ControlType nType, ControlPart,
 
 		case CTRL_FIXEDBORDER:
 		case CTRL_TAB_PANE:
-			gtk_paint_box_gap( gWidgetData[m_nScreen].gNotebookWidget->style, pixmap, GTK_STATE_NORMAL, GTK_SHADOW_OUT, NULL, gWidgetData[m_nScreen].gNotebookWidget,
+			gtk_paint_box_gap( gtk_widget_get_style(gWidgetData[m_nScreen].gNotebookWidget), pixmap, GTK_STATE_NORMAL, GTK_SHADOW_OUT, NULL, gWidgetData[m_nScreen].gNotebookWidget,
 				(char *)"notebook", 0, 0, pixmapRect.GetWidth(), pixmapRect.GetHeight(), GTK_POS_TOP, 0, 0 );
 			break;
 
 		case CTRL_TAB_ITEM:
 			stateType = ( nState & CTRL_STATE_SELECTED ) ? GTK_STATE_NORMAL : GTK_STATE_ACTIVE;
 
-			gtk_paint_extension( gWidgetData[m_nScreen].gNotebookWidget->style, pixmap, stateType, GTK_SHADOW_OUT, NULL, gWidgetData[m_nScreen].gNotebookWidget,
+			gtk_paint_extension( gtk_widget_get_style(gWidgetData[m_nScreen].gNotebookWidget), pixmap, stateType, GTK_SHADOW_OUT, NULL, gWidgetData[m_nScreen].gNotebookWidget,
 				(char *)"tab", (tabRect.Left() - pixmapRect.Left()), (tabRect.Top() - pixmapRect.Top()),
 				tabRect.GetWidth(), tabRect.GetHeight(), GTK_POS_BOTTOM );
 
 			if ( nState & CTRL_STATE_SELECTED )
 			{
-				gtk_paint_flat_box( gWidgetData[m_nScreen].gNotebookWidget->style, pixmap, stateType, GTK_SHADOW_NONE, NULL, m_pWindow,
+				gtk_paint_flat_box( gtk_widget_get_style(gWidgetData[m_nScreen].gNotebookWidget), pixmap, stateType, GTK_SHADOW_NONE, NULL, m_pWindow,
 					(char *)"base", 0, (pixmapRect.GetHeight() - 1), pixmapRect.GetWidth(), 1 );
 			}
 			break;
@@ -2439,17 +2439,17 @@ sal_Bool GtkSalGraphics::NWPaintGTKListBox( GdkDrawable* gdkDrawable,
         if ( nPart != PART_WINDOW )
         {
             // Listboxes must paint opaque since some themes have alpha-channel enabled bodies
-            gtk_paint_flat_box( gWidgetData[m_nScreen].gBtnWidget->style, gdkDrawable, GTK_STATE_NORMAL, GTK_SHADOW_NONE,
+            gtk_paint_flat_box( gtk_widget_get_style(gWidgetData[m_nScreen].gBtnWidget), gdkDrawable, GTK_STATE_NORMAL, GTK_SHADOW_NONE,
                                 &clipRect, m_pWindow, "base", x, y,
                                 pixmapRect.GetWidth(), pixmapRect.GetHeight() );
-            gtk_paint_box( gWidgetData[m_nScreen].gOptionMenuWidget->style, gdkDrawable, stateType, shadowType, &clipRect,
+            gtk_paint_box( gtk_widget_get_style(gWidgetData[m_nScreen].gOptionMenuWidget), gdkDrawable, stateType, shadowType, &clipRect,
                            gWidgetData[m_nScreen].gOptionMenuWidget, "optionmenu",
                            x+(widgetRect.Left() - pixmapRect.Left()),
                            y+(widgetRect.Top() - pixmapRect.Top()),
                            widgetRect.GetWidth(), widgetRect.GetHeight() );
             aIndicatorRect = NWGetListBoxIndicatorRect( m_nScreen, nType, nPart, widgetRect, nState,
                                                         aValue, rCaption );
-            gtk_paint_tab( gWidgetData[m_nScreen].gOptionMenuWidget->style, gdkDrawable, stateType, shadowType, &clipRect,
+            gtk_paint_tab( gtk_widget_get_style(gWidgetData[m_nScreen].gOptionMenuWidget), gdkDrawable, stateType, shadowType, &clipRect,
                            gWidgetData[m_nScreen].gOptionMenuWidget, "optionmenutab",
                            x+(aIndicatorRect.Left() - pixmapRect.Left()),
                            y+(aIndicatorRect.Top() - pixmapRect.Top()),
@@ -2459,7 +2459,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKListBox( GdkDrawable* gdkDrawable,
         {
             shadowType = GTK_SHADOW_IN;
 
-            gtk_paint_shadow( gWidgetData[m_nScreen].gScrolledWindowWidget->style, gdkDrawable, GTK_STATE_NORMAL, shadowType,
+            gtk_paint_shadow( gtk_widget_get_style(gWidgetData[m_nScreen].gScrolledWindowWidget), gdkDrawable, GTK_STATE_NORMAL, shadowType,
                 &clipRect, gWidgetData[m_nScreen].gScrolledWindowWidget, "scrolled_window",
                 x+(widgetRect.Left() - pixmapRect.Left()), y+(widgetRect.Top() - pixmapRect.Top()),
                 widgetRect.GetWidth(), widgetRect.GetHeight() );
@@ -2560,7 +2560,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKToolbar(
         // draw toolbar
         if( nPart == PART_DRAW_BACKGROUND_HORZ || nPart == PART_DRAW_BACKGROUND_VERT )
         {
-            gtk_paint_flat_box( gWidgetData[m_nScreen].gToolbarWidget->style,
+            gtk_paint_flat_box( gtk_widget_get_style(gWidgetData[m_nScreen].gToolbarWidget),
                                 gdkDrawable,
                                 (GtkStateType)GTK_STATE_NORMAL,
                                 GTK_SHADOW_NONE,
@@ -2568,7 +2568,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKToolbar(
                                 gWidgetData[m_nScreen].gToolbarWidget,
                                 "base",
                                 x, y, w, h );
-            gtk_paint_box( gWidgetData[m_nScreen].gToolbarWidget->style,
+            gtk_paint_box( gtk_widget_get_style(gWidgetData[m_nScreen].gToolbarWidget),
                            gdkDrawable,
                            stateType,
                            shadowType,
@@ -2580,7 +2580,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKToolbar(
         // draw grip
         else if( nPart == PART_THUMB_HORZ || nPart == PART_THUMB_VERT )
         {
-            gtk_paint_handle( gWidgetData[m_nScreen].gHandleBoxWidget->style,
+            gtk_paint_handle( gtk_widget_get_style(gWidgetData[m_nScreen].gHandleBoxWidget),
                               gdkDrawable,
                               GTK_STATE_NORMAL,
                               GTK_SHADOW_OUT,
@@ -2598,7 +2598,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKToolbar(
         {
             if( bPaintButton )
             {
-                gtk_paint_box( pButtonWidget->style, gdkDrawable,
+                gtk_paint_box( gtk_widget_get_style(pButtonWidget), gdkDrawable,
                                stateType,
                                shadowType,
                                &clipRect,
@@ -2657,7 +2657,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKMenubar(
             NWSetWidgetState( gWidgetData[m_nScreen].gMenubarWidget, nState, stateType );
 
             // #118704# for translucent menubar styles paint background first
-            gtk_paint_flat_box( gWidgetData[m_nScreen].gMenubarWidget->style,
+            gtk_paint_flat_box( gtk_widget_get_style(gWidgetData[m_nScreen].gMenubarWidget),
                                 gdkDrawable,
                                 GTK_STATE_NORMAL,
                                 GTK_SHADOW_NONE,
@@ -2665,7 +2665,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKMenubar(
                                 GTK_WIDGET(m_pWindow),
                                 "base",
                                 x, y, w, h );
-            gtk_paint_box( gWidgetData[m_nScreen].gMenubarWidget->style,
+            gtk_paint_box( gtk_widget_get_style(gWidgetData[m_nScreen].gMenubarWidget),
                            gdkDrawable,
                            stateType,
                            shadowType,
@@ -2678,7 +2678,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKMenubar(
         {
             if( nState & (CTRL_STATE_SELECTED|CTRL_STATE_ROLLOVER) )
             {
-                gtk_paint_box( gWidgetData[m_nScreen].gMenuItemMenubarWidget->style,
+                gtk_paint_box( gtk_widget_get_style(gWidgetData[m_nScreen].gMenuItemMenubarWidget),
                                gdkDrawable,
                                GTK_STATE_PRELIGHT,
                                selected_shadow_type,
@@ -2740,7 +2740,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKPopupMenu(
         if( nPart == PART_ENTIRE_CONTROL )
         {
             // #118704# for translucent menubar styles paint background first
-            gtk_paint_flat_box( gWidgetData[m_nScreen].gMenuWidget->style,
+            gtk_paint_flat_box( gtk_widget_get_style(gWidgetData[m_nScreen].gMenuWidget),
                                 gdkDrawable,
                                 GTK_STATE_NORMAL,
                                 GTK_SHADOW_NONE,
@@ -2748,7 +2748,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKPopupMenu(
                                 GTK_WIDGET(m_pWindow),
                                 "base",
                                 x, y, w, h );
-            gtk_paint_box( gWidgetData[m_nScreen].gMenuWidget->style,
+            gtk_paint_box( gtk_widget_get_style(gWidgetData[m_nScreen].gMenuWidget),
                            gdkDrawable,
                            GTK_STATE_NORMAL,
                            GTK_SHADOW_OUT,
@@ -2762,7 +2762,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKPopupMenu(
             if( nState & (CTRL_STATE_SELECTED|CTRL_STATE_ROLLOVER) )
             {
                 if( nState & CTRL_STATE_ENABLED )
-                gtk_paint_box( gWidgetData[m_nScreen].gMenuItemMenuWidget->style,
+                gtk_paint_box( gtk_widget_get_style(gWidgetData[m_nScreen].gMenuItemMenuWidget),
                                gdkDrawable,
                                GTK_STATE_PRELIGHT,
                                selected_shadow_type,
@@ -2793,7 +2793,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKPopupMenu(
 
             if ( nPart == PART_MENU_ITEM_CHECK_MARK )
             {
-                gtk_paint_check( pWidget->style,
+                gtk_paint_check( gtk_widget_get_style(pWidget),
                                  gdkDrawable,
                                  nStateType,
                                  nShadowType,
@@ -2804,7 +2804,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKPopupMenu(
             }
             else
             {
-                gtk_paint_option( pWidget->style,
+                gtk_paint_option( gtk_widget_get_style(pWidget),
                                   gdkDrawable,
                                   nStateType,
                                   nShadowType,
@@ -2844,7 +2844,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKTooltip(
         clipRect.width = it->GetWidth();
         clipRect.height = it->GetHeight();
 
-        gtk_paint_flat_box( gWidgetData[m_nScreen].gTooltipPopup->style,
+        gtk_paint_flat_box( gtk_widget_get_style(gWidgetData[m_nScreen].gTooltipPopup),
                             gdkDrawable,
                             GTK_STATE_NORMAL,
                             GTK_SHADOW_OUT,
@@ -2896,7 +2896,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKListNode(
         return sal_False;
 
     GdkDrawable* const &pixDrawable = GDK_DRAWABLE( pixmap );
-    gtk_paint_expander( gWidgetData[m_nScreen].gTreeView->style,
+    gtk_paint_expander( gtk_widget_get_style(gWidgetData[m_nScreen].gTreeView),
                         pixDrawable,
                         stateType,
                         NULL,
@@ -2934,7 +2934,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKProgress(
     GdkDrawable* const &pixDrawable = GDK_DRAWABLE( pixmap );
 
     // paint background
-    gtk_paint_flat_box( gWidgetData[m_nScreen].gProgressBar->style,
+    gtk_paint_flat_box( gtk_widget_get_style(gWidgetData[m_nScreen].gProgressBar),
                         pixDrawable,
                         GTK_STATE_NORMAL,
                         GTK_SHADOW_NONE,
@@ -2947,7 +2947,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKProgress(
         // paint progress
         if( Application::GetSettings().GetLayoutRTL() )
         {
-            gtk_paint_box( gWidgetData[m_nScreen].gProgressBar->style,
+            gtk_paint_box( gtk_widget_get_style(gWidgetData[m_nScreen].gProgressBar),
                            pixDrawable,
                            GTK_STATE_PRELIGHT, GTK_SHADOW_OUT,
                            NULL,
@@ -2958,7 +2958,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKProgress(
         }
         else
         {
-            gtk_paint_box( gWidgetData[m_nScreen].gProgressBar->style,
+            gtk_paint_box( gtk_widget_get_style(gWidgetData[m_nScreen].gProgressBar),
                            pixDrawable,
                            GTK_STATE_PRELIGHT, GTK_SHADOW_OUT,
                            NULL,
@@ -3015,7 +3015,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKSlider(
     eState = (nState & CTRL_STATE_ENABLED) ? GTK_STATE_NORMAL : GTK_STATE_INSENSITIVE;
     if( nPart == PART_TRACK_HORZ_AREA )
     {
-        gtk_paint_box( pWidget->style,
+        gtk_paint_box( gtk_widget_get_style(pWidget),
                        pixDrawable,
                        eState,
                        GTK_SHADOW_IN,
@@ -3024,7 +3024,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKSlider(
                        "trough",
                        0, (h-slider_width-2*trough_border)/2, w, slider_width + 2*trough_border);
         gint x = (w - slider_length + 1) * (pVal->mnCur - pVal->mnMin) / (pVal->mnMax - pVal->mnMin);
-        gtk_paint_slider( pWidget->style,
+        gtk_paint_slider( gtk_widget_get_style(pWidget),
                           pixDrawable,
                           eState,
                           GTK_SHADOW_OUT,
@@ -3037,7 +3037,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKSlider(
     }
     else
     {
-        gtk_paint_box( pWidget->style,
+        gtk_paint_box( gtk_widget_get_style(pWidget),
                        pixDrawable,
                        eState,
                        GTK_SHADOW_IN,
@@ -3046,7 +3046,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKSlider(
                        "trough",
                        (w-slider_width-2*trough_border)/2, 0, slider_width + 2*trough_border, h);
         gint y = (h - slider_length + 1) * (pVal->mnCur - pVal->mnMin) / (pVal->mnMax - pVal->mnMin);
-        gtk_paint_slider( pWidget->style,
+        gtk_paint_slider( gtk_widget_get_style(pWidget),
                           pixDrawable,
                           eState,
                           GTK_SHADOW_OUT,
@@ -3059,7 +3059,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKSlider(
     }
     #if 0
     // paint background
-    gtk_paint_flat_box( gWidgetData[m_nScreen].gProgressBar->style,
+    gtk_paint_flat_box( gtk_widget_get_style(gWidgetData[m_nScreen].gProgressBar),
                         pixDrawable,
                         GTK_STATE_NORMAL,
                         GTK_SHADOW_NONE,
@@ -3072,7 +3072,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKSlider(
         // paint progress
         if( Application::GetSettings().GetLayoutRTL() )
         {
-            gtk_paint_box( gWidgetData[m_nScreen].gProgressBar->style,
+            gtk_paint_box( gtk_widget_get_style(gWidgetData[m_nScreen].gProgressBar),
                            pixDrawable,
                            GTK_STATE_PRELIGHT, GTK_SHADOW_OUT,
                            NULL,
@@ -3083,7 +3083,7 @@ sal_Bool GtkSalGraphics::NWPaintGTKSlider(
         }
         else
         {
-            gtk_paint_box( gWidgetData[m_nScreen].gProgressBar->style,
+            gtk_paint_box( gtk_widget_get_style(gWidgetData[m_nScreen].gProgressBar),
                            pixDrawable,
                            GTK_STATE_PRELIGHT, GTK_SHADOW_OUT,
                            NULL,
@@ -3134,7 +3134,7 @@ static Rectangle NWGetListBoxButtonRect( int nScreen,
     Size aPartSize( 0, aAreaRect.GetHeight() );
     Point aPartPos ( 0, aAreaRect.Top() );
 
-    xthickness = gWidgetData[nScreen].gOptionMenuWidget->style->xthickness;
+    xthickness = gtk_widget_get_style(gWidgetData[nScreen].gOptionMenuWidget)->xthickness;
 	nButtonAreaWidth = width + right + (xthickness * 2);
 	switch( nPart )
 	{
@@ -3196,7 +3196,7 @@ static Rectangle NWGetListBoxIndicatorRect( int nScreen,
 		right = pIndicatorSpacing->right;
 
     aIndicatorRect.SetSize( Size( width, height ) );
-	aIndicatorRect.SetPos( Point( aAreaRect.Left() + aAreaRect.GetWidth() - width - right - gWidgetData[nScreen].gOptionMenuWidget->style->xthickness,
+	aIndicatorRect.SetPos( Point( aAreaRect.Left() + aAreaRect.GetWidth() - width - right - gtk_widget_get_style(gWidgetData[nScreen].gOptionMenuWidget)->xthickness,
                                   aAreaRect.Top() + ((aAreaRect.GetHeight() - height) / 2) ) );
 
 	// If height is odd, move the indicator down 1 pixel
@@ -3235,13 +3235,13 @@ static Rectangle NWGetToolbarRect(  int nScreen,
         NWEnsureGTKToolbar( nScreen );
 
         gint nMinWidth =
-            2*gWidgetData[nScreen].gToolbarButtonWidget->style->xthickness
+            2*gtk_widget_get_style(gWidgetData[nScreen].gToolbarButtonWidget)->xthickness
             + 1 // CHILD_SPACING constant, found in gtk_button.c
-            + 3*gWidgetData[nScreen].gToolbarButtonWidget->style->xthickness; // Murphy factor
+            + 3*gtk_widget_get_style(gWidgetData[nScreen].gToolbarButtonWidget)->xthickness; // Murphy factor
         gint nMinHeight =
-            2*gWidgetData[nScreen].gToolbarButtonWidget->style->ythickness
+            2*gtk_widget_get_style(gWidgetData[nScreen].gToolbarButtonWidget)->ythickness
             + 1 // CHILD_SPACING constant, found in gtk_button.c
-            + 3*gWidgetData[nScreen].gToolbarButtonWidget->style->ythickness; // Murphy factor
+            + 3*gtk_widget_get_style(gWidgetData[nScreen].gToolbarButtonWidget)->ythickness; // Murphy factor
 
         gtk_widget_ensure_style( gWidgetData[nScreen].gToolbarButtonWidget );
         if( aAreaRect.GetWidth() < nMinWidth )
