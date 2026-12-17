@@ -222,18 +222,17 @@ XHPFILES = \
    func_time.xhp \
    func_timevalue.xhp \
    func_today.xhp \
-    func_weekday.xhp \
-    func_weeknum.xhp \
-    func_weeknumadd.xhp \
-    func_isoweeknum.xhp \
-    func_workday.xhp \
-    func_ecma_ceiling.xhp \
-    func_iso_ceiling.xhp \
-    func_networkdaysintl.xhp \
-    func_usdollar.xhp \
-    func_workdayintl.xhp \
-    func_getpivotdata.xhp \
-    func_year.xhp \
+   func_weekday.xhp \
+   func_weeknum.xhp \
+   func_weeknumadd.xhp \
+   func_isoweeknum.xhp \
+   func_workday.xhp \
+   func_ecma_ceiling.xhp \
+   func_iso_ceiling.xhp \
+   func_networkdaysintl.xhp \
+   func_usdollar.xhp \
+   func_workdayintl.xhp \
+   func_year.xhp \
    func_yearfrac.xhp \
    solver.xhp \
    solver_options.xhp \
