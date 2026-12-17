@@ -439,7 +439,7 @@ static const FunctionData saFuncTableBiff3[] =
     { "LOGEST",                 "LOGEST",               51,     51,     1,  4,  A, { RA, RA, VV }, 0 },             // BIFF2: 1-2, BIFF3: 1-4
     { "GROWTH",                 "GROWTH",               52,     52,     1,  4,  A, { RA, RA, RA, VV }, 0 },             // BIFF2: 1-3, BIFF3: 1-4
     { "TRUNC",                  "TRUNC",                197,    197,    1,  2,  V, { VR }, 0 },                      // BIFF2: 1,   BIFF3: 1-2
-    { "DOLLAR",                 NULL,               204,    204,    1,  2,  V, { VR }, FUNCFLAG_IMPORTONLY },
+    { "COM.MICROSOFT.USDOLLAR", "USDOLLAR",             204,    204,    1,  2,  V, { VR }, 0 },
     { "FINDB",                  "FINDB",                205,    205,    2,  3,  V, { VR }, 0 },
     { "SEARCHB",                "SEARCHB",              206,    206,    2,  3,  V, { VR }, 0 },
     { "REPLACEB",               "REPLACEB",             207,    207,    4,  4,  V, { VR }, 0 },
@@ -741,11 +741,10 @@ static const FunctionData saFuncTableOox[] =
     { "NUMBERVALUE",            "NUMBERVALUE",          NOID,   NOID,   1,  3,  V, { VR }, FUNCFLAG_MACROCALL },
     { "RRI",                    "RRI",                  NOID,   NOID,   3,  3,  V, { VR }, FUNCFLAG_MACROCALL },
     { "ISOWEEKNUM",             "ISOWEEKNUM",           NOID,   NOID,   1,  1,  V, { VR }, FUNCFLAG_MACROCALL | FUNCFLAG_LASTOPCODE },
-    { "NETWORKDAYS.INTL",       "NETWORKDAYS.INTL",     NOID,   NOID,   2,  4,  V, { VR, VR, VR, RX }, FUNCFLAG_MACROCALL },
-    { "WORKDAY.INTL",           "WORKDAY.INTL",         NOID,   NOID,   2,  4,  V, { VR, VR, VR, RX }, FUNCFLAG_MACROCALL },
-    { "ECMA.CEILING",           "ECMA.CEILING",         NOID,   NOID,   2,  2,  V, { VR, VR }, FUNCFLAG_MACROCALL },
-    { "ISO.CEILING",            "ISO.CEILING",          NOID,   NOID,   1,  2,  V, { VR, VR }, FUNCFLAG_MACROCALL },
-    { "USDOLLAR",               "USDOLLAR",           NOID,   NOID,   1,  2,  V, { VR, VR }, FUNCFLAG_MACROCALL }
+    { "COM.MICROSOFT.NETWORKDAYS.INTL", "NETWORKDAYS.INTL", NOID, NOID,  2,  4,  V, { VR, VR, VR, RX }, FUNCFLAG_MACROCALL },
+    { "COM.MICROSOFT.WORKDAY.INTL", "WORKDAY.INTL",     NOID,   NOID,   2,  4,  V, { VR, VR, VR, RX }, FUNCFLAG_MACROCALL },
+    { "COM.MICROSOFT.ECMA.CEILING", "ECMA.CEILING",     NOID,   NOID,   2,  2,  V, { VR }, FUNCFLAG_MACROCALL },
+    { "COM.MICROSOFT.ISO.CEILING", "ISO.CEILING",       NOID,   NOID,   1,  2,  V, { VR }, FUNCFLAG_MACROCALL }
 };
 
 /** Functions defined by OpenFormula, but not supported by Calc or by Excel. */
