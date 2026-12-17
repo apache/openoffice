@@ -32,6 +32,7 @@
 
 #include <math.h>
 #include <map>
+#include <set>
 
 // STLport definitions
 // This works around some issues with Boost
@@ -643,6 +644,8 @@ void ScGetTime();
 void ScGetDiffDate();
 void ScGetDiffDate360();
 void ScDateDif();
+void PopWeekend( bool* pWeekend );
+void PopHolidays( const Date& rNullDate, ::std::set< long >& rHolidays );
 void ScNetWorkdaysIntl();
 void ScWorkDayIntl();
 void ScCurrent();

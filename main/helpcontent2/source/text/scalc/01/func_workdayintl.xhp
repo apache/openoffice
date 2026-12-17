@@ -37,13 +37,15 @@
 </variable></paragraph>
 <paragraph role="paragraph" id="par_id3160104" xml-lang="en-US" l10n="U"><ahelp hid="HID_FUNC_WORKDAY_INTL">Returns the date that is a given number of workdays before or after a start date, excluding weekends and holidays.</ahelp></paragraph>
 <paragraph role="heading" id="hd_id3160105" xml-lang="en-US" level="3" l10n="U">Syntax</paragraph>
-<paragraph role="code" id="par_id3160106" xml-lang="en-US" l10n="U">WORKDAY.INTL(StartDate; Days; Weekend; Holidays)</paragraph>
-<paragraph role="paragraph" id="par_id3160107" xml-lang="en-US" l10n="U"><emph>StartDate</emph> is the start date.</paragraph>
-<paragraph role="paragraph" id="par_id3160108" xml-lang="en-US" l10n="U"><emph>Days</emph> is the number of workdays to add. A negative value returns a date before the start date.</paragraph>
-<paragraph role="paragraph" id="par_id3160109" xml-lang="en-US" l10n="U"><emph>Weekend</emph> specifies the weekend days. It can be a number from 1 to 17, where 1 means Saturday/Sunday, or a seven-character text mask of 0 and 1, where the first character represents Monday and 1 means a non-working day.</paragraph>
-<paragraph role="paragraph" id="par_id3160110" xml-lang="en-US" l10n="U"><emph>Holidays</emph> is an optional list of dates to exclude from the count. Enter a cell range in which the holidays are listed individually.</paragraph>
-<paragraph role="heading" id="hd_id3160111" xml-lang="en-US" level="3" l10n="U">Example</paragraph>
-<paragraph role="paragraph" id="par_id3160112" xml-lang="en-US" l10n="U"><item type="input">=WORKDAY.INTL("2024-01-05";1)</item> returns 2024-01-08, because Saturday and Sunday are not workdays.</paragraph>
-<paragraph role="paragraph" id="par_id3160113" xml-lang="en-US" l10n="U"><item type="input">=WORKDAY.INTL("2024-01-05";1;2)</item> returns 2024-01-06, because code 2 defines Sunday and Monday as the weekend, so Saturday is a workday.</paragraph>
+<paragraph role="code" id="par_id3160106" xml-lang="en-US" l10n="U">WORKDAY.INTL(StartDate; Days [; Weekend [; Holidays]])</paragraph>
+<paragraph role="paragraph" id="par_id3160107" xml-lang="en-US" l10n="U"><emph>StartDate</emph> is the date to count from.</paragraph>
+<paragraph role="paragraph" id="par_id3160108" xml-lang="en-US" l10n="U"><emph>Days</emph> is the number of workdays to add. A negative number gives a date before <emph>StartDate</emph>.</paragraph>
+<paragraph role="paragraph" id="par_id3160109" xml-lang="en-US" l10n="U"><emph>Weekend</emph> is optional and sets the days that are not workdays. If it is omitted, these are Saturday and Sunday. Enter a number or a text:</paragraph>
+<paragraph role="paragraph" id="par_id3160110" xml-lang="en-US" l10n="U">The numbers 1 to 7 stand for two days: 1 is Saturday and Sunday, 2 is Sunday and Monday, and so on up to 7 for Friday and Saturday. The numbers 11 to 17 stand for one day: 11 is Sunday, 12 is Monday, and so on up to 17 for Saturday.</paragraph>
+<paragraph role="paragraph" id="par_id3160111" xml-lang="en-US" l10n="U">A text has seven characters, one for each day from Monday to Sunday: 0 is a workday and 1 is not a workday. For example, "0000011" stands for Saturday and Sunday.</paragraph>
+<paragraph role="paragraph" id="par_id3160112" xml-lang="en-US" l10n="U"><emph>Holidays</emph> is an optional cell range or array of dates that are not workdays.</paragraph>
+<paragraph role="heading" id="hd_id3160113" xml-lang="en-US" level="3" l10n="U">Example</paragraph>
+<paragraph role="paragraph" id="par_id3160114" xml-lang="en-US" l10n="U"><item type="input">=WORKDAY.INTL("2024-01-05";1)</item> returns 2024-01-08, the Monday after Friday, January 5.</paragraph>
+<paragraph role="paragraph" id="par_id3160115" xml-lang="en-US" l10n="U"><item type="input">=WORKDAY.INTL("2024-01-05";1;2)</item> returns 2024-01-06, because Saturday is a workday if the weekend is Sunday and Monday.</paragraph>
 </body>
 </helpdocument>

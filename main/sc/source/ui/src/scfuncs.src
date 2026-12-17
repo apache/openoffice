@@ -9821,7 +9821,7 @@ Resource RID_SC_FUNCTION_DESCRIPTIONS2
 			0;
 			ID_FUNCTION_GRP_DATETIME;
 			U2S( HID_FUNC_NETWORKDAYS_INTL );
-			4;	0;	0;	0;
+			4;	0;	0;	1;	1;
 			0;
 		};
 		String 2 // Name of Parameter 1
@@ -9869,7 +9869,7 @@ Resource RID_SC_FUNCTION_DESCRIPTIONS2
 			0;
 			ID_FUNCTION_GRP_DATETIME;
 			U2S( HID_FUNC_WORKDAY_INTL );
-			4;	0;	0;	0;
+			4;	0;	0;	1;	1;
 			0;
 		};
 		String 2 // Name of Parameter 1
