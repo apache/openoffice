@@ -1000,67 +1000,46 @@ void ScInterpreter::ScCeil()
     }
 }
 
+static double lclCeilToMultiple( double fVal, double fSig )
+{
+    const double fResult = ::rtl::math::approxCeil( fVal / fSig ) * fSig;
+    return fResult == 0.0 ? 0.0 : fResult;  // -0.0 would be shown as "-0"
+}
+
 void ScInterpreter::ScEcmaCeil()
 {
     RTL_LOGFILE_CONTEXT_AUTHOR( aLogger, "sc", "er", "ScInterpreter::ScEcmaCeil" );
-    sal_uInt8 nParamCount = GetByte();
-    if ( !MustHaveParamCount( nParamCount, 2, 2 ) )
+    if ( !MustHaveParamCount( GetByte(), 2 ) )
         return;
-    double fSig = GetDouble();
-    double fVal = GetDouble();
-    if ( nGlobalError )
-    {
-        PushError( nGlobalError );
-        return;
-    }
-    if ( fSig == 0.0 || fVal == 0.0 )
-    {
+    const double fSig = GetDouble();
+    const double fVal = GetDouble();
+    if ( fVal == 0.0 || fSig == 0.0 )
         PushInt( 0 );
-        return;
-    }
-    if ( fVal > 0.0 && fSig < 0.0 )
-    {
+    else if ( fVal > 0.0 && fSig < 0.0 )
         PushError( errIllegalFPOperation );
-        return;
-    }
-    bool bAway = ( ( fVal >= 0.0 ) == ( fSig >= 0.0 ) );
-    double ax = fabs( fVal );
-    double as = fabs( fSig );
-    double q = ax / as;
-    double m = bAway ? ::rtl::math::approxCeil( q ) : ::rtl::math::approxFloor( q );
-    double fResult = ( fVal >= 0.0 ) ? ( m * as ) : -( m * as );
-    PushDouble( fResult );
+    else
+        PushDouble( lclCeilToMultiple( fVal, fSig ) );
 }
 
 void ScInterpreter::ScIsoCeil()
 {
     RTL_LOGFILE_CONTEXT_AUTHOR( aLogger, "sc", "er", "ScInterpreter::ScIsoCeil" );
-    sal_uInt8 nParamCount = GetByte();
+    const sal_uInt8 nParamCount = GetByte();
     if ( !MustHaveParamCount( nParamCount, 1, 2 ) )
         return;
     double fSig = 1.0;
-    double fVal = 0.0;
     if ( nParamCount == 2 )
     {
         if ( GetRawStackType() == svMissing )
             Pop();
         else
-            fSig = GetDouble();
+            fSig = fabs( GetDouble() );
     }
-    fVal = GetDouble();
-    if ( nGlobalError )
-    {
-        PushError( nGlobalError );
-        return;
-    }
-    if ( fSig == 0.0 || fVal == 0.0 )
-    {
+    const double fVal = GetDouble();
+    if ( fVal == 0.0 || fSig == 0.0 )
         PushInt( 0 );
-        return;
-    }
-    double as = fabs( fSig );
-    double m = ::rtl::math::approxCeil( fVal / as );
-    PushDouble( m * as );
+    else
+        PushDouble( lclCeilToMultiple( fVal, fSig ) );
 }
 
 void ScInterpreter::ScFloor()

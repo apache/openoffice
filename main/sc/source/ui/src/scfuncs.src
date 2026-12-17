@@ -4338,14 +4338,14 @@ Resource RID_SC_FUNCTION_DESCRIPTIONS1
 	{
 		String 1 // Description
 		{
-			Text [ en-US ] = "Rounds a number up to the nearest multiple of significance, with sign-based rounding direction." ;
+			Text [ en-US ] = "Rounds a number to a multiple of significance: away from zero if both have the same sign, up if only the number is negative." ;
 		};
 		ExtraData =
 		{
 			0;
 			ID_FUNCTION_GRP_MATH;
 			U2S( HID_FUNC_ECMA_CEIL );
-			2;	0;	1;	1;
+			2;	0;	0;
 			0;
 		};
 		String 2 // Name of Parameter 1
@@ -4354,7 +4354,7 @@ Resource RID_SC_FUNCTION_DESCRIPTIONS1
 		};
 		String 3 // Description of Parameter 1
 		{
-			Text [ en-US ] = "The number to be rounded." ;
+			Text [ en-US ] = "The number to be rounded up." ;
 		};
 		String 4 // Name of Parameter 2
 		{
@@ -4362,7 +4362,7 @@ Resource RID_SC_FUNCTION_DESCRIPTIONS1
 		};
 		String 5 // Description of Parameter 2
 		{
-			Text [ en-US ] = "The number to whose multiple the value is rounded. Must be nonzero; zero number or significance returns zero." ;
+			Text [ en-US ] = "The number to whose multiple the value is rounded." ;
 		};
 	};
 	// -=*# Resource for function ISO.CEILING #*=-
@@ -4370,7 +4370,7 @@ Resource RID_SC_FUNCTION_DESCRIPTIONS1
 	{
 		String 1 // Description
 		{
-			Text [ en-US ] = "Rounds a number up to the nearest multiple of the absolute value of significance, toward positive infinity." ;
+			Text [ en-US ] = "Rounds a number up to the nearest multiple of significance, regardless of the sign of the number." ;
 		};
 		ExtraData =
 		{
@@ -4386,7 +4386,7 @@ Resource RID_SC_FUNCTION_DESCRIPTIONS1
 		};
 		String 3 // Description of Parameter 1
 		{
-			Text [ en-US ] = "The number to be rounded." ;
+			Text [ en-US ] = "The number to be rounded up." ;
 		};
 		String 4 // Name of Parameter 2
 		{
@@ -4394,10 +4394,9 @@ Resource RID_SC_FUNCTION_DESCRIPTIONS1
 		};
 		String 5 // Description of Parameter 2
 		{
-			Text [ en-US ] = "Optional; default 1. Its absolute value is used; zero number or significance returns zero." ;
+			Text [ en-US ] = "The number to whose multiple the value is rounded; the sign is ignored. If omitted, 1 is used." ;
 		};
 	};
-
 	// -=*# Resource for function UNTERGRENZE #*=-
 	Resource SC_OPCODE_FLOOR
 	{

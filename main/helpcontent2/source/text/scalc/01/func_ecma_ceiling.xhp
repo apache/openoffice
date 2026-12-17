@@ -35,17 +35,16 @@
 <bookmark xml-lang="en-US" branch="hid/SC_HID_FUNC_ECMA_CEIL" id="bm_id3160202" localize="false"/>
 <paragraph role="heading" id="hd_id3160203" xml-lang="en-US" level="2" l10n="U"><variable id="ecmaceiling"><link href="text/scalc/01/func_ecma_ceiling.xhp">ECMA.CEILING</link>
 </variable></paragraph>
-<paragraph role="paragraph" id="par_id3160204" xml-lang="en-US" l10n="U"><ahelp hid="HID_FUNC_ECMA_CEIL">Rounds a number up to the nearest multiple of significance, with sign-based rounding direction.</ahelp></paragraph>
+<paragraph role="paragraph" id="par_id3160204" xml-lang="en-US" l10n="U"><ahelp hid="HID_FUNC_ECMA_CEIL">Rounds a number to a multiple of significance. The signs of both numbers set the direction.</ahelp></paragraph>
 <paragraph role="heading" id="hd_id3160205" xml-lang="en-US" level="3" l10n="U">Syntax</paragraph>
 <paragraph role="code" id="par_id3160206" xml-lang="en-US" l10n="U">ECMA.CEILING(Number; Significance)</paragraph>
 <paragraph role="paragraph" id="par_id3160207" xml-lang="en-US" l10n="U"><emph>Number</emph> is the number to be rounded.</paragraph>
-<paragraph role="paragraph" id="par_id3160208" xml-lang="en-US" l10n="U"><emph>Significance</emph> is the number to whose multiple the value is rounded. Must be nonzero.</paragraph>
-<paragraph role="paragraph" id="par_id3160209" xml-lang="en-US" l10n="U">Rounding direction depends on signs: if Number and Significance have the same sign, the result rounds away from zero; if Number is negative and Significance is positive, the result rounds toward zero. A positive Number with negative Significance produces an error (#NUM!).</paragraph>
-<paragraph role="paragraph" id="par_id3160210" xml-lang="en-US" l10n="U">Zero Number or zero Significance returns zero.</paragraph>
+<paragraph role="paragraph" id="par_id3160208" xml-lang="en-US" l10n="U"><emph>Significance</emph> is the number to whose multiple the value is rounded.</paragraph>
+<paragraph role="paragraph" id="par_id3160209" xml-lang="en-US" l10n="U">If both are negative, the result is rounded away from zero. If only <emph>Number</emph> is negative, the result is rounded toward zero. If only <emph>Significance</emph> is negative, the result is an error.</paragraph>
+<paragraph role="paragraph" id="par_id3160210" xml-lang="en-US" l10n="U">If <emph>Number</emph> or <emph>Significance</emph> is zero, the result is 0.</paragraph>
 <paragraph role="heading" id="hd_id3160211" xml-lang="en-US" level="3" l10n="U">Example</paragraph>
 <paragraph role="paragraph" id="par_id3160212" xml-lang="en-US" l10n="U"><item type="input">=ECMA.CEILING(4.3;2)</item> returns 6.</paragraph>
-<paragraph role="paragraph" id="par_id3160213" xml-lang="en-US" l10n="U"><item type="input">=ECMA.CEILING(4.3;-2)</item> returns #NUM!.</paragraph>
-<paragraph role="paragraph" id="par_id3160214" xml-lang="en-US" l10n="U"><item type="input">=ECMA.CEILING(-4.3;2)</item> returns -4.</paragraph>
-<paragraph role="paragraph" id="par_id3160215" xml-lang="en-US" l10n="U"><item type="input">=ECMA.CEILING(-4.3;-2)</item> returns -6.</paragraph>
+<paragraph role="paragraph" id="par_id3160213" xml-lang="en-US" l10n="U"><item type="input">=ECMA.CEILING(-4.3;2)</item> returns -4.</paragraph>
+<paragraph role="paragraph" id="par_id3160214" xml-lang="en-US" l10n="U"><item type="input">=ECMA.CEILING(-4.3;-2)</item> returns -6.</paragraph>
 </body>
 </helpdocument>
