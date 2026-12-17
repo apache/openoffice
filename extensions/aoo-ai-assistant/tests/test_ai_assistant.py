@@ -145,17 +145,23 @@ class TestAIAssistant(unittest.TestCase):
         self.assertEqual(captured["auth"], "Bearer test-token")
         self.assertEqual(captured["body"]["model"], "llama3.2")
 
-    def test_writer_and_calc_bridges_respect_max_chars(self):
-        doc = FakeWriterDoc("Draft paragraph.")
-        res = transform_writer_document(
-            doc, "Rewrite", lambda inst, txt: f"[{inst}] {txt}", max_chars=5
-        )
-        self.assertEqual(res, "[Rewrite] Draft")
-        self.assertIn("[Rewrite] Draft", doc.getText().getString())
+    def test_writer_and_calc_bridges_do_not_truncate_input(self):
+        long_text = "x" * 20_000
+        doc = FakeWriterDoc(long_text)
+        seen = {}
 
-        sheet = FakeSheet([["Item", "Qty"], ["Apples", "5"]])
-        summary = summarize_calc_rows(sheet, 2, 2, lambda inst, tsv: f"Rows:\n{tsv}")
-        self.assertIn("Apples\t5", summary)
+        def fake_transform(inst, txt):
+            seen["writer_len"] = len(txt)
+            return f"[{inst}] ok"
+
+        res = transform_writer_document(doc, "Rewrite", fake_transform)
+        self.assertEqual(seen["writer_len"], 20_000)
+        self.assertEqual(res, "[Rewrite] ok")
+        self.assertIn("[Rewrite] ok", doc.getText().getString())
+
+        sheet = FakeSheet([["Item", "Qty"], ["Apples", "5"], ["Notes", "y" * 20_000]])
+        summary = summarize_calc_rows(sheet, 3, 2, lambda inst, tsv: str(len(tsv)))
+        self.assertGreater(int(summary), 20_000)
 
 
 if __name__ == "__main__":

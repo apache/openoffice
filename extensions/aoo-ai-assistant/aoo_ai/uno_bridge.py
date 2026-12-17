@@ -21,18 +21,14 @@ from __future__ import annotations
 
 from typing import Callable
 
-from aoo_ai.client import DEFAULT_MAX_INPUT_CHARS
-
-
 def transform_writer_document(
     document,
     instruction: str,
     transform: Callable[[str, str], str],
-    max_chars: int = DEFAULT_MAX_INPUT_CHARS,
 ) -> str:
-    """Read bounded Writer document text, apply transform(instruction, text), and append result."""
+    """Read Writer document text, apply transform(instruction, text), and append result."""
     text_obj = document.getText()
-    original = text_obj.getString()[:max_chars]
+    original = text_obj.getString()
     result = transform(instruction, original)
     cursor = text_obj.createTextCursor()
     cursor.gotoEnd(False)
@@ -45,13 +41,12 @@ def summarize_calc_rows(
     max_rows: int,
     max_cols: int,
     transform: Callable[[str, str], str],
-    max_chars: int = DEFAULT_MAX_INPUT_CHARS,
 ) -> str:
-    """Extract a bounded Calc table slice as TSV and pass it to transform()."""
+    """Extract a Calc table slice as TSV and pass it to transform()."""
     rows: list[str] = []
     for r in range(max_rows):
         cells = [str(sheet.getCellByPosition(c, r).getString()) for c in range(max_cols)]
         if any(cells):
             rows.append("\t".join(cells))
-    tsv = "\n".join(rows)[:max_chars]
+    tsv = "\n".join(rows)
     return transform("Summarize this spreadsheet table concisely.", tsv)
