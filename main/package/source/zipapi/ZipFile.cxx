@@ -993,7 +993,8 @@ sal_Int32 ZipFile::readCEN()
 		do {
 			if ( aIt == aEntries.end() ) throw ZipException(OUString( RTL_CONSTASCII_USTRINGPARAM ( "Internal error" ) ), uno::Reference < XInterface > () );
 			// Local file header
-			nPos += 30 + aIt->first.getLength() + aIt->second.nLOCExtraLen;
+			// (it counts the bytes of the name in UTF-8, not its characters)
+			nPos += 30 + aIt->second.nPathLen + aIt->second.nLOCExtraLen;
 			if ( nPos != aIt->second.nFileDataOffset )
 				throw ZipException(OUString( RTL_CONSTASCII_USTRINGPARAM ( "ZIP file contains a hole between local descriptor and file data" ) ), uno::Reference < XInterface > () );
 			// File data

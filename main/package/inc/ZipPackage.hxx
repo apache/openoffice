@@ -90,7 +90,8 @@ protected:
     sal_Int32         m_nStartKeyGenerationID;
     sal_Int32         m_nChecksumDigestID;
     sal_Int32         m_nCommonEncryptionID;
-    sal_Bool          m_bHasEncryptedEntries;
+    sal_Bool          m_bHasEncryptedEntries; // content.xml is encrypted
+    sal_Bool          m_bHasEncryptedStreams; // any stream is encrypted, e.g. of a Basic library
     sal_Bool          m_bHasNonEncryptedEntries;
 
     sal_Bool          m_bInconsistent;
