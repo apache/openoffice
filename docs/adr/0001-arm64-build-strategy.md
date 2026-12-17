@@ -42,5 +42,5 @@ Adopt a staged ARM64 CI strategy starting with native Linux `aarch64` configurat
 ## Consequences
 
 - **Positive**: Catches `aarch64`-specific regressions in `main/configure.ac` and `main/set_soenv.in` in minutes on free GitHub-hosted ARM64 runners without blocking PRs on multi-hour C++ builds.
-- **Trade-offs / Risks**: Stage 1 verifies configure and environment generation (`LinuxAArch64Env.Set.sh`) rather than full C++ compilation; full compilation remains tracked under Stage 2.
+- **Trade-offs / Risks**: Stage 1 verifies configure and environment generation (`LinuxAARCH64Env.Set.sh`) rather than full C++ compilation; full compilation remains tracked under Stage 2.
 - **Follow-up Actions**: Coordinate Stage 2 cached build artifacts and Stage 3 Windows ARM64 UNO bridge scoping on `dev@openoffice.apache.org`.

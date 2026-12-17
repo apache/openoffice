@@ -91,4 +91,5 @@ jobs:
             --with-dmake-url=https://github.com/jimjag/dmake/archive/v4.13.2/dmake-4.13.2.tar.gz \
             --with-epm-url=https://github.com/jimjag/epm/archive/refs/tags/v5.1.1.tar.gz \
             --disable-odk --disable-gconf
-          ls -la *.Set.sh
+          test -f LinuxAARCH64Env.Set.sh
+          ls -la LinuxAARCH64Env.Set.sh
