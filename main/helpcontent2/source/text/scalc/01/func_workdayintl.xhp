@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--***********************************************************
+ *
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ *
+ ***********************************************************-->
+
+<helpdocument version="1.0">
+<meta>
+<topic id="textscalc01func_workdayintlxml" indexer="include" status="PUBLISH">
+<title id="tit" xml-lang="en-US">WORKDAY.INTL</title>
+<filename>/text/scalc/01/func_workdayintl.xhp</filename>
+</topic>
+</meta>
+<body>
+<bookmark xml-lang="en-US" branch="index" id="bm_id3160101">
+<bookmark_value>WORKDAY.INTL function</bookmark_value>
+</bookmark>
+<bookmark xml-lang="en-US" branch="hid/SC_HID_FUNC_WORKDAY_INTL" id="bm_id3160102" localize="false"/>
+<paragraph role="heading" id="hd_id3160103" xml-lang="en-US" level="2" l10n="U"><variable id="workdayintl"><link href="text/scalc/01/func_workdayintl.xhp">WORKDAY.INTL</link>
+</variable></paragraph>
+<paragraph role="paragraph" id="par_id3160104" xml-lang="en-US" l10n="U"><ahelp hid="HID_FUNC_WORKDAY_INTL">Returns the date that is a given number of workdays before or after a start date, excluding weekends and holidays.</ahelp></paragraph>
+<paragraph role="heading" id="hd_id3160105" xml-lang="en-US" level="3" l10n="U">Syntax</paragraph>
+<paragraph role="code" id="par_id3160106" xml-lang="en-US" l10n="U">WORKDAY.INTL(StartDate; Days; Weekend; Holidays)</paragraph>
+<paragraph role="paragraph" id="par_id3160107" xml-lang="en-US" l10n="U"><emph>StartDate</emph> is the start date.</paragraph>
+<paragraph role="paragraph" id="par_id3160108" xml-lang="en-US" l10n="U"><emph>Days</emph> is the number of workdays to add. A negative value returns a date before the start date.</paragraph>
+<paragraph role="paragraph" id="par_id3160109" xml-lang="en-US" l10n="U"><emph>Weekend</emph> specifies the weekend days. It can be a number from 1 to 17, where 1 means Saturday/Sunday, or a seven-character text mask of 0 and 1, where the first character represents Monday and 1 means a non-working day.</paragraph>
+<paragraph role="paragraph" id="par_id3160110" xml-lang="en-US" l10n="U"><emph>Holidays</emph> is an optional list of dates to exclude from the count. Enter a cell range in which the holidays are listed individually.</paragraph>
+<paragraph role="heading" id="hd_id3160111" xml-lang="en-US" level="3" l10n="U">Example</paragraph>
+<paragraph role="paragraph" id="par_id3160112" xml-lang="en-US" l10n="U"><item type="input">=WORKDAY.INTL("2024-01-05";1)</item> returns 2024-01-08, because Saturday and Sunday are not workdays.</paragraph>
+<paragraph role="paragraph" id="par_id3160113" xml-lang="en-US" l10n="U"><item type="input">=WORKDAY.INTL("2024-01-05";1;2)</item> returns 2024-01-06, because code 2 defines Sunday and Monday as the weekend, so Saturday is a workday.</paragraph>
+</body>
+</helpdocument>

@@ -30,6 +30,7 @@
 #include <svl/stritem.hxx>
 #include <svl/zforlist.hxx>
 #include <rtl/logfile.hxx>
+#include <set>
 
 #include "interpre.hxx"
 #include "attrib.hxx"
@@ -537,6 +538,332 @@ void ScInterpreter::ScDateDif()
     }
 }
 
+static sal_Bool lclDecodeWeekendNumber( double nCode, sal_uInt8* pMask )
+{
+    for ( int i = 0; i < 7; ++i )
+        pMask[ i ] = 0;
+    switch ( static_cast< sal_Int32 >( nCode ) )
+    {
+        case  1: pMask[ 5 ] = 1; pMask[ 6 ] = 1; break;
+        case  2: pMask[ 0 ] = 1; pMask[ 6 ] = 1; break;
+        case  3: pMask[ 0 ] = 1; pMask[ 1 ] = 1; break;
+        case  4: pMask[ 1 ] = 1; pMask[ 2 ] = 1; break;
+        case  5: pMask[ 2 ] = 1; pMask[ 3 ] = 1; break;
+        case  6: pMask[ 3 ] = 1; pMask[ 4 ] = 1; break;
+        case  7: pMask[ 4 ] = 1; pMask[ 5 ] = 1; break;
+        case 11: pMask[ 6 ] = 1; break;
+        case 12: pMask[ 0 ] = 1; break;
+        case 13: pMask[ 1 ] = 1; break;
+        case 14: pMask[ 2 ] = 1; break;
+        case 15: pMask[ 3 ] = 1; break;
+        case 16: pMask[ 4 ] = 1; break;
+        case 17: pMask[ 5 ] = 1; break;
+        default: return sal_False;
+    }
+    return sal_True;
+}
+
+static sal_Bool lclDecodeWeekendString( const ::rtl::OUString& rStr, sal_uInt8* pMask )
+{
+    if ( rStr.getLength() != 7 )
+        return sal_False;
+    for ( sal_Int32 i = 0; i < 7; ++i )
+    {
+        sal_Unicode c = rStr[ i ];
+        if ( c == '0' )
+            pMask[ i ] = 0;
+        else if ( c == '1' )
+            pMask[ i ] = 1;
+        else
+            return sal_False;
+    }
+    return sal_True;
+}
+
+static sal_Bool lclWeekendHasWorkday( const sal_uInt8* pMask )
+{
+    for ( int i = 0; i < 7; ++i )
+    {
+        if ( !pMask[ i ] )
+            return sal_True;
+    }
+    return sal_False;
+}
+
+void ScInterpreter::ScNetWorkdaysIntl()
+{
+    sal_uInt8 nParamCount = GetByte();
+    if ( !MustHaveParamCount( nParamCount, 2, 4 ) )
+        return;
+
+    std::set< long> aHolidays;
+    if ( nParamCount == 4 )
+    {
+        switch ( GetRawStackType() )
+        {
+            case svMissing:
+                Pop();
+                break;
+            case svDouble:
+                aHolidays.insert( static_cast< long >( ::rtl::math::approxFloor( GetDouble() ) ) );
+                break;
+            case svSingleRef:
+            case svDoubleRef:
+            {
+                ScRange aRange;
+                if ( GetStackType() == svDoubleRef )
+                    PopDoubleRef( aRange );
+                else
+                {
+                    ScAddress aAdr;
+                    PopSingleRef( aAdr );
+                    aRange = aAdr;
+                }
+                ScValueIterator aValIter( pDok, aRange, glSubTotal );
+                double nVal = 0.0;
+                sal_uInt16 nErr = 0;
+                if ( aValIter.GetFirst( nVal, nErr ) )
+                {
+                    aHolidays.insert( static_cast< long >( ::rtl::math::approxFloor( nVal ) ) );
+                    while ( aValIter.GetNext( nVal, nErr ) )
+                        aHolidays.insert( static_cast< long >( ::rtl::math::approxFloor( nVal ) ) );
+                }
+                if ( nErr != 0 )
+                    SetError( nErr );
+                break;
+            }
+            default:
+                PushIllegalArgument();
+                return;
+        }
+    }
+
+    sal_uInt8 aMask[ 7 ];
+    lclDecodeWeekendNumber( 1.0, aMask );
+    if ( nParamCount >= 3 )
+    {
+        switch ( GetRawStackType() )
+        {
+            case svMissing:
+                Pop();
+                break;
+            case svDouble:
+            {
+                double nCode = GetDouble();
+                if ( !lclDecodeWeekendNumber( nCode, aMask ) )
+                {
+                    PushIllegalArgument();
+                    return;
+                }
+                break;
+            }
+            case svString:
+            {
+                ::rtl::OUString aStr( GetString() );
+                if ( !lclDecodeWeekendString( aStr, aMask ) )
+                {
+                    PushIllegalArgument();
+                    return;
+                }
+                break;
+            }
+            default:
+                PushIllegalArgument();
+                return;
+        }
+    }
+
+    double fEnd = GetDouble();
+    double fStart = GetDouble();
+    if ( nGlobalError )
+    {
+        PushError( nGlobalError );
+        return;
+    }
+
+    long nStart = static_cast< long >( ::rtl::math::approxFloor( fStart ) );
+    long nEnd = static_cast< long >( ::rtl::math::approxFloor( fEnd ) );
+
+    Date aNull = *( pFormatter->GetNullDate() );
+    Date aCurr = aNull;
+    aCurr += nStart;
+    if ( !aCurr.IsValid() )
+    {
+        PushIllegalArgument();
+        return;
+    }
+    Date aEnd = aNull;
+    aEnd += nEnd;
+    if ( !aEnd.IsValid() )
+    {
+        PushIllegalArgument();
+        return;
+    }
+
+    sal_Int8 nDow = static_cast< sal_Int8 >( aCurr.GetDayOfWeek() );
+    long nCount = 0;
+    if ( nStart <= nEnd )
+    {
+        long nSerial = nStart;
+        while ( nSerial <= nEnd )
+        {
+            if ( !aMask[ nDow ] && !aHolidays.count( nSerial ) )
+                ++nCount;
+            ++nSerial;
+            nDow = static_cast< sal_Int8 >( ( nDow + 1 ) % 7 );
+        }
+    }
+    else
+    {
+        long nSerial = nStart;
+        while ( nSerial >= nEnd )
+        {
+            if ( !aMask[ nDow ] && !aHolidays.count( nSerial ) )
+                --nCount;
+            --nSerial;
+            nDow = static_cast< sal_Int8 >( ( nDow + 6 ) % 7 );
+        }
+    }
+    PushDouble( static_cast< double >( nCount ) );
+}
+
+void ScInterpreter::ScWorkDayIntl()
+{
+    sal_uInt8 nParamCount = GetByte();
+    if ( !MustHaveParamCount( nParamCount, 2, 4 ) )
+        return;
+
+    std::set< long> aHolidays;
+    if ( nParamCount == 4 )
+    {
+        switch ( GetRawStackType() )
+        {
+            case svMissing:
+                Pop();
+                break;
+            case svDouble:
+                aHolidays.insert( static_cast< long >( ::rtl::math::approxFloor( GetDouble() ) ) );
+                break;
+            case svSingleRef:
+            case svDoubleRef:
+            {
+                ScRange aRange;
+                if ( GetStackType() == svDoubleRef )
+                    PopDoubleRef( aRange );
+                else
+                {
+                    ScAddress aAdr;
+                    PopSingleRef( aAdr );
+                    aRange = aAdr;
+                }
+                ScValueIterator aValIter( pDok, aRange, glSubTotal );
+                double nVal = 0.0;
+                sal_uInt16 nErr = 0;
+                if ( aValIter.GetFirst( nVal, nErr ) )
+                {
+                    aHolidays.insert( static_cast< long >( ::rtl::math::approxFloor( nVal ) ) );
+                    while ( aValIter.GetNext( nVal, nErr ) )
+                        aHolidays.insert( static_cast< long >( ::rtl::math::approxFloor( nVal ) ) );
+                }
+                if ( nErr != 0 )
+                    SetError( nErr );
+                break;
+            }
+            default:
+                PushIllegalArgument();
+                return;
+        }
+    }
+
+    sal_uInt8 aMask[ 7 ];
+    lclDecodeWeekendNumber( 1.0, aMask );
+    if ( nParamCount >= 3 )
+    {
+        switch ( GetRawStackType() )
+        {
+            case svMissing:
+                Pop();
+                break;
+            case svDouble:
+            {
+                double nCode = GetDouble();
+                if ( !lclDecodeWeekendNumber( nCode, aMask ) )
+                {
+                    PushIllegalArgument();
+                    return;
+                }
+                break;
+            }
+            case svString:
+            {
+                String aStr( GetString() );
+                if ( !lclDecodeWeekendString( aStr, aMask ) )
+                {
+                    PushIllegalArgument();
+                    return;
+                }
+                break;
+            }
+            default:
+                PushIllegalArgument();
+                return;
+        }
+    }
+
+    double fDays = GetDouble();
+    double fStart = GetDouble();
+    if ( nGlobalError )
+    {
+        PushError( nGlobalError );
+        return;
+    }
+
+    long nStart = static_cast< long >( ::rtl::math::approxFloor( fStart ) );
+    long nDays = static_cast< long >( ::rtl::math::approxFloor( fDays ) );
+
+    Date aNull = *( pFormatter->GetNullDate() );
+    Date aCurr = aNull;
+    aCurr += nStart;
+    if ( !aCurr.IsValid() )
+    {
+        PushIllegalArgument();
+        return;
+    }
+
+    if ( nDays == 0 )
+    {
+        PushDouble( static_cast< double >( nStart ) );
+        return;
+    }
+
+    if ( !lclWeekendHasWorkday( aMask ) )
+    {
+        PushIllegalArgument();
+        return;
+    }
+
+    sal_Int8 nDow = static_cast< sal_Int8 >( aCurr.GetDayOfWeek() );
+    long nSerial = nStart;
+    long nNeed = nDays;
+    long nDir = ( nNeed > 0 ) ? 1 : -1;
+    long nGot = 0;
+    while ( nGot != nNeed )
+    {
+        nSerial += nDir;
+        nDow = static_cast< sal_Int8 >( ( nDow + nDir + 7 ) % 7 );
+        Date aTest = aNull;
+        aTest += nSerial;
+        if ( !aTest.IsValid() )
+        {
+            PushIllegalArgument();
+            return;
+        }
+        if ( !aMask[ nDow ] && !aHolidays.count( nSerial ) )
+            nGot += nDir;
+    }
+    PushDouble( static_cast< double >( nSerial ) );
+}
+
 void ScInterpreter::ScGetTimeValue()
 {
     RTL_LOGFILE_CONTEXT_AUTHOR( aLogger, "sc", "er", "ScInterpreter::ScGetTimeValue" );
@@ -671,6 +998,94 @@ void ScInterpreter::ScCeil()
                 PushDouble( ::rtl::math::approxCeil( fVal / fDec ) * fDec );
         }
     }
+}
+
+void ScInterpreter::ScEcmaCeil()
+{
+    RTL_LOGFILE_CONTEXT_AUTHOR( aLogger, "sc", "er", "ScInterpreter::ScEcmaCeil" );
+    sal_uInt8 nParamCount = GetByte();
+    if ( !MustHaveParamCount( nParamCount, 1, 3 ) )
+        return;
+    sal_Bool bMode = sal_False;
+    double fSig = 1.0;
+    double fVal = 0.0;
+    if ( nParamCount == 3 )
+    {
+        bMode = GetBool();
+    }
+    if ( nParamCount >= 2 )
+    {
+        if ( GetRawStackType() == svMissing )
+            Pop();
+        else
+            fSig = GetDouble();
+    }
+    fVal = GetDouble();
+    if ( nGlobalError )
+    {
+        PushError( nGlobalError );
+        return;
+    }
+    if ( fSig == 0.0 )
+    {
+        PushIllegalArgument();
+        return;
+    }
+    if ( fVal == 0.0 )
+    {
+        PushInt( 0 );
+        return;
+    }
+    bool bAway;
+    if ( bMode != sal_False )
+        bAway = true;
+    else
+        bAway = ( (fVal >= 0.0) == (fSig >= 0.0) );
+    double ax = fabs( fVal );
+    double as = fabs( fSig );
+    double q = ax / as;
+    double m = bAway ? ::rtl::math::approxCeil( q ) : ::rtl::math::approxFloor( q );
+    double fResult = (fVal >= 0.0) ? (m * as) : -(m * as);
+    PushDouble( fResult );
+}
+
+void ScInterpreter::ScIsoCeil()
+{
+    RTL_LOGFILE_CONTEXT_AUTHOR( aLogger, "sc", "er", "ScInterpreter::ScIsoCeil" );
+    sal_uInt8 nParamCount = GetByte();
+    if ( !MustHaveParamCount( nParamCount, 1, 2 ) )
+        return;
+    double fSig = 1.0;
+    double fVal = 0.0;
+    if ( nParamCount == 2 )
+    {
+        if ( GetRawStackType() == svMissing )
+            Pop();
+        else
+            fSig = GetDouble();
+    }
+    fVal = GetDouble();
+    if ( nGlobalError )
+    {
+        PushError( nGlobalError );
+        return;
+    }
+    if ( fSig == 0.0 )
+    {
+        PushIllegalArgument();
+        return;
+    }
+    if ( fVal == 0.0 )
+    {
+        PushInt( 0 );
+        return;
+    }
+    double ax = fabs( fVal );
+    double as = fabs( fSig );
+    double q = ax / as;
+    double m = ::rtl::math::approxCeil( q );
+    double fResult = (fVal >= 0.0) ? (m * as) : -(m * as);
+    PushDouble( fResult );
 }
 
 void ScInterpreter::ScFloor()

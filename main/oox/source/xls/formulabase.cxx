@@ -439,7 +439,7 @@ static const FunctionData saFuncTableBiff3[] =
     { "LOGEST",                 "LOGEST",               51,     51,     1,  4,  A, { RA, RA, VV }, 0 },             // BIFF2: 1-2, BIFF3: 1-4
     { "GROWTH",                 "GROWTH",               52,     52,     1,  4,  A, { RA, RA, RA, VV }, 0 },             // BIFF2: 1-3, BIFF3: 1-4
     { "TRUNC",                  "TRUNC",                197,    197,    1,  2,  V, { VR }, 0 },                      // BIFF2: 1,   BIFF3: 1-2
-    { "DOLLAR",                 "USDOLLAR",             204,    204,    1,  2,  V, { VR }, FUNCFLAG_IMPORTONLY },
+    { "DOLLAR",                 NULL,               204,    204,    1,  2,  V, { VR }, FUNCFLAG_IMPORTONLY },
     { "FINDB",                  "FINDB",                205,    205,    2,  3,  V, { VR }, 0 },
     { "SEARCHB",                "SEARCHB",              206,    206,    2,  3,  V, { VR }, 0 },
     { "REPLACEB",               "REPLACEB",             207,    207,    4,  4,  V, { VR }, 0 },
@@ -669,7 +669,7 @@ static const FunctionData saFuncTableBiff5[] =
     { "COUNTIF",                "COUNTIF",              346,    346,    2,  2,  V, { RO, VR }, 0 },
     { "COUNTBLANK",             "COUNTBLANK",           347,    347,    1,  1,  V, { RO }, 0 },
     { "ISPMT",                  "ISPMT",                350,    350,    4,  4,  V, { VR }, 0 },
-    { "DATEDIF",                "DATEDIF",              351,    351,    3,  3,  V, { VR }, FUNCFLAG_IMPORTONLY },
+    { "DATEDIF",                "DATEDIF",              351,    351,    3,  3,  V, { VR }, 0 },
     { 0,                        "DATESTRING",           352,    352,    1,  1,  V, { VR }, FUNCFLAG_IMPORTONLY },   // not supported in Calc, missing in OOXML spec
     { 0,                        "NUMBERSTRING",         353,    353,    2,  2,  V, { VR }, FUNCFLAG_IMPORTONLY },   // not supported in Calc, missing in OOXML spec
     { "ROMAN",                  "ROMAN",                354,    354,    1,  2,  V, { VR }, 0 },
@@ -690,7 +690,7 @@ static const FunctionData saFuncTableBiff5[] =
 /** Functions new in BIFF8. */
 static const FunctionData saFuncTableBiff8[] =
 {
-    { "GETPIVOTDATA",           "GETPIVOTDATA",         358,    358,    2,  MX, V, { RR, RR, VR, VR }, FUNCFLAG_IMPORTONLY | FUNCFLAG_PARAMPAIRS },
+    { "GETPIVOTDATA",           "GETPIVOTDATA",         358,    358,    2,  MX, V, { RR, RR, VR, VR }, FUNCFLAG_PARAMPAIRS },
     { "HYPERLINK",              "HYPERLINK",            359,    359,    1,  2,  V, { VV, VO }, 0 },
     { 0,                        "PHONETIC",             360,    360,    1,  1,  V, { RO }, FUNCFLAG_IMPORTONLY },
     { "AVERAGEA",               "AVERAGEA",             361,    361,    1,  MX, V, { RX }, 0 },
@@ -740,7 +740,12 @@ static const FunctionData saFuncTableOox[] =
     { "FINV",                   "F.INV",                NOID,   NOID,   3,  3,  V, { VR }, FUNCFLAG_MACROCALL },
     { "NUMBERVALUE",            "NUMBERVALUE",          NOID,   NOID,   1,  3,  V, { VR }, FUNCFLAG_MACROCALL },
     { "RRI",                    "RRI",                  NOID,   NOID,   3,  3,  V, { VR }, FUNCFLAG_MACROCALL },
-    { "ISOWEEKNUM",             "ISOWEEKNUM",           NOID,   NOID,   1,  1,  V, { VR }, FUNCFLAG_MACROCALL | FUNCFLAG_LASTOPCODE }
+    { "ISOWEEKNUM",             "ISOWEEKNUM",           NOID,   NOID,   1,  1,  V, { VR }, FUNCFLAG_MACROCALL | FUNCFLAG_LASTOPCODE },
+    { "NETWORKDAYS.INTL",       "NETWORKDAYS.INTL",     NOID,   NOID,   2,  4,  V, { VR, VR, VR, RX }, FUNCFLAG_MACROCALL },
+    { "WORKDAY.INTL",           "WORKDAY.INTL",         NOID,   NOID,   2,  4,  V, { VR, VR, VR, RX }, FUNCFLAG_MACROCALL },
+    { "ECMA.CEILING",           "ECMA.CEILING",         NOID,   NOID,   1,  3,  V, { VR, VR, VR }, FUNCFLAG_MACROCALL },
+    { "ISO.CEILING",            "ISO.CEILING",          NOID,   NOID,   1,  2,  V, { VR, VR }, FUNCFLAG_MACROCALL },
+    { "USDOLLAR",               "USDOLLAR",           NOID,   NOID,   1,  2,  V, { VR, VR }, FUNCFLAG_MACROCALL }
 };
 
 /** Functions defined by OpenFormula, but not supported by Calc or by Excel. */

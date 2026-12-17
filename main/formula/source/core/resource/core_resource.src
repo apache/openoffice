@@ -149,6 +149,8 @@ Resource RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF
 	String SC_OPCODE_FORMULA { Text = "FORMULA"; };
 	String SC_OPCODE_ARC_TAN_2 { Text = "ATAN2" ; };
 	String SC_OPCODE_CEIL { Text = "CEILING" ; };
+	String SC_OPCODE_ECMA_CEIL { Text = "ECMA.CEILING" ; };
+	String SC_OPCODE_ISO_CEIL { Text = "ISO.CEILING" ; };
 	String SC_OPCODE_FLOOR { Text = "FLOOR" ; };
 	String SC_OPCODE_ROUND { Text = "ROUND" ; };
 	String SC_OPCODE_ROUND_UP { Text = "ROUNDUP" ; };
@@ -254,6 +256,7 @@ Resource RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF
 	String SC_OPCODE_INDEX { Text = "INDEX" ; };
 	String SC_OPCODE_AREAS { Text = "AREAS" ; };
 	String SC_OPCODE_CURRENCY { Text = "DOLLAR" ; };
+	String SC_OPCODE_USDOLLAR { Text = "USDOLLAR" ; };
 	String SC_OPCODE_REPLACE { Text = "REPLACE" ; };
 	String SC_OPCODE_FIXED { Text = "FIXED" ; };
 	String SC_OPCODE_FIND { Text = "FIND" ; };
@@ -270,6 +273,8 @@ Resource RID_STRLIST_FUNCTION_NAMES_ENGLISH_ODFF
 	String SC_OPCODE_SEARCHB       { Text = "SEARCHB" ; };
 	String SC_OPCODE_REPLACEB      { Text = "REPLACEB" ; };
 	String SC_OPCODE_DATEDIF       { Text = "DATEDIF" ; };
+	String SC_OPCODE_NETWORKDAYS_INTL { Text = "NETWORKDAYS.INTL" ; };
+	String SC_OPCODE_WORKDAY_INTL { Text = "WORKDAY.INTL" ; };
 	String SC_OPCODE_TEXT { Text = "TEXT" ; };
 	String SC_OPCODE_SUBSTITUTE { Text = "SUBSTITUTE" ; };
 	String SC_OPCODE_REPT { Text = "REPT" ; };
@@ -502,6 +507,8 @@ Resource RID_STRLIST_FUNCTION_NAMES_ENGLISH
 	String SC_OPCODE_FORMULA { Text = "FORMULA"; };
 	String SC_OPCODE_ARC_TAN_2 { Text = "ATAN2" ; };
 	String SC_OPCODE_CEIL { Text = "CEILING" ; };
+	String SC_OPCODE_ECMA_CEIL { Text = "ECMA.CEILING" ; };
+	String SC_OPCODE_ISO_CEIL { Text = "ISO.CEILING" ; };
 	String SC_OPCODE_FLOOR { Text = "FLOOR" ; };
 	String SC_OPCODE_ROUND { Text = "ROUND" ; };
 	String SC_OPCODE_ROUND_UP { Text = "ROUNDUP" ; };
@@ -607,6 +614,7 @@ Resource RID_STRLIST_FUNCTION_NAMES_ENGLISH
 	String SC_OPCODE_INDEX { Text = "INDEX" ; };
 	String SC_OPCODE_AREAS { Text = "AREAS" ; };
 	String SC_OPCODE_CURRENCY { Text = "DOLLAR" ; };
+	String SC_OPCODE_USDOLLAR { Text = "USDOLLAR" ; };
 	String SC_OPCODE_REPLACE { Text = "REPLACE" ; };
 	String SC_OPCODE_FIXED { Text = "FIXED" ; };
 	String SC_OPCODE_FIND { Text = "FIND" ; };
@@ -623,6 +631,8 @@ Resource RID_STRLIST_FUNCTION_NAMES_ENGLISH
 	String SC_OPCODE_SEARCHB { Text = "SEARCHB" ; };
 	String SC_OPCODE_REPLACEB { Text = "REPLACEB" ; };
 	String SC_OPCODE_DATEDIF { Text = "DATEDIF" ; };
+	String SC_OPCODE_NETWORKDAYS_INTL { Text = "NETWORKDAYS.INTL" ; };
+	String SC_OPCODE_WORKDAY_INTL { Text = "WORKDAY.INTL" ; };
 	String SC_OPCODE_TEXT { Text = "TEXT" ; };
 	String SC_OPCODE_SUBSTITUTE { Text = "SUBSTITUTE" ; };
 	String SC_OPCODE_REPT { Text = "REPT" ; };
@@ -1145,6 +1155,14 @@ Resource RID_STRLIST_FUNCTION_NAMES
 	{
 		Text [ en-US ] = "CEILING" ;
 	};
+	String SC_OPCODE_ECMA_CEIL
+	{
+		Text [ en-US ] = "ECMA.CEILING" ;
+	};
+	String SC_OPCODE_ISO_CEIL
+	{
+		Text [ en-US ] = "ISO.CEILING" ;
+	};
 	String SC_OPCODE_FLOOR
 	{
 		Text [ en-US ] = "FLOOR" ;
@@ -1566,6 +1584,10 @@ Resource RID_STRLIST_FUNCTION_NAMES
 	{
 		Text [ en-US ] = "DOLLAR" ;
 	};
+	String SC_OPCODE_USDOLLAR
+	{
+		Text [ en-US ] = "USDOLLAR" ;
+	};
 	String SC_OPCODE_REPLACE
 	{
 		Text [ en-US ] = "REPLACE" ;
@@ -1629,6 +1651,14 @@ Resource RID_STRLIST_FUNCTION_NAMES
 	String SC_OPCODE_DATEDIF
     {
         Text [ en-US ] = "DATEDIF" ;
+    };
+	String SC_OPCODE_NETWORKDAYS_INTL
+    {
+        Text [ en-US ] = "NETWORKDAYS.INTL" ;
+    };
+	String SC_OPCODE_WORKDAY_INTL
+    {
+        Text [ en-US ] = "WORKDAY.INTL" ;
     };
 	String SC_OPCODE_ISOWEEKNUM
     {
