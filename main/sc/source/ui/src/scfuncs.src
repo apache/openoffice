@@ -8624,12 +8624,12 @@ Resource RID_SC_FUNCTION_DESCRIPTIONS2
 			Text [ en-US ] = "Decimal places. Denotes the number of digits to the right of the decimal point." ;
 		};
 	};
-	// -=*# Resource for function USDOLLAR #*-
+	// -=*# Resource for function USDOLLAR #*=-
 	Resource SC_OPCODE_USDOLLAR
 	{
 		String 1 // Description
 		{
-			Text [ en-US ] = "Converts a number to text using the fixed dollar currency format." ;
+			Text [ en-US ] = "Converts a number to text in US dollar format; negative amounts are shown in parentheses." ;
 		};
 		ExtraData =
 		{

@@ -35,16 +35,15 @@
 <bookmark xml-lang="en-US" branch="hid/SC_HID_FUNC_USDOLLAR" id="bm_id3160402" localize="false"/>
 <paragraph role="heading" id="hd_id3160403" xml-lang="en-US" level="2" l10n="U"><variable id="usdollar"><link href="text/scalc/01/func_usdollar.xhp">USDOLLAR</link>
 </variable></paragraph>
-<paragraph role="paragraph" id="par_id3160404" xml-lang="en-US" l10n="U"><ahelp hid="HID_FUNC_USDOLLAR">Converts a number to text using the fixed US-dollar currency format.</ahelp></paragraph>
+<paragraph role="paragraph" id="par_id3160404" xml-lang="en-US" l10n="U"><ahelp hid="HID_FUNC_USDOLLAR">Converts a number to text in US dollar format. Negative amounts are shown in parentheses.</ahelp></paragraph>
 <paragraph role="heading" id="hd_id3160405" xml-lang="en-US" level="3" l10n="U">Syntax</paragraph>
-<paragraph role="code" id="par_id3160406" xml-lang="en-US" l10n="U">USDOLLAR(Value; Decimals)</paragraph>
+<paragraph role="code" id="par_id3160406" xml-lang="en-US" l10n="U">USDOLLAR(Value [; Decimals])</paragraph>
 <paragraph role="paragraph" id="par_id3160407" xml-lang="en-US" l10n="U"><emph>Value</emph> is the number to convert to text.</paragraph>
-<paragraph role="paragraph" id="par_id3160408" xml-lang="en-US" l10n="U"><emph>Decimals</emph> is the number of digits to the right of the decimal point. Negative values round to the left of the decimal point. The default is 2.</paragraph>
-<paragraph role="paragraph" id="par_id3160409" xml-lang="en-US" l10n="U">The result always uses a fixed dollar sign (<emph>$</emph>), a thousands separator (<emph>,</emph>), and a decimal separator (<emph>.</emph>), independent of the current locale.</paragraph>
+<paragraph role="paragraph" id="par_id3160408" xml-lang="en-US" l10n="U"><emph>Decimals</emph> is the number of decimal places. A negative number rounds to the left of the decimal point. The default is 2.</paragraph>
+<paragraph role="paragraph" id="par_id3160409" xml-lang="en-US" l10n="U">The text always has a dollar sign, commas between thousands and a decimal point, regardless of the locale. Use DOLLAR for the currency format of the locale.</paragraph>
 <paragraph role="heading" id="hd_id3160410" xml-lang="en-US" level="3" l10n="U">Example</paragraph>
-<paragraph role="paragraph" id="par_id3160411" xml-lang="en-US" l10n="U"><item type="input">=USDOLLAR(1234.5)</item> returns <emph>$1,234.50</emph>.</paragraph>
-<paragraph role="paragraph" id="par_id3160412" xml-lang="en-US" l10n="U"><item type="input">=USDOLLAR(-1234.567)</item> returns <emph>-$1,234.57</emph>.</paragraph>
-<paragraph role="paragraph" id="par_id3160413" xml-lang="en-US" l10n="U"><item type="input">=USDOLLAR(1234.567;-1)</item> returns <emph>$1,230</emph>.</paragraph>
-<paragraph role="paragraph" id="par_id3160414" xml-lang="en-US" l10n="U">Unlike DOLLAR, USDOLLAR does not use the locale-specific currency symbol.</paragraph>
+<paragraph role="paragraph" id="par_id3160411" xml-lang="en-US" l10n="U"><item type="input">=USDOLLAR(1234.567)</item> returns $1,234.57.</paragraph>
+<paragraph role="paragraph" id="par_id3160412" xml-lang="en-US" l10n="U"><item type="input">=USDOLLAR(1234.567;-2)</item> returns $1,200.</paragraph>
+<paragraph role="paragraph" id="par_id3160413" xml-lang="en-US" l10n="U"><item type="input">=USDOLLAR(-1234.567;4)</item> returns ($1,234.5670).</paragraph>
 </body>
 </helpdocument>

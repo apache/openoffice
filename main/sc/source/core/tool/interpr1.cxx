@@ -63,6 +63,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <algorithm>
 #include <vector>
 #include <memory>
 #include "cellkeytranslator.hxx"
@@ -7885,92 +7886,36 @@ void ScInterpreter::ScCurrency()
     }
 }
 
-static ::rtl::OUString lclUsdollarFormat( double fVal, sal_Int16 nDec )
-{
-    bool bNeg = fVal < 0.0;
-    double fAbs = bNeg ? -fVal : fVal;
-
-    sal_Int16 nDecShow = nDec;
-    sal_Int64 nInt = 0;
-    sal_Int64 nFrac = 0;
-
-    if ( nDec >= 0 )
-    {
-        sal_Int64 nFac = 1;
-        for ( sal_Int16 i = 0; i < nDec; ++i )
-            nFac *= 10;
-        double fScaled = fAbs * (double) nFac;
-        double fScaledRounded = ( fScaled >= 0.0 )
-            ? ::floor( fScaled + 0.5 )
-            : ::ceil( fScaled - 0.5 );
-        sal_Int64 nScaled = (sal_Int64) fScaledRounded;
-        nInt = nScaled / nFac;
-        nFrac = nScaled % nFac;
-    }
-    else
-    {
-        sal_Int64 nFac = 1;
-        for ( sal_Int16 i = 0; i < -nDec; ++i )
-            nFac *= 10;
-        double fScaled = fAbs / (double) nFac;
-        double fScaledRounded = ( fScaled >= 0.0 )
-            ? ::floor( fScaled + 0.5 )
-            : ::ceil( fScaled - 0.5 );
-        sal_Int64 nScaled = (sal_Int64) fScaledRounded;
-        nInt = nScaled * nFac;
-        nFrac = 0;
-        nDecShow = 0;
-    }
-
-    rtl::OUStringBuffer aBuf;
-    if ( bNeg )
-        aBuf.append( '-' );
-    aBuf.append( '$' );
-    ::rtl::OUString aInt = ::rtl::OUString::valueOf( nInt );
-    sal_Int32 nLen = aInt.getLength();
-    for ( sal_Int32 i = 0; i < nLen; ++i )
-    {
-        if ( i > 0 && (nLen - i) % 3 == 0 )
-            aBuf.append( ',' );
-        aBuf.append( aInt.getStr()[ i ] );
-    }
-    if ( nDecShow > 0 )
-    {
-        aBuf.append( '.' );
-        ::rtl::OUString aFrac = ::rtl::OUString::valueOf( nFrac );
-        while ( aFrac.getLength() < nDecShow )
-            aBuf.append( '0' );
-        aBuf.append( aFrac );
-    }
-    return aBuf.makeStringAndClear();
-}
-
 void ScInterpreter::ScUsdollar()
 {
     RTL_LOGFILE_CONTEXT_AUTHOR( aLogger, "sc", "er", "ScInterpreter::ScUsdollar" );
-    sal_uInt8 nParamCount = GetByte();
+    const sal_uInt8 nParamCount = GetByte();
     if ( !MustHaveParamCount( nParamCount, 1, 2 ) )
         return;
-    sal_Int16 nDec = 2;
+    double fDec = 2.0;
     if ( nParamCount == 2 )
     {
-        nDec = (sal_Int16) ::rtl::math::approxFloor( GetDouble() );
-        if ( nDec < -15 || nDec > 15 )
+        fDec = GetDouble();
+        fDec = fDec < 0.0 ? ::rtl::math::approxCeil( fDec ) : ::rtl::math::approxFloor( fDec );
+        if ( !( fDec >= -15.0 && fDec <= 15.0 ) )
         {
             PushIllegalArgument();
             return;
         }
     }
-    double fVal = GetDouble();
-    if ( nGlobalError )
-    {
-        PushError( nGlobalError );
-        return;
-    }
-    ::rtl::OUString aResult = lclUsdollarFormat( fVal, nDec );
-    PushString( aResult );
+    const int nDec = static_cast< int >( fDec );
+    const double fVal = ::rtl::math::round( GetDouble(), nDec );
+    static const sal_Int32 aGroups[] = { 3, 0 };
+    ::rtl::OUStringBuffer aBuf;
+    if ( fVal < 0.0 )
+        aBuf.append( sal_Unicode( '(' ) );
+    aBuf.append( sal_Unicode( '$' ) );
+    aBuf.append( ::rtl::math::doubleToUString( fabs( fVal ), rtl_math_StringFormat_F,
+                ::std::max( nDec, 0 ), '.', aGroups, ',' ) );
+    if ( fVal < 0.0 )
+        aBuf.append( sal_Unicode( ')' ) );
+    PushString( String( aBuf.makeStringAndClear() ) );
 }
-
 
 void ScInterpreter::ScReplace()
 {
