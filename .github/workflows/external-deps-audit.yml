@@ -21,8 +21,10 @@ on:
   pull_request:
     paths:
       - 'main/external_deps.lst'
+      - 'main/solenv/bin/download_external_dependencies.pl'
       - 'scripts/audit_external_deps.py'
       - 'scripts/test_audit_external_deps.py'
+      - 'scripts/test_download_external_deps.py'
       - '.github/workflows/external-deps-audit.yml'
   schedule:
     - cron: '0 6 * * 1'
@@ -44,5 +46,14 @@ jobs:
         uses: actions/checkout@v6
       - name: Run auditor unit tests
         run: PYTHONPATH=scripts python3 -m unittest scripts/test_audit_external_deps.py -v
+      - name: Ensure Perl LWP::UserAgent is installed
+        run: |
+          if ! perl -MLWP::UserAgent -e 1 2>/dev/null; then
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends libwww-perl
+          fi
+      - name: Run external dependency downloader tests
+        run: |
+          perl -MLWP::UserAgent -e 1
+          python3 -m unittest scripts/test_download_external_deps.py -v
       - name: Audit main/external_deps.lst
         run: python3 scripts/audit_external_deps.py main/external_deps.lst --markdown | tee -a "$GITHUB_STEP_SUMMARY"

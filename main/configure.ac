@@ -1891,7 +1891,13 @@ CC_PATH="$COMPATH/"
 COMPATH=`echo $COMPATH | $SED "s@/[[Bb]][[Ii]][[Nn]]\\\$@@"`;
 
 dnl ===================================================================
-dnl Test the gcc version, 3 is OK
+dnl Test the compiler version.
+dnl
+dnl AOO requires C++11, so GCC 2.x and 3.x are no longer supported.
+dnl Anything older than GCC 4.8 (and any non-GCC compiler handled by the
+dnl COMID logic below) is rejected.  Note that clang is not a GNU compiler:
+dnl AC_PROG_CC leaves $GCC empty for it, so it never enters this block even
+dnl though it may report a GCC-like version (e.g. "4.2") via -dumpversion.
 dnl ===================================================================
 GCCVER=20995
 if test \( "$_os" != "WINNT" -o "$WITH_MINGWIN" = "yes" \) -a "$GCC" = "yes"; then
@@ -1900,13 +1906,11 @@ if test \( "$_os" != "WINNT" -o "$WITH_MINGWIN" = "yes" \) -a "$GCC" = "yes"; th
    _gcc_major=`echo $_gcc_version | $AWK -F. '{ print \$1 }'`
    GCCVER=`echo $_gcc_version | $AWK -F. '{ print \$1*10000+\$2*100+\$3 }'`
 
-   if test "$_gcc_major" -lt "3"; then
-      AC_MSG_ERROR([found version "$_gcc_version", use version 3+ of the gcc compiler])
+   if test "$_gcc_major" -lt "4"; then
+      AC_MSG_ERROR([found version "$_gcc_version", a C++11-capable GCC 4.8 or newer is required])
    else
-      if test "$GCCVER" -eq "030203"; then
-	    if test "$ENABLE_SYMBOLS" = "SMALL"; then
-           AC_MSG_ERROR([version "$_gcc_version" gives internal error with small.])
-	    fi
+      if test "$GCCVER" -lt "040800"; then
+         AC_MSG_ERROR([found version "$_gcc_version", a C++11-capable GCC 4.8 or newer is required])
       fi
    fi
    if test "$_os" = "Darwin" ; then
@@ -2737,14 +2741,11 @@ case $COM in
 	GCC)
 		CCVER=`${CC} -dumpfullversion -dumpversion 2>&1`;
 		CCNUMVER=`echo ${CCVER} | $AWK -v num=true -f ${_solenv}/bin/getcompver.awk`;
-		if test "${CCNUMVER}" -ge 000300000001; then
+		if test "${CCNUMVER}" -ge 000400080000; then
 			COMID="gcc3";
 			COMNAME="gcc3";
-		elif test "${CCNUMVER}" -ge 000300000001; then
-			COMID="GCC";
-			COMNAME="gcc2";
 		else
-			AC_MSG_ERROR([gcc too old]);
+			AC_MSG_ERROR([found GCC ${CCVER}, a C++11-capable GCC 4.8 or newer is required]);
 		fi
 		;;
 	CLANG)
@@ -3126,40 +3127,14 @@ if test "$_os" != "WINNT" -o "$WITH_MINGWIN" = "yes"; then
    AC_PROG_CXX
 fi
 
-dnl check if we are using a buggy version of g++ (currently 3.4.0, 3.4.1 and trunk)
+dnl Report the GNU C++ compiler version (the C++11 floor is enforced by the
+dnl GCC version check above and by COMID for non-GNU compilers).
 if test "$GXX" = "yes"; then
-   AC_MSG_CHECKING([the GNU C++ compiler version])
+    AC_MSG_CHECKING([the GNU C++ compiler version])
 
    _gpp_version=`$CXX -dumpversion`
-   _gpp_majmin=`echo $_gpp_version | $AWK -F. '{ print \$1*100+\$2 }'`
 
    AC_MSG_RESULT([checked (g++ $_gpp_version)])
-
-   if test "$_gpp_majmin" = "304"; then
-      AC_MSG_CHECKING([whether $CXX has the enum bug])
-AC_RUN_IFELSE([AC_LANG_SOURCE([[
-extern "C" void abort (void);
-extern "C" void exit (int status);
-
-enum E { E0, E1, E2, E3, E4, E5 };
-
-void
-test (enum E e)
-{
-  if (e == E2 || e == E3 || e == E1)
-  exit (1);
-}
-
-int
-main (void)
-{
-  test (E4);
-  test (E5);
-  test (E0);
-  return 0;
-}
-]])],[AC_MSG_ERROR([your version of the GNU C++ compiler has a bug which prevents Apache OpenOffice from being compiled correctly - please check https://gcc.gnu.org/ml/gcc-patches/2004-07/msg00968.html for details.])],[AC_MSG_RESULT([no])],[])
-   fi
 fi
 
 dnl ===================================================================
@@ -6753,7 +6728,7 @@ ENABLE_DBUS=""
 if test  "$test_gtk" = "yes"; then
 
    if test "$ENABLE_GTK" = "TRUE" ; then
-      PKG_CHECK_MODULES(GTK, gtk+-2.0 >= 2.4 gdk-pixbuf-xlib-2.0 >= 2.2 ,,AC_MSG_ERROR([requirements to build the gtk-plugin not met. Use --disable-gtk or install the missing packages]))
+      PKG_CHECK_MODULES(GTK, gtk+-2.0 >= 2.18.0 gdk-pixbuf-xlib-2.0 >= 2.2 ,,AC_MSG_ERROR([requirements to build the gtk-plugin not met. Use --disable-gtk or install the missing packages]))
       PKG_CHECK_MODULES(GTHREAD, gthread-2.0,,AC_MSG_ERROR([requirements to build the gtk-plugin not met. Use --disable-gtk or install the missing packages]))
       BUILD_TYPE="$BUILD_TYPE GTK"
 
@@ -6807,7 +6782,7 @@ ENABLE_GSTREAMER=""
 if test "$test_gstreamer" = "yes"; then
     AC_MSG_CHECKING([whether to build the GStreamer media backend])
     if test "x$enable_gstreamer" != "xno" ; then
-        PKG_CHECK_MODULES( GSTREAMER, gtk+-2.0 >= 2.4 gthread-2.0 gstreamer-1.0 gstreamer-video-1.0,,AC_MSG_ERROR([requirements to build the GStreamer media backend not met. Do not use --enable-gstreamer or install the missing packages]))
+        PKG_CHECK_MODULES( GSTREAMER, gtk+-2.0 >= 2.18.0 gthread-2.0 gstreamer-1.0 gstreamer-video-1.0,,AC_MSG_ERROR([requirements to build the GStreamer media backend not met. Do not use --enable-gstreamer or install the missing packages]))
         ENABLE_GSTREAMER="TRUE"
         AC_MSG_RESULT([yes])
     else
