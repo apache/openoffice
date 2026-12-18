@@ -24,19 +24,23 @@
 // MARKER(update_precomp.py): autogen include statement, do not remove
 #include "precompiled_vcl.hxx"
 
-#define ENABLE_ICU_LAYOUT
 #include <gcach_ftyp.hxx>
 #include <sallayout.hxx>
 #include <salgdi.hxx>
 
 #include <vcl/svapp.hxx>
 
-#include <sal/alloca.h>
-
 #if OSL_DEBUG_LEVEL > 1
 #include <cstdio>
 #endif
 #include <rtl/instance.hxx>
+
+#include <harfbuzz/hb.h>
+#include <unicode/uchar.h>
+#include <unicode/uscript.h>
+#include <unicode/utf16.h>
+
+#include <vector>
 
 namespace { struct SimpleLayoutEngine : public rtl::Static< ServerFontLayoutEngine, SimpleLayoutEngine > {}; }
 
@@ -153,229 +157,110 @@ bool ServerFontLayoutEngine::operator()( ServerFontLayout& rLayout, ImplLayoutAr
 }
 
 // =======================================================================
-// bridge to ICU LayoutEngine
+// bridge to HarfBuzz
 // =======================================================================
 
-#ifdef ENABLE_ICU_LAYOUT
+static const hb_codepoint_t DELETED_GLYPH = 0xFFFF;
 
-#define bool_t signed char
+// HarfBuzz units per pixel
+static const int HB_UNITS = 4096;
 
-// disable warnings in icu layout headers
-#if defined __SUNPRO_CC
-#pragma disable_warn
-#endif
-
-#include <layout/LayoutEngine.h>
-#include <layout/LEFontInstance.h>
-#include <layout/LEScripts.h>
-
-// enable warnings again
-#if defined __SUNPRO_CC
-#pragma enable_warn
-#endif
-
-#include <unicode/uscript.h>
-#include <unicode/ubidi.h>
-
-using namespace U_ICU_NAMESPACE;
-
-static const LEGlyphID ICU_DELETED_GLYPH = 0xFFFF;
-static const LEGlyphID ICU_MARKED_GLYPH = 0xFFFE;
-
-// -----------------------------------------------------------------------
-
-class IcuFontFromServerFont
-: public LEFontInstance
+// off by default in HarfBuzz, but Arabic text always had them here
+static const hb_feature_t aArabicFeatures[] =
 {
-private:
-    FreetypeServerFont&     mrServerFont;
-
-public:
-                            IcuFontFromServerFont( FreetypeServerFont& rFont )
-                            : mrServerFont( rFont )
-                            {}
-
-    virtual const void*     getFontTable(LETag tableTag) const;
-    virtual le_int32        getUnitsPerEM() const;
-    virtual float           getXPixelsPerEm() const;
-    virtual float           getYPixelsPerEm() const;
-    virtual float           getScaleFactorX() const;
-    virtual float           getScaleFactorY() const;
-
-    using LEFontInstance::mapCharToGlyph;
-    virtual LEGlyphID       mapCharToGlyph( LEUnicode32 ch ) const;
-
-    virtual le_int32        getAscent() const;
-    virtual le_int32        getDescent() const;
-    virtual le_int32        getLeading() const;
-
-    virtual void            getGlyphAdvance( LEGlyphID glyph, LEPoint &advance ) const;
-    virtual le_bool         getGlyphPoint( LEGlyphID glyph, le_int32 pointNumber, LEPoint& point ) const;
+    { HB_TAG('d','l','i','g'), 1, HB_FEATURE_GLOBAL_START, HB_FEATURE_GLOBAL_END },
+    { HB_TAG('c','s','w','h'), 1, HB_FEATURE_GLOBAL_START, HB_FEATURE_GLOBAL_END }
 };
 
 // -----------------------------------------------------------------------
 
-const void* IcuFontFromServerFont::getFontTable( LETag nICUTableTag ) const
+static hb_blob_t* hbGetTable( hb_face_t*, hb_tag_t nTag, void* pFont )
 {
     char pTagName[5];
-    pTagName[0] = (char)(nICUTableTag >> 24);
-    pTagName[1] = (char)(nICUTableTag >> 16);
-    pTagName[2] = (char)(nICUTableTag >>  8);
-    pTagName[3] = (char)(nICUTableTag);
+    hb_tag_to_string( nTag, pTagName );
     pTagName[4] = 0;
 
-    sal_uLong nLength;
-    const unsigned char* pBuffer = mrServerFont.GetTable( pTagName, &nLength );
-#ifdef VERBOSE_DEBUG
-    fprintf(stderr,"IcuGetTable(\"%s\") => %p\n", pTagName, pBuffer);
-    int mnHeight = mrServerFont.GetFontSelData().mnHeight;
-    const char* pName = mrServerFont.GetFontFileName()->getStr();
-    fprintf(stderr,"font( h=%d, \"%s\" )\n", mnHeight, pName );
-#endif
-    return (const void*)pBuffer;
+    // GetTable() can set a length and still return NULL
+    sal_uLong nLength = 0;
+    const unsigned char* pBuffer = static_cast<FreetypeServerFont*>(pFont)->GetTable( pTagName, &nLength );
+    if( !pBuffer )
+        return NULL;
+    return hb_blob_create( reinterpret_cast<const char*>(pBuffer), nLength, HB_MEMORY_MODE_READONLY, NULL, NULL );
 }
 
 // -----------------------------------------------------------------------
 
-le_int32 IcuFontFromServerFont::getUnitsPerEM() const
+static hb_bool_t hbGetGlyph( hb_font_t*, void* pFont, hb_codepoint_t nChar, hb_codepoint_t* pGlyph, void* )
 {
-    return mrServerFont.GetEmUnits();
+    *pGlyph = static_cast<FreetypeServerFont*>(pFont)->GetRawGlyphIndex( nChar );
+    // a font without joiners must not cause glyph fallback
+    if( !*pGlyph && ((nChar == 0x200C) || (nChar == 0x200D)) )
+        *pGlyph = DELETED_GLYPH;
+    return (*pGlyph != 0);
 }
 
 // -----------------------------------------------------------------------
 
-float IcuFontFromServerFont::getXPixelsPerEm() const
+static hb_position_t hbGetAdvance( hb_font_t*, void* pFont, hb_codepoint_t nGlyph, void* )
 {
-    const ImplFontSelectData& r = mrServerFont.GetFontSelData();
-    float fX = r.mnWidth ? r.mnWidth : r.mnHeight;
-    return fX;
-}
-
-// -----------------------------------------------------------------------
-
-float IcuFontFromServerFont::getYPixelsPerEm() const
-{
-    float fY = mrServerFont.GetFontSelData().mnHeight;
-    return fY;
-}
-
-// -----------------------------------------------------------------------
-
-float IcuFontFromServerFont::getScaleFactorX() const
-{
-    return 1.0;
-}
-
-// -----------------------------------------------------------------------
-
-float IcuFontFromServerFont::getScaleFactorY() const
-{
-    return 1.0;
-}
-
-// -----------------------------------------------------------------------
-
-LEGlyphID IcuFontFromServerFont::mapCharToGlyph( LEUnicode32 ch ) const
-{
-    LEGlyphID nGlyphIndex = mrServerFont.GetRawGlyphIndex( ch );
-    return nGlyphIndex;
-}
-
-// -----------------------------------------------------------------------
-
-le_int32 IcuFontFromServerFont::getAscent() const
-{
-    const FT_Size_Metrics& rMetrics = mrServerFont.GetMetricsFT();
-    le_int32 nAscent = (+rMetrics.ascender + 32) >> 6;
-    return nAscent;
-}
-
-// -----------------------------------------------------------------------
-
-le_int32 IcuFontFromServerFont::getDescent() const
-{
-    const FT_Size_Metrics& rMetrics = mrServerFont.GetMetricsFT();
-    le_int32 nDescent = (-rMetrics.descender + 32) >> 6;
-    return nDescent;
-}
-
-// -----------------------------------------------------------------------
-
-le_int32 IcuFontFromServerFont::getLeading() const
-{
-    const FT_Size_Metrics& rMetrics = mrServerFont.GetMetricsFT();
-    le_int32 nLeading = ((rMetrics.height - rMetrics.ascender + rMetrics.descender) + 32) >> 6;
-    return nLeading;
-}
-
-// -----------------------------------------------------------------------
-
-void IcuFontFromServerFont::getGlyphAdvance( LEGlyphID nGlyphIndex,
-    LEPoint &advance ) const
-{
-    if( (nGlyphIndex == ICU_MARKED_GLYPH)
-    ||  (nGlyphIndex == ICU_DELETED_GLYPH) )
-    {
-        // deleted glyph or mark glyph has not advance
-        advance.fX = 0;
-    }
-    else
-    {
-        const GlyphMetric& rGM = mrServerFont.GetGlyphMetric( nGlyphIndex );
-        advance.fX = rGM.GetCharWidth();
-    }
-
-    advance.fY = 0;
-}
-
-// -----------------------------------------------------------------------
-
-le_bool IcuFontFromServerFont::getGlyphPoint( LEGlyphID,
-    le_int32
-#if OSL_DEBUG_LEVEL > 1
-pointNumber
-#endif
-    ,
-    LEPoint& ) const
-{
-    //TODO: replace dummy implementation
-#if OSL_DEBUG_LEVEL > 1
-    fprintf(stderr,"getGlyphPoint(%d)\n", pointNumber );
-#endif
-    return false;
+    if( nGlyph == DELETED_GLYPH )
+        return 0;
+    return static_cast<FreetypeServerFont*>(pFont)->GetGlyphMetric( nGlyph ).GetCharWidth() * HB_UNITS;
 }
 
 // =======================================================================
 
-class IcuLayoutEngine : public ServerFontLayoutEngine
+class HbLayoutEngine : public ServerFontLayoutEngine
 {
 private:
-    IcuFontFromServerFont   maIcuFont;
+    hb_font_t*              mpHbFont;
+    hb_buffer_t*            mpHbBuffer;
+    int                     meScriptCode;
 
-    le_int32                meScriptCode;
-    LayoutEngine*           mpIcuLE;
+                            HbLayoutEngine( const HbLayoutEngine& );
+    HbLayoutEngine&         operator=( const HbLayoutEngine& );
 
 public:
-                            IcuLayoutEngine( FreetypeServerFont& );
-    virtual                 ~IcuLayoutEngine();
+                            HbLayoutEngine( FreetypeServerFont& );
+    virtual                 ~HbLayoutEngine();
 
     virtual bool            operator()( ServerFontLayout&, ImplLayoutArgs& );
 };
 
 // -----------------------------------------------------------------------
 
-IcuLayoutEngine::IcuLayoutEngine( FreetypeServerFont& rServerFont )
-:   maIcuFont( rServerFont ),
-    meScriptCode( USCRIPT_INVALID_CODE ),
-    mpIcuLE( NULL )
-{}
+HbLayoutEngine::HbLayoutEngine( FreetypeServerFont& rServerFont )
+:   mpHbFont( NULL ),
+    mpHbBuffer( hb_buffer_create() ),
+    meScriptCode( USCRIPT_INVALID_CODE )
+{
+    hb_face_t* pHbFace = hb_face_create_for_tables( hbGetTable, &rServerFont, NULL );
+    hb_face_set_upem( pHbFace, rServerFont.GetEmUnits() );
+    // HarfBuzz's own functions stay in the parent: mark fallback positioning needs its glyph extents
+    hb_font_t* pHbParent = hb_font_create( pHbFace );
+    hb_face_destroy( pHbFace );
+
+    const ImplFontSelectData& rFSD = rServerFont.GetFontSelData();
+    const int nXPixels = rFSD.mnWidth ? rFSD.mnWidth : rFSD.mnHeight;
+    const int nYPixels = rFSD.mnHeight;
+    hb_font_set_scale( pHbParent, nXPixels * HB_UNITS, -nYPixels * HB_UNITS );
+    hb_font_set_ppem( pHbParent, nXPixels, nYPixels );
+    mpHbFont = hb_font_create_sub_font( pHbParent );
+    hb_font_destroy( pHbParent );
+
+    hb_font_funcs_t* pFuncs = hb_font_funcs_create();
+    hb_font_funcs_set_nominal_glyph_func( pFuncs, hbGetGlyph, NULL, NULL );
+    hb_font_funcs_set_glyph_h_advance_func( pFuncs, hbGetAdvance, NULL, NULL );
+    hb_font_set_funcs( mpHbFont, pFuncs, &rServerFont, NULL );
+    hb_font_funcs_destroy( pFuncs );
+}
 
 // -----------------------------------------------------------------------
 
-IcuLayoutEngine::~IcuLayoutEngine()
+HbLayoutEngine::~HbLayoutEngine()
 {
-    if( mpIcuLE )
-        delete mpIcuLE;
+    hb_buffer_destroy( mpHbBuffer );
+    hb_font_destroy( mpHbFont );
 }
 
 // -----------------------------------------------------------------------
@@ -385,34 +270,20 @@ static bool lcl_CharIsJoiner(sal_Unicode cChar)
 	return ((cChar == 0x200C) || (cChar == 0x200D));
 }
 
-bool IcuLayoutEngine::operator()( ServerFontLayout& rLayout, ImplLayoutArgs& rArgs )
+static bool lcl_CharIsMark(sal_Unicode cChar)
 {
-    LEUnicode* pIcuChars;
-    if( sizeof(LEUnicode) == sizeof(*rArgs.mpStr) )
-        pIcuChars = (LEUnicode*)rArgs.mpStr;
-    else
-    {
-        // this conversion will only be needed when either
-        // ICU's or OOo's unicodes stop being unsigned shorts
-        // TODO: watch out for surrogates!
-        pIcuChars = (LEUnicode*)alloca( rArgs.mnLength * sizeof(LEUnicode) );
-        for( xub_StrLen ic = 0; ic < rArgs.mnLength; ++ic )
-            pIcuChars[ic] = static_cast<LEUnicode>( rArgs.mpStr[ic] );
-    }
+    return IsDiacritic( cChar ) && ((U_GET_GC_MASK( cChar ) & U_GC_M_MASK) != 0);
+}
 
-    // allocate temporary arrays, note: round to even
-    int nGlyphCapacity = (3 * (rArgs.mnEndCharPos - rArgs.mnMinCharPos ) | 15) + 1;
-
-    struct IcuPosition{ float fX, fY; };
-    const int nAllocSize = sizeof(LEGlyphID) + sizeof(le_int32) + sizeof(IcuPosition);
-    LEGlyphID* pIcuGlyphs = (LEGlyphID*)alloca( (nGlyphCapacity * nAllocSize) + sizeof(IcuPosition) );
-    le_int32* pCharIndices = (le_int32*)((char*)pIcuGlyphs + nGlyphCapacity * sizeof(LEGlyphID) );
-    IcuPosition* pGlyphPositions = (IcuPosition*)((char*)pCharIndices + nGlyphCapacity * sizeof(le_int32) );
-
+bool HbLayoutEngine::operator()( ServerFontLayout& rLayout, ImplLayoutArgs& rArgs )
+{
     FreetypeServerFont& rFont = reinterpret_cast<FreetypeServerFont&>(rLayout.GetServerFont());
 
     UErrorCode rcI18n = U_ZERO_ERROR;
-    LEErrorCode rcIcu = LE_NO_ERROR;
+
+    struct GlyphPos{ double fX, fY; };
+    std::vector<GlyphPos> aPositions;
+
     Point aNewPos( 0, 0 );
     for( int nGlyphCount = 0;; )
     {
@@ -423,51 +294,72 @@ bool IcuLayoutEngine::operator()( ServerFontLayout& rLayout, ImplLayoutArgs& rAr
 
         // find matching script
         // TODO: split up bidi run into script runs
-        le_int32 eScriptCode = -1;
-        for( int i = nMinRunPos; i < nEndRunPos; ++i )
+        int eScriptCode = USCRIPT_COMMON;
+        for( int i = nMinRunPos; i < nEndRunPos; )
         {
-            eScriptCode = uscript_getScript( pIcuChars[i], &rcI18n );
-            if( (eScriptCode > 0) && (eScriptCode != latnScriptCode) )
+            UChar32 nChar;
+            U16_NEXT( rArgs.mpStr, i, nEndRunPos, nChar );
+            const int eCharScript = uscript_getScript( nChar, &rcI18n );
+            if( eCharScript <= USCRIPT_INHERITED )
+                continue;
+            eScriptCode = eCharScript;
+            if( eScriptCode != USCRIPT_LATIN )
                 break;
         }
-        if( eScriptCode < 0 )   // TODO: handle errors better
-            eScriptCode = latnScriptCode;
 
-        // get layout engine matching to this script
-        // no engine change necessary if script is latin
-        if( !mpIcuLE || ((eScriptCode != meScriptCode) && (eScriptCode > USCRIPT_INHERITED)) )
-        {
-            // TODO: cache multiple layout engines when multiple scripts are used
-            delete mpIcuLE;
+        // only for the kashida decision, where a run without a script keeps the one before it
+        if( eScriptCode > USCRIPT_INHERITED )
             meScriptCode = eScriptCode;
-            le_int32 eLangCode = 0; // TODO: get better value
-            mpIcuLE = LayoutEngine::layoutEngineFactory( &maIcuFont, eScriptCode, eLangCode, rcIcu );
-            if( LE_FAILURE(rcIcu) )
+
+        hb_buffer_clear_contents( mpHbBuffer );
+        hb_buffer_set_script( mpHbBuffer, hb_script_from_string( uscript_getShortName( static_cast<UScriptCode>(eScriptCode) ), -1 ) );
+        hb_buffer_set_direction( mpHbBuffer, bRightToLeft ? HB_DIRECTION_RTL : HB_DIRECTION_LTR );
+        // HB_BUFFER_FLAG_BOT would put a dotted circle before a leading mark
+        int nFlags = HB_BUFFER_FLAG_PRESERVE_DEFAULT_IGNORABLES;
+        if( nEndRunPos == rArgs.mnLength )
+            nFlags |= HB_BUFFER_FLAG_EOT;
+        hb_buffer_set_flags( mpHbBuffer, static_cast<hb_buffer_flags_t>(nFlags) );
+        // glyph fallback and the cluster detection below need the char of each glyph
+        hb_buffer_set_cluster_level( mpHbBuffer, HB_BUFFER_CLUSTER_LEVEL_CHARACTERS );
+        hb_buffer_add_utf16( mpHbBuffer, reinterpret_cast<const uint16_t*>(rArgs.mpStr), rArgs.mnLength,
+            nMinRunPos, nEndRunPos - nMinRunPos );
+        if( !hb_shape_full( mpHbFont, mpHbBuffer, aArabicFeatures, (eScriptCode == USCRIPT_ARABIC) ? 2 : 0, NULL ) || !hb_buffer_allocation_successful( mpHbBuffer ) )
+            return false;
+
+        unsigned int nGlyphs = 0;
+        hb_glyph_info_t* pGlyphInfos = hb_buffer_get_glyph_infos( mpHbBuffer, &nGlyphs );
+        hb_glyph_position_t* pHbPos = hb_buffer_get_glyph_positions( mpHbBuffer, NULL );
+        const int nRawRunGlyphCount = nGlyphs;
+
+        for( int i = 0; i < nRawRunGlyphCount; ++i )
+        {
+            const sal_Unicode cChar = rArgs.mpStr[ pGlyphInfos[i].cluster ];
+            if( lcl_CharIsJoiner( cChar ) && (pGlyphInfos[i].codepoint == static_cast<hb_codepoint_t>(rFont.GetRawGlyphIndex( cChar ))) )
             {
-                delete mpIcuLE;
-                mpIcuLE = NULL;
+                pGlyphInfos[i].codepoint = DELETED_GLYPH;
+                pHbPos[i].x_advance = 0;
+            }
+            else if( lcl_CharIsMark( cChar ) )
+            {
+                // marks get no width below, so they must not move the pen either
+                pHbPos[i].x_advance = 0;
+                if( !pGlyphInfos[i].codepoint )
+                    pHbPos[i].x_offset = pHbPos[i].y_offset = 0;
             }
         }
 
-        // fall back to default layout if needed
-        if( !mpIcuLE )
-            break;
-
-        // run ICU layout engine
-        // TODO: get enough context, remove extra glyps below
-        int nRawRunGlyphCount = mpIcuLE->layoutChars( pIcuChars,
-            nMinRunPos, nEndRunPos - nMinRunPos, rArgs.mnLength,
-            bRightToLeft, aNewPos.X(), aNewPos.Y(), rcIcu );
-        if( LE_FAILURE(rcIcu) )
-            return false;
-
-        // import layout info from icu
-        mpIcuLE->getGlyphs( pIcuGlyphs, rcIcu );
-        mpIcuLE->getCharIndices( pCharIndices, rcIcu );
-        mpIcuLE->getGlyphPositions( &pGlyphPositions->fX, rcIcu );
-        mpIcuLE->reset(); // TODO: get rid of this, PROBLEM: crash at exit when removed
-        if( LE_FAILURE(rcIcu) )
-            return false;
+        // pen positions, with the end of the run as last entry
+        aPositions.resize( nRawRunGlyphCount + 1 );
+        double fPenX = aNewPos.X(), fPenY = aNewPos.Y();
+        for( int i = 0; i < nRawRunGlyphCount; ++i )
+        {
+            aPositions[i].fX = fPenX + static_cast<double>(pHbPos[i].x_offset) / HB_UNITS;
+            aPositions[i].fY = fPenY + static_cast<double>(pHbPos[i].y_offset) / HB_UNITS;
+            fPenX += static_cast<double>(pHbPos[i].x_advance) / HB_UNITS;
+            fPenY += static_cast<double>(pHbPos[i].y_advance) / HB_UNITS;
+        }
+        aPositions[nRawRunGlyphCount].fX = fPenX;
+        aPositions[nRawRunGlyphCount].fY = fPenY;
 
         // layout bidi/script runs and export them to a ServerFontLayout
         // convert results to GlyphItems
@@ -476,25 +368,14 @@ bool IcuLayoutEngine::operator()( ServerFontLayout& rLayout, ImplLayoutArgs& rAr
         int nClusterMaxPos = -1;
         bool bClusterStart = true;
         int nFilteredRunGlyphCount = 0;
-        const IcuPosition* pPos = pGlyphPositions;
+        const GlyphPos* pPos = &aPositions[0];
         for( int i = 0; i < nRawRunGlyphCount; ++i, ++pPos )
         {
-            LEGlyphID nGlyphIndex = pIcuGlyphs[i];
-            // ignore glyphs which were marked or deleted by ICU
-            if( (nGlyphIndex == ICU_MARKED_GLYPH)
-            ||  (nGlyphIndex == ICU_DELETED_GLYPH) )
+            sal_GlyphId nGlyphIndex = pGlyphInfos[i].codepoint;
+            if( nGlyphIndex == DELETED_GLYPH )
                 continue;
 
-            // adjust the relative char pos
-            int nCharPos = pCharIndices[i];
-            if( nCharPos >= 0 ) {
-                nCharPos += nMinRunPos;
-                // ICU seems to return bad pCharIndices
-                // for some combinations of ICU+font+text
-                // => better give up now than crash later
-                if( nCharPos >= nEndRunPos )
-                    continue;
-            }
+            const int nCharPos = pGlyphInfos[i].cluster;
 
             // if needed request glyph fallback by updating LayoutArgs
             if( !nGlyphIndex )
@@ -551,7 +432,7 @@ bool IcuLayoutEngine::operator()( ServerFontLayout& rLayout, ImplLayoutArgs& rAr
             {
                 // Hack, find next +ve width glyph and calculate current
                 // glyph width by subtracting the two positions
-                const IcuPosition* pNextPos = pPos+1;
+                const GlyphPos* pNextPos = pPos+1;
                 for ( int j = i + 1; j <= nRawRunGlyphCount; ++j, ++pNextPos )
                 {
                     if ( j == nRawRunGlyphCount )
@@ -560,14 +441,13 @@ bool IcuLayoutEngine::operator()( ServerFontLayout& rLayout, ImplLayoutArgs& rAr
                         break;
                     }
 
-                    LEGlyphID nNextGlyphIndex = pIcuGlyphs[j];
-                    if( (nNextGlyphIndex == ICU_MARKED_GLYPH)
-                    ||  (nNextGlyphIndex == ICU_DELETED_GLYPH) )
+                    const sal_GlyphId nNextGlyphIndex = pGlyphInfos[j].codepoint;
+                    if( nNextGlyphIndex == DELETED_GLYPH )
                         continue;
 
                     const GlyphMetric& rNextGM = rFont.GetGlyphMetric( nNextGlyphIndex );
                     int nNextGlyphWidth = rNextGM.GetCharWidth();
-                    if ( nNextGlyphWidth > 0 )
+                    if ( (nNextGlyphWidth > 0) && (pHbPos[j].x_advance != 0) )
                     {
                         nNewWidth = static_cast<int>(pNextPos->fX - pPos->fX);
                         break;
@@ -605,7 +485,7 @@ bool IcuLayoutEngine::operator()( ServerFontLayout& rLayout, ImplLayoutArgs& rAr
 					/*NOTHING*/;					// inside cluster
 				else if( bDiacritic )
 				{
-					nClusterMinPos = nCharPos;		// ICU often has [diacritic* baseglyph*]
+					nClusterMinPos = nCharPos;		// HarfBuzz often has [diacritic* baseglyph*]
 					if( bClusterStart ) {
 						nClusterMaxPos = nCharPos;
 						bInCluster = false;
@@ -644,23 +524,19 @@ bool IcuLayoutEngine::operator()( ServerFontLayout& rLayout, ImplLayoutArgs& rAr
 
     // determine need for kashida justification
     if( (rArgs.mpDXArray || rArgs.mnLayoutWidth)
-    &&  ((meScriptCode == arabScriptCode) || (meScriptCode == syrcScriptCode)) )
+    &&  ((meScriptCode == USCRIPT_ARABIC) || (meScriptCode == USCRIPT_SYRIAC)) )
         rArgs.mnFlags |= SAL_LAYOUT_KASHIDA_JUSTIFICATON;
 
     return true;
 }
-
-#endif // ENABLE_ICU_LAYOUT
 
 // =======================================================================
 
 ServerFontLayoutEngine* FreetypeServerFont::GetLayoutEngine()
 {
     // find best layout engine for font, platform, script and language
-#ifdef ENABLE_ICU_LAYOUT
     if( !mpLayoutEngine && FT_IS_SFNT( maFaceFT ) )
-        mpLayoutEngine = new IcuLayoutEngine( *this );
-#endif // ENABLE_ICU_LAYOUT
+        mpLayoutEngine = new HbLayoutEngine( *this );
 
     return mpLayoutEngine;
 }

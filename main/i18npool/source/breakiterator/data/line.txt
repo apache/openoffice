@@ -14,7 +14,7 @@
 #
 
 !!chain;
-!!LBCMNoChain;
+# ICU 74 has no !!LBCMNoChain, so forward rules that start with $CM+ have a ^: a mark on a base must not chain into them.
 
 
 !!lookAheadHardBreak;
@@ -55,21 +55,21 @@
 
 $AI = [:LineBreak =  Ambiguous:];
 $DG = \u00B0;
-$AL = [[:LineBreak =  Alphabetic:] $DG];
+$AL = [[:LineBreak =  Alphabetic:] [:LineBreak = Hebrew_Letter:] [:LineBreak = Regional_Indicator:] [:LineBreak = Aksara:] [:LineBreak = Aksara_Prebase:] [:LineBreak = Aksara_Start:] $DG];
 $BA = [:LineBreak =  Break_After:];
 $BB = [:LineBreak =  Break_Before:];
 $BK = [:LineBreak =  Mandatory_Break:];
 $B2 = [:LineBreak =  Break_Both:];
 $CB = [:LineBreak =  Contingent_Break:];
-$CL = [:LineBreak =  Close_Punctuation:] ;
-$CM = [:LineBreak =  Combining_Mark:];
+$CL = [[:LineBreak =  Close_Punctuation:] [:LineBreak = Close_Parenthesis:]] ;
+$CM = [[:LineBreak =  Combining_Mark:] [:LineBreak = ZWJ:] [:LineBreak = Virama:] [:LineBreak = Virama_Final:]];
 $CR = [:LineBreak =  Carriage_Return:];
 $EX = [:LineBreak =  Exclamation:];
 $GL = [:LineBreak =  Glue:];
 $HY = [:LineBreak =  Hyphen:];
 $H2 = [:LineBreak =  H2:];
 $H3 = [:LineBreak =  H3:];
-$ID = [[:LineBreak =  Ideographic:] - [\ufe30]];
+$ID = [[:LineBreak =  Ideographic:] [:LineBreak = E_Base:] [:LineBreak = E_Modifier:] - [\ufe30]];
 $IN = [:LineBreak =  Inseperable:];
 $IS = [[:LineBreak =  Infix_Numeric:] [\ufe30]];
 $JL = [:LineBreak =  JL:];
@@ -77,7 +77,7 @@ $JV = [:LineBreak =  JV:];
 $JT = [:LineBreak =  JT:];
 $LF = [:LineBreak =  Line_Feed:];
 $NL = [:LineBreak =  Next_Line:];
-$NS = [:LineBreak =  Nonstarter:];
+$NS = [[:LineBreak =  Nonstarter:] [:LineBreak = Conditional_Japanese_Starter:]];
 $NU = [:LineBreak =  Numeric:];
 $OP = [[:LineBreak =  Open_Punctuation:] - $DG];
 $PO = [:LineBreak =  Postfix_Numeric:];
@@ -202,13 +202,13 @@ $CR $LF {100};
 #
 $LB4NonBreaks?  $LB4Breaks {100};    # LB 5  do not break before hard breaks.
 $CAN_CM $CM*    $LB4Breaks {100};
-$CM+            $LB4Breaks {100};
+^$CM+            $LB4Breaks {100};
 
 # LB 7         x SP
 #              x ZW
 $LB4NonBreaks [$SP $ZW];
 $CAN_CM $CM*  [$SP $ZW];
-$CM+          [$SP $ZW];
+^$CM+          [$SP $ZW];
 
 #
 # LB 8         Break after zero width space
@@ -216,20 +216,23 @@ $CM+          [$SP $ZW];
 $LB8Breaks    = [$LB4Breaks $ZW];
 $LB8NonBreaks = [[$LB4NonBreaks] - [$ZW]];
 
+# LB 8a        Do not break after a zero width joiner
+[:LineBreak = ZWJ:] [^$BK $CR $LF $NL $SP $ZW];
+
 
 # LB 9     Combining marks.      X   $CM needs to behave like X, where X is not $SP, $BK $CR $LF $NL 
 #                                $CM not covered by the above needs to behave like $AL   
 #                                See definition of $CAN_CM.
 
 $CAN_CM $CM+;                   #  Stick together any combining sequences that don't match other rules.
-$CM+;
+^$CM+;
 
 #
 # LB 11  Do not break before or after WORD JOINER & related characters.
 #
 $CAN_CM $CM*  $WJcm;
 $LB8NonBreaks $WJcm;
-$CM+          $WJcm;
+^$CM+          $WJcm;
 
 $WJcm [^$CAN_CM];
 $WJcm $CAN_CM $CM*;
@@ -239,7 +242,7 @@ $WJcm $CAN_CM $CM*;
 #
 #         (!SP) x GL
 [$LB8NonBreaks-$SP] $CM* $GLcm;
-$CM+               $GLcm;
+^$CM+               $GLcm;
 
 #         GL  x
 $GLcm ($LB8Breaks | $SP);
@@ -256,19 +259,19 @@ $GLcm [$LB8NonBreaks-$SP] $CM*;     # Don't let a combining mark go onto $CR, $B
 #
 $LB8NonBreaks $CL;
 $CAN_CM $CM*  $CL;
-$CM+          $CL;              # by rule 10, stand-alone CM behaves as AL
+^$CM+          $CL;              # by rule 10, stand-alone CM behaves as AL
 
 $LB8NonBreaks $EX;
 $CAN_CM $CM*  $EX;
-$CM+          $EX;              # by rule 10, stand-alone CM behaves as AL
+^$CM+          $EX;              # by rule 10, stand-alone CM behaves as AL
 
 $LB8NonBreaks $IS;
 $CAN_CM $CM*  $IS;
-$CM+          $IS;              # by rule 10, stand-alone CM behaves as AL
+^$CM+          $IS;              # by rule 10, stand-alone CM behaves as AL
 
 $LB8NonBreaks $SY;
 $CAN_CM $CM*  $SY;
-$CM+          $SY;              # by rule 10, stand-alone CM behaves as AL
+^$CM+          $SY;              # by rule 10, stand-alone CM behaves as AL
 
 
 #
@@ -298,7 +301,7 @@ $LB18Breaks    = [$LB8Breaks $SP];
 # LB 19
 #         x QU
 $LB18NonBreaks $CM* $QUcm;
-$CM+                $QUcm;
+^$CM+                $QUcm;
 
 #         QU  x
 $QUcm .?;
@@ -315,14 +318,15 @@ $LB20NonBreaks = [$LB18NonBreaks - $CB];
 # LB 21        x   (BA | HY | NS)
 #           BB x
 #
-$LB20NonBreaks $CM* ($BAcm | $HYcm | $NScm); 
+[$LB20NonBreaks - $CM] $CM* ($BAcm | $HYcm | $NScm);
+^$CM+ ($BAcm | $HYcm | $NScm);
 
 $BBcm [^$CB];                                  #  $BB  x
 $BBcm $LB20NonBreaks $CM*;
 
 # LB 22
 $ALcm    $INcm;
-$CM+     $INcm;     #  by rule 10, any otherwise unattached CM behaves as AL
+^$CM+     $INcm;     #  by rule 10, any otherwise unattached CM behaves as AL
 $IDcm    $INcm;
 $INcm    $INcm;
 $NUcm    $INcm;
@@ -331,7 +335,7 @@ $NUcm    $INcm;
 # $LB 23
 $IDcm  $POcm;
 $ALcm  $NUcm;       # includes $LB19
-$CM+   $NUcm;       # Rule 10, any otherwise unattached CM behaves as AL
+^$CM+   $NUcm;       # Rule 10, any otherwise unattached CM behaves as AL
 $NUcm  $ALcm;
 
 #
@@ -346,6 +350,10 @@ $POcm $ALcm;
 # LB 25   Numbers.
 #
 ($PRcm | $POcm)? ($OPcm)? $NUcm ($NUcm | $SYcm | $IScm)* $CLcm? ($PRcm | $POcm)?;
+
+# No break after a slash before a letter or digit, nor after a hyphen that starts a word or number
+$SYcm ($ALcm | $NUcm);
+^$HYcm ($ALcm | $NUcm);
 
 # LB 26  Do not break a Korean syllable
 #
@@ -362,7 +370,7 @@ $PRcm ($JLcm | $JVcm | $JTcm | $H2cm | $H3cm);
 # LB 28   Do not break between alphabetics
 #
 $ALcm $ALcm;
-$CM+ $ALcm;      # The $CM+ is from rule 10, and unattached CM is treated as AL
+^$CM+ $ALcm;      # The $CM+ is from rule 10, and unattached CM is treated as AL
 
 # LB 29
 $IScm ($ALcm | $NUcm);
@@ -372,8 +380,11 @@ $IScm ($ALcm | $NUcm);
 #           and opening or closing punctuation
 #
 ($ALcm | $NUcm) $OPcm;
-$CM+ $OPcm;
+^$CM+ $OPcm;
 $CLcm ($ALcm | $NUcm);
+
+# LB 30b  Do not break between an emoji base and an emoji modifier
+[:LineBreak = E_Base:] $CM* [:LineBreak = E_Modifier:];
 
 
 

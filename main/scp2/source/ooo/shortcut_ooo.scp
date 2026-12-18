@@ -29,28 +29,33 @@
 Shortcut gid_Shortcut_Lib_Icudata
     FileID = gid_File_Lib_Icudata;
     Dir = SCP2_OOO_BIN_DIR;
-    Name = STRING(CONCAT5(libicudata,UNXSUFFIX,.,ICU_MAJOR,ICU_MINOR));
+  #if defined MACOSX
+    Name = STRING(CONCAT4(libicudata,.,ICU_MAJOR,UNXSUFFIX));
+  #else
+    Name = STRING(CONCAT4(libicudataaoo,UNXSUFFIX,.,ICU_MAJOR));
+  #endif
     Styles = (NETWORK,RELATIVE,FORCE_INTO_UPDATE_PACKAGE);
 End
 
 Shortcut gid_Shortcut_Lib_Icui18n
     FileID = gid_File_Lib_Icui18n;
     Dir = SCP2_OOO_BIN_DIR;
-    Name = STRING(CONCAT5(libicui18n,UNXSUFFIX,.,ICU_MAJOR,ICU_MINOR));
-    Styles = (NETWORK,RELATIVE,FORCE_INTO_UPDATE_PACKAGE);
-End
-
-Shortcut gid_Shortcut_Lib_Icule
-    FileID = gid_File_Lib_Icule;
-    Dir = SCP2_OOO_BIN_DIR;
-    Name = STRING(CONCAT5(libicule,UNXSUFFIX,.,ICU_MAJOR,ICU_MINOR));
+  #if defined MACOSX
+    Name = STRING(CONCAT4(libicui18n,.,ICU_MAJOR,UNXSUFFIX));
+  #else
+    Name = STRING(CONCAT4(libicui18naoo,UNXSUFFIX,.,ICU_MAJOR));
+  #endif
     Styles = (NETWORK,RELATIVE,FORCE_INTO_UPDATE_PACKAGE);
 End
 
 Shortcut gid_Shortcut_Lib_Icuuc
     FileID = gid_File_Lib_Icuuc;
     Dir = SCP2_OOO_BIN_DIR;
-    Name = STRING(CONCAT5(libicuuc,UNXSUFFIX,.,ICU_MAJOR,ICU_MINOR));
+  #if defined MACOSX
+    Name = STRING(CONCAT4(libicuuc,.,ICU_MAJOR,UNXSUFFIX));
+  #else
+    Name = STRING(CONCAT4(libicuucaoo,UNXSUFFIX,.,ICU_MAJOR));
+  #endif
     Styles = (NETWORK,RELATIVE,FORCE_INTO_UPDATE_PACKAGE);
 End
 

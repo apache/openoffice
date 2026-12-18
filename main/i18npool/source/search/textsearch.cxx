@@ -38,6 +38,7 @@
 #include <com/sun/star/registry/XRegistryKey.hpp>
 #include <cppuhelper/factory.hxx>
 #include <cppuhelper/weak.hxx>
+#include <vector>
 
 #ifdef _MSC_VER
 // get rid of that dumb compiler warning
@@ -73,7 +74,7 @@ TextSearch::TextSearch(const Reference < XMultiServiceFactory > & rxMSF)
         : xMSF( rxMSF )
         , pJumpTable( 0 )
         , pJumpTable2( 0 )
-        , pRegexMatcher( NULL )
+        , pRegex( NULL )
         , pWLD( 0 )
 {
     SearchOptions aOpt;
@@ -85,7 +86,7 @@ TextSearch::TextSearch(const Reference < XMultiServiceFactory > & rxMSF)
 
 TextSearch::~TextSearch()
 {
-    delete pRegexMatcher;
+    uregex_close(pRegex);
     delete pWLD;
     delete pJumpTable;
     delete pJumpTable2;
@@ -95,7 +96,10 @@ void TextSearch::setOptions( const SearchOptions& rOptions )
 {
     aSrchPara = rOptions;
 
-    delete pRegexMatcher, pRegexMatcher = NULL;
+    if (pRegex) {
+        uregex_close(pRegex);
+        pRegex = NULL;
+    }
     delete pWLD, pWLD = 0;
     delete pJumpTable, pJumpTable = 0;
     delete pJumpTable2, pJumpTable2 = 0;
@@ -713,6 +717,33 @@ SearchResult TextSearch::NSrchBkwrd( const OUString& searchStr, sal_Int32 startP
     return aRet;
 }
 
+#ifndef DISABLE_WORDBOUND_EMULATION
+static OUString lcl_regexReplaceAll( const OUString& rText, const sal_Char* pPattern,
+                                     const sal_Char* pReplacement, UErrorCode& rErr)
+{
+	// ICU 4.2 reports an error for an empty text
+	if( rText.isEmpty())
+		return rText;
+
+	const OUString aReplacement = OUString::createFromAscii( pReplacement);
+	URegularExpression* pMatcher = uregex_openC( pPattern, 0, NULL, &rErr);
+	uregex_setText( pMatcher, (const UChar*)rText.getStr(), rText.getLength(), &rErr);
+	const int32_t nLen = uregex_replaceAll( pMatcher, (const UChar*)aReplacement.getStr(),
+		aReplacement.getLength(), NULL, 0, &rErr);
+	OUString aResult;
+	if( rErr == U_BUFFER_OVERFLOW_ERROR)
+	{
+		rErr = U_ZERO_ERROR;
+		::std::vector< UChar > aBuf( nLen + 1);
+		uregex_replaceAll( pMatcher, (const UChar*)aReplacement.getStr(),
+			aReplacement.getLength(), &aBuf[0], nLen + 1, &rErr);
+		aResult = OUString( (const sal_Unicode*)&aBuf[0], nLen);
+	}
+	uregex_close( pMatcher);
+	return aResult;
+}
+#endif
+
 void TextSearch::RESrchPrepare( const ::com::sun::star::util::SearchOptions& rOptions)
 {
 	// select the transliterated pattern string
@@ -734,27 +765,20 @@ void TextSearch::RESrchPrepare( const ::com::sun::star::util::SearchOptions& rOp
 		nIcuSearchFlags |= UREGEX_CASE_INSENSITIVE;
 	UErrorCode nIcuErr = U_ZERO_ERROR;
 	// assumption: transliteration didn't mangle regexp control chars
-	IcuUniString aIcuSearchPatStr( (const UChar*)rPatternStr.getStr(), rPatternStr.getLength());
+	OUString aPatternStr( rPatternStr);
 #ifndef DISABLE_WORDBOUND_EMULATION
 	// for convenience specific syntax elements of the old regex engine are emulated
 	// - by replacing \< with "word-break followed by a look-ahead word-char"
-	static const IcuUniString aChevronPatternB( "\\\\<", -1, IcuUniString::kInvariant);
-	static const IcuUniString aChevronReplaceB( "\\\\b(?=\\\\w)", -1, IcuUniString::kInvariant);
-	static RegexMatcher aChevronMatcherB( aChevronPatternB, 0, nIcuErr);
-	aChevronMatcherB.reset( aIcuSearchPatStr);
-	aIcuSearchPatStr = aChevronMatcherB.replaceAll( aChevronReplaceB, nIcuErr);
-	aChevronMatcherB.reset();
+	aPatternStr = lcl_regexReplaceAll( aPatternStr, "\\\\<", "\\\\b(?=\\\\w)", nIcuErr);
 	// - by replacing \> with "look-behind word-char followed by a word-break"
-	static const IcuUniString aChevronPatternE( "\\\\>", -1, IcuUniString::kInvariant);
-	static const IcuUniString aChevronReplaceE( "(?<=\\\\w)\\\\b", -1, IcuUniString::kInvariant);
-	static RegexMatcher aChevronMatcherE( aChevronPatternE, 0, nIcuErr);
-	aChevronMatcherE.reset( aIcuSearchPatStr);
-	aIcuSearchPatStr = aChevronMatcherE.replaceAll( aChevronReplaceE, nIcuErr);
-	aChevronMatcherE.reset();
+	aPatternStr = lcl_regexReplaceAll( aPatternStr, "\\\\>", "(?<=\\\\w)\\\\b", nIcuErr);
 #endif
-	pRegexMatcher = new RegexMatcher( aIcuSearchPatStr, nIcuSearchFlags, nIcuErr);
+	// uregex_open() refuses an empty pattern
+	if( aPatternStr.isEmpty())
+		aPatternStr = OUString::createFromAscii( "(?:)");
+	pRegex = uregex_open( (const UChar*)aPatternStr.getStr(), aPatternStr.getLength(), nIcuSearchFlags, NULL, &nIcuErr);
 	if( nIcuErr)
-		{ delete pRegexMatcher; pRegexMatcher = NULL;}
+		{ uregex_close(pRegex); pRegex = NULL;}
 }
 
 //---------------------------------------------------------------------------
@@ -764,7 +788,7 @@ SearchResult TextSearch::RESrchFrwrd( const OUString& searchStr,
 {
 	SearchResult aRet;
 	aRet.subRegExpressions = 0;
-	if( !pRegexMatcher)
+	if( !pRegex)
 		return aRet;
 
 	if( endPos > searchStr.getLength())
@@ -772,17 +796,16 @@ SearchResult TextSearch::RESrchFrwrd( const OUString& searchStr,
 
 	// use the ICU RegexMatcher to find the matches
 	UErrorCode nIcuErr = U_ZERO_ERROR;
-	const IcuUniString aSearchTargetStr( (const UChar*)searchStr.getStr(), endPos);
-	pRegexMatcher->reset( aSearchTargetStr);
+	uregex_setText(pRegex, (const UChar*)searchStr.getStr(), endPos, &nIcuErr);
 	// search until there is a valid match
 	for(;;)
 	{
-		if( !pRegexMatcher->find( startPos, nIcuErr))
+		if( !uregex_find(pRegex, startPos, &nIcuErr))
 			return aRet;
 
 		// #i118887# ignore zero-length matches e.g. "a*" in "bc"
-		int nStartOfs = pRegexMatcher->start( nIcuErr);
-		int nEndOfs = pRegexMatcher->end( nIcuErr);
+		int nStartOfs = uregex_start(pRegex, 0, &nIcuErr);
+		int nEndOfs = uregex_end(pRegex, 0, &nIcuErr);
 		if( nStartOfs < nEndOfs)
 			break;
 		// try at next position if there was a zero-length match
@@ -791,15 +814,15 @@ SearchResult TextSearch::RESrchFrwrd( const OUString& searchStr,
 	}
 
 	// extract the result of the search
-	const int nGroupCount = pRegexMatcher->groupCount();
+	const int nGroupCount = uregex_groupCount(pRegex, &nIcuErr);
 	aRet.subRegExpressions = nGroupCount + 1;
 	aRet.startOffset.realloc( aRet.subRegExpressions);
 	aRet.endOffset.realloc( aRet.subRegExpressions);
-	aRet.startOffset[0] = pRegexMatcher->start( nIcuErr);
-	aRet.endOffset[0]   = pRegexMatcher->end( nIcuErr);
+	aRet.startOffset[0] = uregex_start(pRegex, 0, &nIcuErr);
+	aRet.endOffset[0]   = uregex_end(pRegex, 0, &nIcuErr);
 	for( int i = 1; i <= nGroupCount; ++i) {
-		aRet.startOffset[i] = pRegexMatcher->start( i, nIcuErr);
-		aRet.endOffset[i]   = pRegexMatcher->end( i, nIcuErr);
+		aRet.startOffset[i] = uregex_start(pRegex, i, &nIcuErr);
+		aRet.endOffset[i]   = uregex_end(pRegex, i, &nIcuErr);
 	}
 
 	return aRet;
@@ -811,7 +834,7 @@ SearchResult TextSearch::RESrchBkwrd( const OUString& searchStr,
 	// NOTE: for backwards search callers provide startPos/endPos inverted!
 	SearchResult aRet;
 	aRet.subRegExpressions = 0;
-	if( !pRegexMatcher)
+	if( !pRegex)
 		return aRet;
 
 	if( startPos > searchStr.getLength())
@@ -821,37 +844,36 @@ SearchResult TextSearch::RESrchBkwrd( const OUString& searchStr,
 	// TODO: use ICU's backward searching once it becomes available
 	//       as its replacement using forward search is not as good as the real thing
 	UErrorCode nIcuErr = U_ZERO_ERROR;
-	const IcuUniString aSearchTargetStr( (const UChar*)searchStr.getStr(), startPos);
-	pRegexMatcher->reset( aSearchTargetStr);
-	if( !pRegexMatcher->find( endPos, nIcuErr))
+	uregex_setText(pRegex, (const UChar*)searchStr.getStr(), startPos, &nIcuErr);
+	if( !uregex_find(pRegex, endPos, &nIcuErr))
 		return aRet;
 
 	// find the last match
 	int nLastPos = 0;
 	int nFoundEnd = 0;
 	do {
-		nLastPos = pRegexMatcher->start( nIcuErr);
-		nFoundEnd = pRegexMatcher->end( nIcuErr);
+		nLastPos = uregex_start(pRegex, 0, &nIcuErr);
+		nFoundEnd = uregex_end(pRegex, 0, &nIcuErr);
 		if( nFoundEnd >= startPos)
 			break;
 		if( nFoundEnd == nLastPos)
 			++nFoundEnd;
-	} while( pRegexMatcher->find( nFoundEnd, nIcuErr));
+	} while( uregex_find(pRegex, nFoundEnd, &nIcuErr));
 
 	// find last match again to get its details
-	pRegexMatcher->find( nLastPos, nIcuErr);
+	uregex_find(pRegex, nLastPos, &nIcuErr);
 
 	// fill in the details of the last match
-	const int nGroupCount = pRegexMatcher->groupCount();
+	const int nGroupCount = uregex_groupCount(pRegex, &nIcuErr);
 	aRet.subRegExpressions = nGroupCount + 1;
 	aRet.startOffset.realloc( aRet.subRegExpressions);
 	aRet.endOffset.realloc( aRet.subRegExpressions);
 	// NOTE: existing users of backward search seem to expect startOfs/endOfs being inverted!
-	aRet.startOffset[0] = pRegexMatcher->end( nIcuErr);
-	aRet.endOffset[0]   = pRegexMatcher->start( nIcuErr);
+	aRet.startOffset[0] = uregex_end(pRegex, 0, &nIcuErr);
+	aRet.endOffset[0]   = uregex_start(pRegex, 0, &nIcuErr);
 	for( int i = 1; i <= nGroupCount; ++i) {
-		aRet.startOffset[i] = pRegexMatcher->end( i, nIcuErr);
-		aRet.endOffset[i]   = pRegexMatcher->start( i, nIcuErr);
+		aRet.startOffset[i] = uregex_end(pRegex, i, &nIcuErr);
+		aRet.endOffset[i]   = uregex_start(pRegex, i, &nIcuErr);
 	}
 
 	return aRet;

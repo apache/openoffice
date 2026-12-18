@@ -21,7 +21,8 @@
 
 #include <string>
 #include <unordered_map>
-#include <unicode/regex.h>
+
+#include <unicode/uregex.h>
 
 using namespace std;
 
@@ -44,20 +45,22 @@ class INIreader
     private:
         UErrorCode section_status;
         UErrorCode parameter_status;
-        RegexMatcher* section_match;
-        RegexMatcher* parameter_match;
+        URegularExpression* section_match;
+        URegularExpression* parameter_match;
 
     public:
         INIreader(): section_status   ( U_ZERO_ERROR ) ,
                      parameter_status ( U_ZERO_ERROR )
         {
-                     section_match   = new RegexMatcher   ( "^\\s*\\[([a-zA-Z0-9]*)\\].*" , 0 , section_status );
-                     parameter_match = new RegexMatcher   ( "^\\s*([a-zA-Z0-9]*)\\s*=\\s*([a-zA-Z0-9 ]*).*" , 0 , parameter_status ) ;
+                     section_match   = uregex_openC( "^\\s*\\[([a-zA-Z0-9]*)\\].*" , 0 , NULL , &section_status );
+                     parameter_match = uregex_openC( "^\\s*([a-zA-Z0-9]*)\\s*=\\s*([a-zA-Z0-9 ]*).*" , 0 , NULL , &parameter_status ) ;
         }
         ~INIreader()
         {
-            delete section_match;
-            delete parameter_match;
+            if (section_match)
+                uregex_close(section_match);
+            if (parameter_match)
+                uregex_close(parameter_match);
         }
         // open "filename", fill unordered_map with sections / parameters
         bool read( INImap& myMap , string& filename );
@@ -66,7 +69,7 @@ class INIreader
         bool is_section( string& line , string& section_str );
         bool is_parameter( string& line , string& parameter_key , string& parameter_value );
         inline void check_status( UErrorCode status );
-        inline void toStlString ( const UnicodeString& str, string& stl_str );
+        string getGroup( URegularExpression* match , int32_t group , const string& line , UErrorCode& status );
         inline void trim( string& str );
 };
 

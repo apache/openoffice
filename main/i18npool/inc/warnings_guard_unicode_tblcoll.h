@@ -24,6 +24,7 @@
 #ifndef INCLUDED_WARNINGS_GUARD_UNICODE_TBLCOLL_H
 #define INCLUDED_WARNINGS_GUARD_UNICODE_TBLCOLL_H
 
+
 // Because the GCC system_header mechanism doesn't work in .c/.cxx compilation
 // units and more important affects the rest of the current include file, the
 // warnings guard is separated into this header file on its own.
@@ -36,7 +37,7 @@
 #elif defined __GNUC__
 #pragma GCC system_header
 #endif
-#include <unicode/tblcoll.h>
+#include <unicode/ucol.h>
 #ifdef _MSC_VER
 #pragma warning(pop)
 #endif

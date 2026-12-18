@@ -34,9 +34,7 @@
 
 #include <map>
 
-#include <unicode/regex.h>
-using namespace U_ICU_NAMESPACE;
-typedef U_ICU_NAMESPACE::UnicodeString IcuUniString;
+#include <unicode/uregex.h>
 
 class WLevDistance;
 typedef ::std::map< sal_Unicode, sal_Int32 > TextSearchJumpTable;
@@ -90,7 +88,7 @@ class TextSearch: public cppu::WeakImplHelper2
 								sal_Int32 startPos, sal_Int32 endPos );
 
 	// Members and methods for the regular expression search
-	RegexMatcher* pRegexMatcher;
+	URegularExpression* pRegex;
 	::com::sun::star::util::SearchResult SAL_CALL
 		RESrchFrwrd( const ::rtl::OUString& searchStr,
 								sal_Int32 startPos, sal_Int32 endPos );

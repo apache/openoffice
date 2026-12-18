@@ -76,10 +76,17 @@ protected:
 	Boundary result; // for word break iterator
 
     struct BI_Data {
-        UnicodeString aICUText;
-        icu::BreakIterator *aBreakIterator;
+        ::rtl::OUString aICUText;
+        UBreakIterator *aBreakIterator;
+        UDataMemory *aRules; // our own rules, which the iterator reads
 
-        BI_Data() : aICUText(), aBreakIterator(NULL) {}
+        BI_Data() : aICUText(), aBreakIterator(NULL), aRules(NULL) {}
+        void close() {
+            if (aBreakIterator) ubrk_close(aBreakIterator);
+            if (aRules) udata_close(aRules);
+            aBreakIterator = NULL;
+            aRules = NULL;
+        }
     } character, word, sentence, line, *icuBI;
 
     com::sun::star::lang::Locale aLocale;
