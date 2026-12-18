@@ -4338,14 +4338,14 @@ Resource RID_SC_FUNCTION_DESCRIPTIONS1
 	{
 		String 1 // Description
 		{
-			Text [ en-US ] = "Rounds a number up to the nearest multiple of significance, with control over negative-number rounding." ;
+			Text [ en-US ] = "Rounds a number up to the nearest multiple of significance, with sign-based rounding direction." ;
 		};
 		ExtraData =
 		{
 			0;
 			ID_FUNCTION_GRP_MATH;
 			U2S( HID_FUNC_ECMA_CEIL );
-			3;	0;	1;	1;
+			2;	0;	1;	1;
 			0;
 		};
 		String 2 // Name of Parameter 1
@@ -4354,7 +4354,7 @@ Resource RID_SC_FUNCTION_DESCRIPTIONS1
 		};
 		String 3 // Description of Parameter 1
 		{
-			Text [ en-US ] = "The number to be rounded up." ;
+			Text [ en-US ] = "The number to be rounded." ;
 		};
 		String 4 // Name of Parameter 2
 		{
@@ -4362,15 +4362,7 @@ Resource RID_SC_FUNCTION_DESCRIPTIONS1
 		};
 		String 5 // Description of Parameter 2
 		{
-			Text [ en-US ] = "The number to whose multiple the value is rounded." ;
-		};
-		String 6 // Name of Parameter 3
-		{
-			Text [ en-US ] = "Mode" ;
-		};
-		String 7 // Description of Parameter 3
-		{
-			Text [ en-US ] = "If zero or omitted, negative numbers are rounded toward zero; otherwise they are rounded away from zero." ;
+			Text [ en-US ] = "The number to whose multiple the value is rounded. Must be nonzero; zero number or significance returns zero." ;
 		};
 	};
 	// -=*# Resource for function ISO.CEILING #*=-
@@ -4378,7 +4370,7 @@ Resource RID_SC_FUNCTION_DESCRIPTIONS1
 	{
 		String 1 // Description
 		{
-			Text [ en-US ] = "Rounds a number up to the nearest multiple of significance, always away from zero." ;
+			Text [ en-US ] = "Rounds a number up to the nearest multiple of the absolute value of significance, toward positive infinity." ;
 		};
 		ExtraData =
 		{
@@ -4394,7 +4386,7 @@ Resource RID_SC_FUNCTION_DESCRIPTIONS1
 		};
 		String 3 // Description of Parameter 1
 		{
-			Text [ en-US ] = "The number to be rounded up." ;
+			Text [ en-US ] = "The number to be rounded." ;
 		};
 		String 4 // Name of Parameter 2
 		{
@@ -4402,7 +4394,7 @@ Resource RID_SC_FUNCTION_DESCRIPTIONS1
 		};
 		String 5 // Description of Parameter 2
 		{
-			Text [ en-US ] = "The number to whose multiple the value is rounded." ;
+			Text [ en-US ] = "Optional; default 1. Its absolute value is used; zero number or significance returns zero." ;
 		};
 	};
 

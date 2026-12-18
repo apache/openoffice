@@ -743,7 +743,7 @@ static const FunctionData saFuncTableOox[] =
     { "ISOWEEKNUM",             "ISOWEEKNUM",           NOID,   NOID,   1,  1,  V, { VR }, FUNCFLAG_MACROCALL | FUNCFLAG_LASTOPCODE },
     { "NETWORKDAYS.INTL",       "NETWORKDAYS.INTL",     NOID,   NOID,   2,  4,  V, { VR, VR, VR, RX }, FUNCFLAG_MACROCALL },
     { "WORKDAY.INTL",           "WORKDAY.INTL",         NOID,   NOID,   2,  4,  V, { VR, VR, VR, RX }, FUNCFLAG_MACROCALL },
-    { "ECMA.CEILING",           "ECMA.CEILING",         NOID,   NOID,   1,  3,  V, { VR, VR, VR }, FUNCFLAG_MACROCALL },
+    { "ECMA.CEILING",           "ECMA.CEILING",         NOID,   NOID,   2,  2,  V, { VR, VR }, FUNCFLAG_MACROCALL },
     { "ISO.CEILING",            "ISO.CEILING",          NOID,   NOID,   1,  2,  V, { VR, VR }, FUNCFLAG_MACROCALL },
     { "USDOLLAR",               "USDOLLAR",           NOID,   NOID,   1,  2,  V, { VR, VR }, FUNCFLAG_MACROCALL }
 };

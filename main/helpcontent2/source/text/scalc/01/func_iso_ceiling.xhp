@@ -35,16 +35,16 @@
 <bookmark xml-lang="en-US" branch="hid/SC_HID_FUNC_ISO_CEIL" id="bm_id3160302" localize="false"/>
 <paragraph role="heading" id="hd_id3160303" xml-lang="en-US" level="2" l10n="U"><variable id="isoceiling"><link href="text/scalc/01/func_iso_ceiling.xhp">ISO.CEILING</link>
 </variable></paragraph>
-<paragraph role="paragraph" id="par_id3160304" xml-lang="en-US" l10n="U"><ahelp hid="HID_FUNC_ISO_CEIL">Rounds a number up to the nearest multiple of significance, always away from zero.</ahelp></paragraph>
+<paragraph role="paragraph" id="par_id3160304" xml-lang="en-US" l10n="U"><ahelp hid="HID_FUNC_ISO_CEIL">Rounds a number up to the nearest multiple of the absolute value of significance, toward positive infinity.</ahelp></paragraph>
 <paragraph role="heading" id="hd_id3160305" xml-lang="en-US" level="3" l10n="U">Syntax</paragraph>
 <paragraph role="code" id="par_id3160306" xml-lang="en-US" l10n="U">ISO.CEILING(Number; Significance)</paragraph>
-<paragraph role="paragraph" id="par_id3160307" xml-lang="en-US" l10n="U"><emph>Number</emph> is the number to be rounded up.</paragraph>
-<paragraph role="paragraph" id="par_id3160308" xml-lang="en-US" l10n="U"><emph>Significance</emph> is the number to whose multiple the value is rounded. The default is 1.</paragraph>
-<paragraph role="paragraph" id="par_id3160309" xml-lang="en-US" l10n="U">The result always has the same sign behavior as rounding away from zero, regardless of the signs of the number and significance.</paragraph>
-<paragraph role="paragraph" id="par_id3160310" xml-lang="en-US" l10n="U">A significance of zero produces an error.</paragraph>
-<paragraph role="heading" id="hd_id3160311" xml-lang="en-US" level="3" l10n="U">Example</paragraph>
-<paragraph role="paragraph" id="par_id3160312" xml-lang="en-US" l10n="U"><item type="input">=ISO.CEILING(4.5)</item> returns 5.</paragraph>
-<paragraph role="paragraph" id="par_id3160313" xml-lang="en-US" l10n="U"><item type="input">=ISO.CEILING(-4.5)</item> returns -5.</paragraph>
-<paragraph role="paragraph" id="par_id3160314" xml-lang="en-US" l10n="U"><item type="input">=ISO.CEILING(4.5;-1)</item> returns 5.</paragraph>
+<paragraph role="paragraph" id="par_id3160307" xml-lang="en-US" l10n="U"><emph>Number</emph> is the number to be rounded.</paragraph>
+<paragraph role="paragraph" id="par_id3160308" xml-lang="en-US" l10n="U"><emph>Significance</emph> is optional; default 1. Its absolute value is used.</paragraph>
+<paragraph role="paragraph" id="par_id3160309" xml-lang="en-US" l10n="U">The result is ceil(Number / abs(Significance)) * abs(Significance), rounded toward positive infinity regardless of signs. Zero Number or zero Significance returns zero.</paragraph>
+<paragraph role="heading" id="hd_id3160310" xml-lang="en-US" level="3" l10n="U">Example</paragraph>
+<paragraph role="paragraph" id="par_id3160311" xml-lang="en-US" l10n="U"><item type="input">=ISO.CEILING(4.3)</item> returns 5.</paragraph>
+<paragraph role="paragraph" id="par_id3160312" xml-lang="en-US" l10n="U"><item type="input">=ISO.CEILING(-4.3)</item> returns -4.</paragraph>
+<paragraph role="paragraph" id="par_id3160313" xml-lang="en-US" l10n="U"><item type="input">=ISO.CEILING(4.3;-2)</item> returns 6.</paragraph>
+<paragraph role="paragraph" id="par_id3160314" xml-lang="en-US" l10n="U"><item type="input">=ISO.CEILING(-4.3;-2)</item> returns -4.</paragraph>
 </body>
 </helpdocument>

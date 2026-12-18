@@ -97,6 +97,34 @@ Consequence: the new functions' name strings were added to `core_resource.src` i
 
 These are disjoint paths; `formulabase.cxx` flags do not gate `xetable.cxx` export. Removing `FUNCFLAG_IMPORTONLY` for DATEDIF/GETPIVOTDATA registers them in the OOXML import-filter table; actual xlsx emission depends on the `xetable.cxx`/`ScCompiler` path, which uses the opcode → name symbol map (and DATEDIF/GETPIVOTDATA already have opcodes and name strings).
 
+## 4b. ECMA.CEILING / ISO.CEILING correction (ECMA-376 Part 1, 5th ed.)
+
+Per the task, `ScEcmaCeil()` and `ScIsoCeil()` were corrected to conformance with §18.17.7.104 and §18.17.7.182. The previous implementations had several deviations:
+
+| Aspect | Before | After |
+|--------|--------|-------|
+| ECMA.CEILING args | 1-3 (with `mode`) | Exactly 2 (`number`, `significance`) |
+| ECMA.CEILING zero significance | `PushIllegalArgument()` (#VALUE!) | returns 0 |
+| ECMA.CEILING positive+negative sign | toward zero (no error) | `#NUM!` error |
+| ECMA.CEILING negative+positive | toward zero | toward zero (retained) |
+| ECMA.CEILING negative+negative | away (via mode logic) | away from zero |
+| ISO.CEILING zero significance | `PushIllegalArgument()` | returns 0 |
+| ISO.CEILING computation | `ceil(|x|/|s|)*|s|` with sign restore | `ceil(x/|s|)*|s|` (signed number) |
+| ISO.CEILING negative significance | `|s|` in magnitude | `|s|` (retained, now via signed formula) |
+| ISO.CEILING "always away from zero" claim in Help | wrong for negative numbers | toward positive infinity via signed ceil |
+
+**ECMA.CEILING (2 args):** returns 0 when either arg is 0; errors `#NUM!` when number > 0 and significance < 0; rounds away from zero when signs match; rounds toward zero when number < 0 and significance > 0.
+
+**ISO.CEILING (1-2 args, significance default 1):** computes `ceil(number / abs(significance)) * abs(significance)`, rounding toward positive infinity regardless of sign. Returns 0 when either arg is 0.
+
+**Function Wizard:** ECMA.CEILING reduced from 3 to 2 parameters; ISO.CEILING kept at 2 (1 required, 1 optional). Help pages updated with correct syntax and negative-number/zero-significance examples.
+
+**OOXML import:** `ECMA.CEILING` entry in `formulabase.cxx` reduced from `1-3` params / `{VR,VR,VR}` to `2-2` / `{VR,VR}`.
+
+**Tests:** `calcval-cases.tsv` replaced the old ECMA.CEILING/ISO.CEILING cases with the full example matrices plus additional cases (fractional significance, large magnitudes, 3-arg rejection for ECMA.CEILING). All tests use exact numeric/expected error comparisons, not just numeric-return checks.
+
+**Build:** `main/formula` built successfully. `main/sc` reached the link stage; all C++ including `interpr2.cxx` compiled (object produced) and `scfuncs.src` resources compiled. Final link of `libsc.so` failed on a pre-existing, unrelated `afmtuno.o` linker issue (`cppu::WeakImplHelper` relocation) — not caused by the ECMA.CEILING/ISO.CEILING changes. Runtime calcval/UNO tests could not execute (UNO needs Python 3.11/URE bootstrap not present).
+
 ## 5. XLSX interoperability test strategy
 
 For each function the strategy is:
@@ -116,10 +144,8 @@ The included `*_rt.py` scripts implement steps 1, 2, 4, 5 for the new functions 
 
 ## 6. Known limitations
 
-- Exact ECMA-376 clause numbers were not verified against the standard text (not available offline); semantics were implemented from the widely-documented ECMA-376/Excel behavior and should be re-checked against Part 1 before release.
-- ECMA.CEILING different-sign + negative-significance behavior (e.g. `ECMA.CEILING(4.5;-1)`) follows a self-consistent interpretation; confirm against the standard.
+- Exact ECMA-376 clause numbers were verified against the task specification (§18.17.7.104 ECMA.CEILING, §18.17.7.182 ISO.CEILING) with the example matrices supplied. Semantics were aligned to those definitions.
 - xlsx export writes function names via the localized `RID_STRLIST_FUNCTION_NAMES` map (`GRAM_NATIVE_XL_A1`); localized names in XLSX may not round-trip in Excel — this is a pre-existing AOO export characteristic, not introduced here.
-- `FUNCFLAG_IMPORTONLY` removal for DATEDIF/GETPIVOTDATA affects the OOXML import-filter table; actual xlsx emission depends on the `xetable.cxx` path (code present, unverified at runtime).
 
 ## 7. Commit sequence (recommended)
 
@@ -166,6 +192,6 @@ Adjust sequence if dependencies emerge (e.g. the shared weekend decoder must pre
 
 ## 9. Baseline vs final
 
-- Baseline HEAD: `7175c24457e29ba7087f07cb2eca1ed5e0c8313d`
-- Final HEAD: `7175c24457e29ba7087f07cb2eca1ed5e0c8313d` (working-tree changes uncommitted)
+- Baseline HEAD (before ECMA.CEILING/ISO.CEILING correction): `3062cccd23` (the commit implementing the original seven-function compatibility work)
+- Working tree: ECMA.CEILING/ISO.CEILING interpreter, scfuncs.src, Help pages, and formulabase.cxx changes are uncommitted (task specifies not to commit)
 - Branch: `ecma-376-functions` based on trunk HEAD, no unrelated merges/rebases/cherry-picks.

@@ -1004,48 +1004,31 @@ void ScInterpreter::ScEcmaCeil()
 {
     RTL_LOGFILE_CONTEXT_AUTHOR( aLogger, "sc", "er", "ScInterpreter::ScEcmaCeil" );
     sal_uInt8 nParamCount = GetByte();
-    if ( !MustHaveParamCount( nParamCount, 1, 3 ) )
+    if ( !MustHaveParamCount( nParamCount, 2, 2 ) )
         return;
-    sal_Bool bMode = sal_False;
-    double fSig = 1.0;
-    double fVal = 0.0;
-    if ( nParamCount == 3 )
-    {
-        bMode = GetBool();
-    }
-    if ( nParamCount >= 2 )
-    {
-        if ( GetRawStackType() == svMissing )
-            Pop();
-        else
-            fSig = GetDouble();
-    }
-    fVal = GetDouble();
+    double fSig = GetDouble();
+    double fVal = GetDouble();
     if ( nGlobalError )
     {
         PushError( nGlobalError );
         return;
     }
-    if ( fSig == 0.0 )
-    {
-        PushIllegalArgument();
-        return;
-    }
-    if ( fVal == 0.0 )
+    if ( fSig == 0.0 || fVal == 0.0 )
     {
         PushInt( 0 );
         return;
     }
-    bool bAway;
-    if ( bMode != sal_False )
-        bAway = true;
-    else
-        bAway = ( (fVal >= 0.0) == (fSig >= 0.0) );
+    if ( fVal > 0.0 && fSig < 0.0 )
+    {
+        PushError( errIllegalFPOperation );
+        return;
+    }
+    bool bAway = ( ( fVal >= 0.0 ) == ( fSig >= 0.0 ) );
     double ax = fabs( fVal );
     double as = fabs( fSig );
     double q = ax / as;
     double m = bAway ? ::rtl::math::approxCeil( q ) : ::rtl::math::approxFloor( q );
-    double fResult = (fVal >= 0.0) ? (m * as) : -(m * as);
+    double fResult = ( fVal >= 0.0 ) ? ( m * as ) : -( m * as );
     PushDouble( fResult );
 }
 
@@ -1070,22 +1053,14 @@ void ScInterpreter::ScIsoCeil()
         PushError( nGlobalError );
         return;
     }
-    if ( fSig == 0.0 )
-    {
-        PushIllegalArgument();
-        return;
-    }
-    if ( fVal == 0.0 )
+    if ( fSig == 0.0 || fVal == 0.0 )
     {
         PushInt( 0 );
         return;
     }
-    double ax = fabs( fVal );
     double as = fabs( fSig );
-    double q = ax / as;
-    double m = ::rtl::math::approxCeil( q );
-    double fResult = (fVal >= 0.0) ? (m * as) : -(m * as);
-    PushDouble( fResult );
+    double m = ::rtl::math::approxCeil( fVal / as );
+    PushDouble( m * as );
 }
 
 void ScInterpreter::ScFloor()
