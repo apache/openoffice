@@ -273,7 +273,6 @@ $(eval $(call gb_Helper_register_libraries,UNOLIBS_OOO, \
 	fps_office \
 	fsstorage \
 	gdipluscanvas \
-	gtest \
 	hatchwindowfactory \
 	hyphen_uno \
 	i18npool \
