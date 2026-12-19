@@ -39,7 +39,7 @@ all:
 # --- Files --------------------------------------------------------
 
 TARFILE_NAME=zlib-1.3.2
-TARFILE_MD5=a1e6c958597af3c67d162995a342138a
+TARFILE_SHA256=bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16
 
 PATCH_FILES=zlib-1.3.2.patch
 ADDITIONAL_FILES=makefile.mk

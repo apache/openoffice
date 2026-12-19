@@ -39,7 +39,7 @@ all:
 # --- Files --------------------------------------------------------
 
 TARFILE_NAME=expat-2.8.1
-TARFILE_MD5=0e4b4a4fc77940a8d46194d57780f840
+TARFILE_SHA256=f5833dd2e1cd7739ec9182804a1a29c4f0cc7c2f26b633d3a2188b7766a88ecb
 ADDITIONAL_FILES=lib$/makefile.mk
 PATCH_FILES=$(TARFILE_NAME).patch
 
