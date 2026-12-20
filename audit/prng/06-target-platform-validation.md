@@ -139,3 +139,54 @@ Until then, xoshiro256\*\* is the **proposed default**, not locked.
 - Run: `gcc -O2 bench_final.c -o bf && ./bf <bytes> <reps>` (and `clang -O2 ...`).
 - Target-specific builds use the same source/flags where possible; record any
   flags or toolchain versions per platform.
+
+---
+
+## 8. Release validation status (explicit; build vs RNG tests vs full regression)
+
+Per the release-completion instruction, each result is reported distinctly —
+no inference from packaging or from one test to another. "Not run" is stated
+where it was not run.
+
+### Linux x86_64 (this WSL environment)
+- **Full AOO build:** attempted (`build.log`); **did not complete** — failed late
+  linking `libvclplug_gen.so` (`cannot find -lXinerama/-lXrandr`; X11 dev libs
+  unavailable, no root to apt-install). Not a pass.
+- **In-tree SAL/RTL build / full SAL/RTL regression:** **not run** — the gbuild
+  environment/`build` tool is not present in this container and the full build
+  does not complete (missing X libs). So the in-tree full SAL/RTL regression is
+  **not established** here.
+- **RNG-specific verification (standalone, against the committed code):**
+  behavioral PASS; deterministic/SHA-256 KAT PASS; concurrency PASS
+  (8×200k get/add); TSan PASS (no races); ASan/UBSan PASS (behavioral,
+  deterministic/KAT); strict `-Wall -Wextra` clean under GCC and Clang.
+  These are evidence for the implementation, **not** a full in-tree SAL/RTL
+  regression.
+- **RNG-specific in-tree QA (`rtl_Random`, `rtl_Random_Deterministic`) built and
+  run on Linux:** not established in this container (gbuild env absent); they
+  passed on FreeBSD (below).
+
+### FreeBSD amd64 (from `build-prng.txt`)
+- **Full AOO build + packaging:** **PASS** ("Multiprocessing build is finished" /
+  "Successful packaging process!", no errors).
+- **Existing `rtl_Random` (qa_rtl_random):** **PASS — 10 tests.**
+- **New `rtl_Random_Deterministic`:** **PASS — 6 tests** (3 SHA-256 + 3
+  Streaming), correct C-object linkage, no duplicate-symbol/missing-main errors.
+- **Full SAL/RTL regression sweep:** **not yet explicitly reported** — do not
+  infer it from successful packaging or the two RNG-specific targets. (Outstanding.)
+- ASan/UBSan / TSan on FreeBSD: not reported (out of the reported set).
+
+### OS/2
+Out of scope for this release (not built/tested).
+
+### Summary (distinct results)
+| Result | Linux | FreeBSD amd64 |
+|--------|-------|--------------|
+| Full AOO build | Not completed (X libs) | Pass (packaging) |
+| RNG-specific in-tree QA | not run here (env) | Pass (10/10, 6/6) |
+| RNG-specific standalone tests | Pass (behavioral, det/KAT, conc, TSan, ASan) | — |
+| Full SAL/RTL regression | Not run | Not explicitly reported |
+| OS/2 | Out of scope | Out of scope |
+
+The full SAL/RTL regression sweep remains **outstanding** on both platforms and
+must be run/recorded separately; it is not implied by the above.
