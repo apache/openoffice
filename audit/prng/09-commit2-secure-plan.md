@@ -1,19 +1,19 @@
 # Commit 2 — Secure Randomness API: Implementation Plan
 
-> **STATUS: DEFERRED — FUTURE RELEASE.** This document is retained for
-> reference; the existence of this plan does **not** authorize production
-> implementation. The current release is limited to the OS-independent
-> general-purpose RNG replacement (Commit 1). Secure OS entropy, the
-> `rtl_secure_random_getBytes` API, its platform backends, and the migration
-> of security-sensitive consumers (Commit 3) are deliberately deferred to a
-> future release. The native Windows/macOS validation requirements in §6 apply
-> when secure randomness is resumed.
+> **STATUS: IMPLEMENTED (Commit 2a API/backends + Commit 3 consumer migration),
+> with validation results recorded below.** The plan is retained for reference.
+> This document was previously marked DEFERRED — FUTURE RELEASE; that deferral is
+> lifted: the secure API, its native OS backends, the injectable test seam, the
+> QA test, and the migration of the security-sensitive consumers (#1–#7) are now
+> implemented and committed. Native Windows/macOS CI validation (§6) remains to
+> be performed on those platforms (not done here). This document no longer
+> authorizes scope expansion; it records what was built and the remaining limits.
 
-Phase 5, Commit 2 plan. **No production changes until this plan is reviewed.**
-Commit 1 (streaming xoshiro256\*\* + SHA-256 mixing) is implemented, committed
-(`38c8a47899`), and verified on Linux and FreeBSD amd64. This commit is
-**independent of the GEN PRNG**: it adds a secure source backed directly by the
-OS CSPRNG, fails closed, and does **not** migrate consumers (that is Commit 3).
+Phase 5, Commit 2 plan. Commit 1 (streaming xoshiro256\*\* + SHA-256 mixing) is
+implemented, committed (`38c8a47899`), and verified on Linux and FreeBSD amd64.
+This commit is **independent of the GEN PRNG**: it adds a secure source backed
+directly by the OS CSPRNG, fails closed, and does migrate the security-sensitive
+consumers (Commit 3).
 
 Owner scope for Commit 2:
 1. Add `rtl_secure_random_getBytes()` with the agreed `rtlSecureRandomError`
@@ -360,12 +360,64 @@ confirming the §8.1 linkage (osl→rtl vs rtl→osl direction) and the exact
   (see `07-implementation-plan.md` §6 for the ZIP/Office export specifics).
 - Docs updated (`07`, `08`) with this plan and its verification results.
 
-**Deferred:** the current release is limited to the OS-independent
-general-purpose RNG replacement (Commit 1). Secure OS entropy, the
-`rtl_secure_random_getBytes` API, its platform backends, and security-sensitive
-consumer migration (Commit 3) are deliberately deferred to a future release. The
-native Windows/macOS validation requirements in §6 apply when secure randomness
-is resumed. The existence of this plan does not authorize production
-implementation; the research and design decisions are retained.
+**Implemented:** Commit 2a (public API + osl backends + sal.map/makefile
+registration + injectable seam) and Commit 3 (consumer migration) are implemented
+and committed. The plan's design was followed: RTL public API, OSL per-platform
+primitives, one Unix source with platform branches, getrandom-first with EINTR/
+partial handling, getentropy 256-byte looping (macOS SecRandomCopyBytes
+fallback), BCryptGenRandom+bcrypt.lib (Windows), UNSUPPORTED stub (OS/2), full
+non-optimizable buffer clear on failure, no GEN/weak fallback, private injectable
+test seam. Linux validation: the secure API test passes (success, large incl.
+>256B, partial failure clears entire buffer, UNSUPPORTED clears, zero-length
+no-backend, NULL+bad, concurrency) and is ASan/UBSan clean. Full module builds
+and Windows/macOS native validation require the build/CI environment (not run
+here).
 
-No production changes: this plan is DEFERRED to a future release.
+No production changes beyond the implemented Commit 2/3 scope; see git history
+for the implementation commits.
+
+## 10. FreeBSD build failure and fix (2026-12-20)
+
+FreeBSD build failed linking `libuno_sal.so.3`:
+
+    ld.lld: error: duplicate symbol: osl_secure_random_fill
+
+Cause: both `osl/unx/secure_random.c` (OSL backend, defines
+`osl_secure_random_fill`) and `rtl/source/secure_random.c` (RTL API with the
+private injectable seam) were registered as `secure_random.obj` in the sal shared
+build, so the two different sources collided on the same object basename in the
+combined sal shared link (the sal shared lib is built from the rtl/source
+slo/obj list but also merges osl/unx objects, as it does with e.g. `security.o`).
+
+Fix (commit `46b60c2648`, Commit 2 + fixes): renamed the RTL implementation to
+`rtl/source/secure_random_api.c` (object `secure_random_api.obj`) so it no longer
+collides with the osl backend object `secure_random.obj`. Updated
+`rtl/source/makefile.mk` (SLOFILES/OBJFILES) and the APP3 QA link (which had a
+bogus `rtl_secure_random.obj` reference; now links `secure_random_api.obj` plus
+the osl `secure_random.obj`). Updated the test-hook comment.
+
+Verified on Linux after the rename: rtl impl compiles clean (-Wall -Wextra);
+`rtl_createUuid` still emits correct RFC 4122 v4/variant UUIDs (10k) and aborts
+on entropy failure. Public API/headers/consumers unchanged.
+
+### Follow-up fix (2026-12-20): package header declarations (oox build)
+
+After the RTL rename fix, the oox build failed in `main/package`:
+
+  ZipPackageFolder.cxx:297: out-of-line definition of 'saveChild' does not
+    match any declaration
+  ...:333/722/734: too few arguments, expected 5, have 4
+  ZipPackageFolder.cxx:685: out-of-line definition of 'saveContents' does not
+    match any declaration
+  ...:722/734: too few arguments, expected 7, have 6
+  ZipPackage.cxx:1249: too few arguments, expected 5, have 4
+
+Cause: Commit 3 changed the `ZipPackageFolder.cxx` definitions and call sites to
+drop the trailing `rtlRandomPool & rRandomPool` parameter (6/4 args) but missed
+the declarations in `main/package/inc/ZipPackageFolder.hxx`, which still had the
+old 5/7-arg signatures.
+
+Fix (commit `46b60c2648`, Commit 2 + fixes): aligned the two declarations (dropped the pool
+parameter) and removed the now-unused `rtlRandomPool` typedef. The secure
+salt/IV generation in `saveChild` (`rtl_secure_random_getBytes`, fail-closed) is
+unchanged. Re-run the oox/package build to confirm.

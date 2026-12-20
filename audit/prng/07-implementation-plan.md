@@ -386,7 +386,8 @@ Migration mapping (SEC-class → secure API; remove time-only `addBytes`):
 Notes/risks for Commit 3:
 - Several call sites **ignore** the return of `getBytes`/destroy and assume
   success; migrating to fail-closed requires adding error handling (throw/abort)
-  — a behavior change needing sign-off. `uuid.cxx` already aborts on failure.
+  — a behavior change needing sign-off. `uuid.cxx` aborts on failure
+  (verified: SIGABRT when the backend reports UNSUPPORTED and writes nothing).
 - The zip path passes a single injected pool down the recursion; replacing with
   per-call secure fills changes the structure (salt/IV per entry generated
   directly). Confirm the injected-pool parameter can be removed or kept for

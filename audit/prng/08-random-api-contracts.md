@@ -538,3 +538,53 @@ check exposes a concrete defect).
   export list (only the four `rtl_random_*` public symbols are) → hook/private.
 - Public `rtl_random_*` signatures and opaque `rtlRandomPool` unchanged.
 - Both `random.c`/`sha256.c` compile with `-Wall -Wextra` standalone.
+
+---
+
+## 12. Commit 2/3 implementation and validation results (2026-12-20)
+
+Implemented and committed (46b60c2648, Commit 2 + fixes: API/backends, QA
+test, and consumer migration), following the 09 plan:
+
+- **API/backends:** `rtl_secure_random_getBytes` (rtl) over `osl_secure_random_fill`
+  (osl/unx|osl|w32|os2). Linux `getrandom(2)` (EINTR/partial loop, blocking, no
+  weaker fallback); FreeBSD/macOS `getentropy(2)` looped for 256 B/call (macOS
+  `SecRandomCopyBytes` fallback); Windows `BCryptGenRandom`+`bcrypt.lib`; OS/2
+  `UNSUPPORTED`. Fail-closed: on any error the entire buffer is cleared with a
+  non-optimizable volatile clear and the error is returned; no GEN/weak fallback.
+  Private injectable seam `__rtl_secure_random_setFill` (not exported). Registered
+  in osl/rtl makefiles and `sal.map`.
+- **Consumer migration (Commit 3):** docpasswordhelper (throws on failure),
+  ZIP salt/IV (`ZipPackageFolder` aborts save on failure; removed the time-seeded
+  pool in `ZipPackage.cxx`), XML W3C padding, WW8 .doc IDs (ww8par/wrtww8),
+  Excel .xls doc ID + stream salt (xeroot/xestream), UUIDv4 (`rtl_createUuid`,
+  stateless, removed the static pool + mutex). All use fail-closed handling
+  (abort/throw/set-failure); no weak fallback; unused `rtl/random.h`/
+  `osl/time.h` includes removed.
+
+### Linux validation (standalone, against committed code)
+- Secure API test (standalone + in-tree `rtl_secure_random.cxx` logic): PASS —
+  zero-length no-op without backend access, NULL+bad → INVALID_ARGUMENT, success
+  incl. 257/1000/65536 (>256 split), partial failure clears the ENTIRE buffer,
+  UNSUPPORTED clears, concurrency (8×5000), real 1 MB `getrandom` request.
+- ASan/UBSan clean (no memory errors/UB). `-Wall -Wextra` clean (GCC+Clang) for
+  the osl/rtl implementations.
+- `rtl_createUuid` (stateless secure, `uuid.cxx`): **executed** — 10,000
+  UUIDs all had correct RFC 4122 v4 version nibble (`byte6 & 0xF0 == 0x40`)
+  and variant bits (`byte8 & 0xC0 == 0x80`), none all-zero (Linux getrandom
+  backend, standalone harness). On injected entropy unavailability
+  (`osl_SecureRandom_E_Unsupported`, backend writes nothing), `rtl_createUuid`
+  **aborts (SIGABRT)** — verified in a forked child — i.e. it never returns
+  uninitialized/weak material. The version/variant override (`uuid.cxx:108-109`)
+  guarantees v4/variant regardless of CSPRNG output.
+
+### Not run / environment-limited
+- Full in-tree module builds (comphelper/package/xmlsecurity/sw/sc) and the gbuild
+  QA targets: the container lacks the gbuild `build` tool/`SourceConfig.pm` and
+  X libs for a full build; not run here (to be run on FreeBSD/CI).
+- Windows/macOS native build+tests: not performed (no native results claimed);
+  per the plan they are CI targets when secure randomness is validated there.
+
+### Remaining limitations
+- Windows/macOS native validation and a full SAL/RTL regression sweep are not
+  established in this environment; run them on the respective native CI/build.

@@ -226,17 +226,23 @@ security findings from the original consumer inventory. Specifically:
 3. **The API must not be relied upon for password generation, encryption keys,
    IVs, salts, or other security-sensitive material.** `rtl_random_*` output
    must not be used to derive such secrets.
-4. **Security-sensitive existing consumers remain a known limitation.** The
-   consumers classified security-sensitive in `01-consumer-requirements.md`
-   (e.g. doc-password salts, zip salts/IVs, .doc/.xls doc IDs that feed cipher
-   keys, and token-like uses) are not migrated in this release; they continue to
-   consume the general-purpose pool and therefore remain a known security
-   limitation.
-5. **A future secure-random API and consumer migration are required** to address
-   that limitation (see deferred Commit 2 / `09-commit2-secure-plan.md`, marked
-   DEFERRED — FUTURE RELEASE, and Commit 3 consumer migration).
+4. **Security-sensitive consumers are now migrated to the secure API** (Commit 3).
+   The consumers classified security-sensitive in `01-consumer-requirements.md`
+   (doc-password salts, zip salts/IVs, .doc/.xls doc IDs and stream salts, W3C
+   padding, UUIDv4) now use `rtl_secure_random_getBytes` with fail-closed
+   handling rather than the general-purpose pool. (Token-like/pipe uses #8/#9 and
+   any not listed remain a separate consideration.) This migration addresses the
+   prior "known limitation" for those consumers, subject to native Windows/macOS
+   validation (not performed here).
+5. **A future secure-random API and consumer migration** — the API and the
+   #1–#7 migration are now implemented (Commit 2/3); native Windows/macOS
+   validation and any remaining consumers (e.g. #8/#9 pipe names, if deemed
+   security-sensitive) remain for a future pass. See `09-commit2-secure-plan.md`
+   (now implemented) and the migration commit.
 
-This release is the OS-independent general-purpose RNG replacement only. It
-introduces no OS entropy dependencies and does not claim to resolve any
-security finding. Security-sensitive consumers remain classified as such in
-`01-consumer-requirements.md`; that classification is unchanged.
+This release adds the secure OS-entropy API and migrates the security-sensitive
+consumers #1–#7. It introduces OS entropy dependencies (by design for the secure
+path) and does not claim to resolve every possible security finding; token-like
+pipe uses (#8/#9) and any unlisted consumers remain for a future pass. The
+general-purpose `rtl_random_*` API remains a non-cryptographic PRNG and must
+still not be relied on for security-sensitive material (points 1–3).
