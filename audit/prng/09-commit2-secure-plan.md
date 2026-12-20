@@ -84,34 +84,29 @@ facility with no small limit (`getrandom(2)` on Linux allows large lengths;
 
 Backend per OS (file per platform, per the existing osl layout — see §3):
 
-| Platform | Facility | Per-call limit | Notes |
+| Platform | Facility | Per-call limit | Notes (owner decisions) |
 |----------|----------|----------------|-------|
-| Linux | `getrandom(2)` (flags=0; or `getentropy(2)` as fallback) | `getrandom`: large; `getentropy`: 256 B | Prefer `getrandom`; loop for large. `getrandom` blocks until pool initialized (or `GRND_NONBLOCK`→`SYSTEM_FAILURE` per policy). Fall back to `getentropy`/`/dev/urandom` if `getrandom` unavailable (ENOSYS/old glibc). |
-| FreeBSD | `getentropy(2)` | 256 B | Loop for >256 B. (`/dev/urandom` fallback if needed.) |
-| macOS | `getentropy(2)` (10.12+) or `SecRandomCopyBytes` | `getentropy`: 256 B; `SecRandomCopyBytes`: large | Prefer `getentropy`; loop >256 B; `SecRandomCopyBytes` alternative. |
-| Windows | `BCryptGenRandom(NULL, buf, len, BCRYPT_USE_SYSTEM_PREFERRED_RNG)` | large (single call) | Map NTSTATUS failure → `SYSTEM_FAILURE`; if BCrypt not available → `UNSUPPORTED`. |
-| OS/2 | **not in Commit 2 scope** (owner: OS/2 out of scope) | — | If/when added: use the OS facility if confirmed; else `UNSUPPORTED` (fail closed). Document exclusion. |
+| Linux | `getrandom(2)` (flags=0, blocking) | large (single/looping) | **Prefer `getrandom()`**; handle **`EINTR`** (retry) and **partial reads** (loop remaining). **No silent fallback to weaker sources** — if the source is unavailable → `UNSUPPORTED`/`SYSTEM_FAILURE`, not `/dev/urandom`-as-weak-fallback. Early boot: blocking OK (§8.4). |
+| FreeBSD | `getentropy(2)` | 256 B | Loop for >256 B; failure partway clears entire buffer. |
+| macOS | `getentropy(2)` (where supported) / else `SecRandomCopyBytes` | `getentropy`: 256 B; `SecRandomCopyBytes`: large | **Prefer `getentropy()` where supported**, loop >256 B; otherwise `SecRandomCopyBytes` with required framework linkage. |
+| Windows | `BCryptGenRandom(NULL, buf, len, BCRYPT_USE_SYSTEM_PREFERRED_RNG)` | large (single call) | **`BCryptGenRandom`**, with explicit build/link registration for **`bcrypt.lib`**. Map NTSTATUS failure → `SYSTEM_FAILURE`; unavailable → `UNSUPPORTED`. |
+| OS/2 | — | — | **`UNSUPPORTED`, fail closed** (explicitly unsupported). |
 
 Implementation approach per backend (see §3 files):
-- Linux: a `secure_random_unx.c` (or extend `security.c`) that uses
-  `getrandom(2)` with a fallback to `getentropy(2)` then `/dev/urandom`; loops
-  to fill `nBytes`; zeroes buffer and returns error on failure.
-  - Build-time: use feature detection (`getrandom` availability) or provide both
-    and choose; do not require a specific glibc for the base build (use
-    `getentropy` as the portable Unix path, `getrandom` where available). Given
-    AOO targets old platforms, `getentropy` (available on Linux via glibc 2.25+
-    and on FreeBSD/macOS) is the common Unix primitive; loop its 256 B limit.
+- Linux: `getrandom(2)` blocking; loop for large lengths; handle `EINTR` and
+  partial reads; no silent weaker-source fallback.
 - FreeBSD: `getentropy(2)`, loop for >256 B.
-- macOS: `getentropy(2)` (loop >256 B) with `SecRandomCopyBytes` fallback/alternative.
-- Windows: `BCryptGenRandom` (link `bcrypt.lib`); single call for any length.
-- OS/2: excluded (returns `UNSUPPORTED` if a stub is needed to keep the API
-  compiling on OS/2, documented — or omit the symbol there; decide; see §7).
+- macOS: `getentropy(2)` (loop >256 B) where supported, else `SecRandomCopyBytes`
+  (framework linkage).
+- Windows: `BCryptGenRandom` with explicit `bcrypt.lib` linkage; single call for
+  any length.
+- OS/2: `UNSUPPORTED` stub (fail closed).
 
-Important: the **generic fill/loop/zero/error logic** should be shared (e.g. an
+Important: the **generic fill/loop/clear/error logic** should be shared (e.g. an
 rtl-side or osl-side helper that takes a platform "fill N bytes into buffer"
-callback/primitive), so the arbitrary-length/zero/error contract is implemented
-once and platform files only provide the primitive. This keeps backend-independent
-behavior consistent.
+primitive), so the arbitrary-length/clear/error contract is implemented once and
+platform files only provide the primitive. This keeps backend-independent
+behavior consistent (and the fake-primitive driver tests this shared logic).
 
 ---
 
@@ -143,9 +138,7 @@ osl where the OS facilities live, and a thin rtl/public header + entry point):
     (`<bcrypt.h>`, link `bcrypt.lib`), zero+error on NTSTATUS failure,
     `UNSUPPORTED` if BCrypt unavailable.
   - `main/sal/osl/os2/secure_random.c` — OS/2: `RTL_SECURE_RANDOM_ERROR_UNSUPPORTED`
-    stub (fail closed) OR the OS facility if confirmed. Owner: OS/2 out of scope;
-    a stub that returns `UNSUPPORTED` keeps the API compiling on OS/2 with fail-
-    closed semantics — recommended unless OS/2 is fully excluded from the build.
+    stub (fail closed; OS/2 explicitly unsupported).
   - A shared generic driver that loops/combines/zeroes on failure, invoked by
     each platform file (or implemented in rtl and called by osl). Recommend a
     small shared helper (e.g. in rtl or a shared osl util) so the
@@ -173,37 +166,47 @@ osl where the OS facilities live, and a thin rtl/public header + entry point):
   exporting (it's in the header). Confirm the build picks up the new osl object
   into `libsal`/`libsal_*` on each platform (the makefile additions do this).
 
-Note on layering: osl is the OS-abstraction layer — the right place for OS
-CSPRNG calls. The public `rtl_secure_random_getBytes` can either (a) be the osl
-entry point declared in `rtl/secure_random.h` and implemented in osl, or
-(b) be a thin rtl wrapper calling an osl primitive. Recommend (a): implement
-`rtl_secure_random_getBytes` in osl (it has the OS calls and the object-build
-machinery), declare it in `sal/inc/rtl/secure_random.h`, export via `sal.map`.
-This keeps rtl's GEN code untouched and puts the OS-specific code where osl
-already organizes it. (If the team prefers rtl-only, mirror the sha256.obj
-pattern with `.IF "$(OS)"` backends; either is acceptable — recommend osl.)
+Note on layering (owner decision, §8.1): **public API in RTL, OS primitives in
+OSL** — provided the existing SAL library architecture supports this without a
+layering/linkage problem. Concretely: declare `rtl_secure_random_getBytes` and
+`rtlSecureRandomError` in a public RTL header (`sal/inc/rtl/secure_random.h`) and
+export it via `sal.map`, while the OS-specific primitives/drivers live in osl
+(`osl/unx`, `osl/w32`, `osl/os2`). The layering must be checked at implementation:
+if rtl→osl or osl→rtl would create a layering/linkage problem (e.g. osl must not
+depend on rtl), adjust the direction (e.g. keep the exported symbol in rtl as a
+thin wrapper over an osl primitive, or vice versa) with justification. This
+supersedes the earlier "recommend (a) implement in osl" — the owner's decision is
+RTL-public/OSL-primitives subject to no layering problem.
 
 ---
 
-## 4. Error propagation and fail-closed details
+## 4. Error propagation and fail-closed details (owner-settled)
 
-- Generic driver: call platform primitive in a loop; on any error/short-fill:
-  **zero the requested buffer region** (or the whole `nBytes`), return the
-  mapped error (`SYSTEM_FAILURE`/`UNSUPPORTED`). Never return `NONE` with partial
-  output.
+- Generic driver: call the platform primitive in a loop; on any error/short-fill:
+  **clear the entire requested buffer `pBuffer[0..nBytes)`** and return the mapped
+  error (`SYSTEM_FAILURE`/`UNSUPPORTED`). Never return `NONE` with partial output.
+  Clearing must use a method **the optimizer cannot remove** (e.g.
+  `memset_s`/`explicit_bzero`/`SecureZeroMemory`, or a volatile/optimization-barrier
+  around the clear) — a plain `memset` may be optimized away; use a non-optimizable
+  clear.
 - `getentropy` 256 B limit: loop, appending, until `nBytes` filled; if a single
-  iteration fails mid-way, zero and return error (do not return partial success).
-- `getrandom` early boot: decide block-vs-nonblock. Recommend block (flags=0)
-  with documented behavior; if a fail-fast policy is preferred, use
-  `GRND_NONBLOCK` and map `EAGAIN`→`SYSTEM_FAILURE`. (Document; owner to confirm
-  if a specific policy is required.)
-- Zeroing: use a constant-time-agnostic `memset` of the buffer on failure
-  (zeroing is not secret-sensitive on the failure path; the buffer may contain
-  prior data — zeroing it is the goal). Document that on error the buffer is
-  zeroed.
-- Windows: map `BCryptGenRandom` NTSTATUS failures → `SYSTEM_FAILURE`;
-  detect BCrypt availability → `UNSUPPORTED` if truly unavailable.
+  iteration fails **partway through a multi-call request**, clear the **entire**
+  buffer and return error (no partial success). (§7/§8.)
+- Linux: prefer **`getrandom()`**; handle **`EINTR`** (retry) and **partial reads**
+  (loop the remaining length). **Do not silently fall back to weaker sources**
+  (no `/dev/urandom`/time/zeros-as-random fallback on entropy failure; a
+  unavailable source → `UNSUPPORTED`/`SYSTEM_FAILURE`).
+- Early boot: **blocking behavior is acceptable** (block until the kernel entropy
+  source is ready). Do **not** return weak randomness just because the source is
+  not ready. (No `GRND_NONBLOCK`-to-weak path.)
+- Windows: map `BCryptGenRandom` NTSTATUS failures → `SYSTEM_FAILURE`; if BCrypt
+  is genuinely unavailable → `UNSUPPORTED`. Explicit `bcrypt.lib` build/link.
+- macOS: `getentropy()` where supported (loop for >256 B), else
+  `SecRandomCopyBytes` with the required framework linkage.
+- OS/2: `UNSUPPORTED`, fail closed.
 - The function must not call into the GEN pool or any PRNG. Grep/test to enforce.
+
+---
 
 ---
 
@@ -222,67 +225,123 @@ pattern with `.IF "$(OS)"` backends; either is acceptable — recommend osl.)
 
 ---
 
-## 6. Test strategy (backend-independent + injectable failure)
+## 6. Platform validation & native CI (required; separate from implementation decisions)
 
-Tests live in the sal QA (e.g. `sal/qa/rtl/random/` or a new
-`sal/qa/rtl/secure_random/`), built like the existing APP1/APP2 targets
-(compile a `.cxx` + link; the deterministic pattern from Commit 1 is the model).
-Because the backends are platform-specific, make the **fill primitive injectable
-for tests** so failure paths are testable on any platform:
+Windows and macOS are **explicit validation targets from the start**, not
+platforms to revisit after Linux/FreeBSD. Each target needs a **native** AOO
+build and secure-API tests (a standalone backend harness is acceptable only for
+initial probing, and must not be described as a full AOO build). Use GitHub
+Actions or another available native CI service for Windows/macOS.
 
-- **Dependency injection for tests:** introduce an internal/test seam — e.g. the
-  osl implementation routes through an internal function pointer/`setter` (test-
-  only, not public) that the test replaces to (a) succeed, (b) fail after N
-  bytes, (c) report "unavailable". Or, simpler and platform-independent: factor
-  the generic loop/zero/error driver so the test can drive it with a fake
-  primitive. Recommend the latter (test the shared driver with a fake primitive)
-  so failure paths are backend-independent and run on Linux/FreeBSD/CI.
-- **Tests:**
-  - Happy path: fill 0/1/16/32/255/256/257/1000/65536 bytes; verify non-degenerate
-    and (for determinism of the harness) that successive calls differ; verify
-    0-length no-op and NULL-buffer-with-0 accepted.
-  - Invalid args: `NULL` buffer with `n>0` → `INVALID_ARGUMENT`.
-  - Failure injection (fake primitive returns error mid-fill): expect
-    `SYSTEM_FAILURE` (or mapped) **and buffer zeroed** (verify no partial material
-    remains — e.g. fill a canary, force failure, assert zeroed).
-  - "Unavailable" (fake primitive reports unsupported) → `UNSUPPORTED`, buffer
-    zeroed, no GEN fallback (instrument to assert GEN not called).
-  - Arbitrary length / `getentropy` 256 B limit: request >256 B (exercises the
-    loop) on Linux/macOS; on FreeBSD too. Verify correct total length and no
-    partial on failure mid-loop.
-  - Threading: concurrent fills produce distinct valid bytes (stateless).
-  - No-GEN-fallback: static/instrumentation check that the secure path never
-    calls `rtl_random_*` or the GEN generator (code review + optional symbol/
-    call test).
-- Build the test like the existing QA APP targets; add to the sal QA makefile
-  (model on `rtl_random` APP1 and the Commit-1 APP2 deterministic pattern).
-- The injectable-failure tests must be **backend-independent** (run on Linux and
-  FreeBSD), per the owner's requirement.
+The CI work begins with **minimal native API probes** (before the actual
+implementation) to establish that the required SDKs, headers, libraries, and
+runner architectures are available — e.g. compile-and-call `getrandom`/
+`getentropy` on Linux/FreeBSD, `BCryptGenRandom` + link `bcrypt.lib` on Windows,
+`getentropy`/`SecRandomCopyBytes` + framework linkage on macOS — then the real
+backends and tests.
 
-Note: the real OS backends are platform-specific and should be compile-checked on
-each target (Linux/FreeBSD at minimum; Windows/macOS if available); OS/2 stub
-compile-checked if included. The injectable driver tests the contract cross-platform.
+| Platform      | Minimum acceptance requirement                                             |
+| ------------- | -------------------------------------------------------------------------- |
+| Linux x86_64  | Native AOO build and secure API tests                                      |
+| FreeBSD amd64 | Native AOO build and secure API tests                                      |
+| Windows x64   | Native CI compilation and secure API tests                                 |
+| macOS arm64   | Native CI compilation and secure API tests                                 |
+| macOS x86_64  | Native CI compilation and secure API tests, if runner availability permits |
+| OS/2          | Explicitly unsupported; fail closed (`UNSUPPORTED`)                        |
+
+Notes:
+- "Native" = built/tested on that OS/arch (not cross-compiled only). A standalone
+  backend harness is acceptable for the initial probe, but final acceptance for
+  Windows/macOS requires native CI compilation + secure-API tests.
+- macOS x86_64 is required only if runner availability permits (arm64 first).
+- OS/2: explicitly unsupported; the backend returns `UNSUPPORTED` and the build
+  either excludes it or compiles a fail-closed stub (owner: OS/2 UNSUPPORTED,
+  fail closed).
+
+## 7. Test strategy (backend-independent + injectable failure) — refined
+
+Tests live in the sal QA (e.g. `sal/qa/rtl/secure_random/`), built like the
+existing APP1/APP2 targets (compile a `.cxx` + link; the Commit-1 deterministic
+pattern is the model). The **fill primitive is injectable via a private
+test seam** (not a public API): the shared loop/zero/error driver is driven with
+a fake primitive so failure paths are backend-independent and run on Linux/
+FreeBSD/CI. Separately, **native platform tests must exercise the real OS
+primitive**, not just the fake backend (per §6).
+
+Required test cases (owner-listed; retain the fake-primitive tests and add the
+native-primitive requirement):
+- **Zero-length request succeeds without accessing the backend.** (0-length is a
+  no-op before any backend call — verifiable by a fake primitive that fails if
+  invoked.)
+- **Null pointer with nonzero length returns `INVALID_ARGUMENT`.**
+- **Partial generation followed by backend failure clears the entire buffer.**
+  (Fill a canary, force failure mid-multi-call, assert the **entire** requested
+  buffer is zeroed — not just the written prefix.)
+- **Backend unavailable returns `UNSUPPORTED`** (and buffer cleared, no GEN
+  fallback).
+- **Large requests are split correctly** (>256 B across multiple `getentropy`
+  calls; verify total length and integrity; failure partway through a multi-call
+  request clears the entire buffer).
+- **Concurrent calls are safe** (stateless; distinct valid bytes).
+- **No call path to the general-purpose PRNG exists** (the secure path never
+  calls `rtl_random_*`/the GEN generator — code review + optional instrumentation
+  / call test).
+- **Native platform tests exercise the actual OS primitive**, not just the fake
+  backend (per §6) — Windows/macOS native CI, Linux/FreeBSD native.
+- Happy path: 0/1/16/32/255/256/257/1000/65536 bytes; successive calls differ;
+  0-length no-op and NULL-buffer-with-0 accepted.
+
+Build the test like the existing QA APP targets (model on `rtl_random` APP1 and
+the Commit-1 APP2 deterministic pattern); the injectable-failure tests are
+backend-independent and run on Linux/FreeBSD/CI; native-primitive tests run on
+each target's native CI (§7).
+
+Note: the real OS backends are platform-specific and must be native-compiled and
+native-tested on Linux/FreeBSD/Windows/macOS per §6; OS/2 stub compile-checked
+if it compiles the API. The injectable driver tests the contract cross-platform;
+the native tests exercise the real primitive.
 
 ---
 
-## 7. Open items / decisions to confirm before implementation
+## 8. Resolved decisions (owner, 2026-12-20) — replaces the prior open items
 
-1. **Placement:** osl implementation (recommended, per §3) vs rtl-only. Confirm.
-2. **Unix backend strategy:** one `osl/unx/secure_random.c` with `#if defined(__linux__)/__FreeBSD__/__APPLE__` branches, vs per-OS files (`secure_random_linux.c` etc.) matching osl's granularity. Recommend per-OS files if osl already splits that finely; else one unx file with branches. Confirm.
-3. **`getrandom` vs `getentropy` on Linux:** prefer `getrandom` with `getentropy`/`/dev/urandom` fallback, or `getentropy`-only for portability across old glibc. Recommend `getentropy` as the common Unix primitive with `getrandom` where available (or feature-detect). Confirm.
-4. **Early-boot / blocking policy** for `getrandom` (block vs `GRND_NONBLOCK`→error). Recommend block, documented; confirm if fail-fast preferred.
-5. **OS/2:** UNSUPPORTED stub (keeps API compiling, fail closed) vs full exclusion vs real facility. Recommend UNSUPPORTED stub unless OS/2 is fully excluded. Confirm.
-6. **Windows BCrypt linkage:** ensure `bcrypt.lib` is linked in the w32 osl target (or rely on existing). Confirm; may need a lib addition in `MAKEFILE.MK`.
-7. **Zeroing on failure:** full `nBytes` zeroing vs the written prefix. Recommend full `nBytes` (simple, strong guarantee); confirm.
-8. **Export surface:** exactly `rtl_secure_random_getBytes` exported (helpers internal). Confirm; ensure `sal.map` addition and that the header is the only public surface.
-9. **Test seam:** fake-primitive driver (recommended, backend-independent) vs internal function-pointer setter. Recommend the shared-driver-with-fake-primitive approach. Confirm.
+These are owner-settled; implement to them (flag any that prove infeasible on a
+target, but do not silently deviate):
 
-These do not block starting implementation if the team is comfortable with the
-recommendations; they must be resolved before code freeze for Commit 2.
+1. **API/backend placement:** public API in **RTL**; OS primitives in **OSL**,
+   provided the existing SAL library architecture supports this without a
+   layering/linkage problem. (Confirm the linkage; if osl→rtl or rtl→osl would
+   create a problem, adjust with justification.)
+2. **Unix source organization:** **one Unix source with platform-specific
+   branches initially**, unless existing OSL conventions strongly favor separate
+   files.
+3. **Linux entropy source:** prefer **`getrandom()`**; handle **`EINTR` and
+   partial reads**. **Avoid silently falling back to weaker sources.**
+4. **Early boot:** **blocking behavior is acceptable.** Do **not** return weak
+   randomness because the kernel entropy source is not ready.
+5. **OS/2:** **`UNSUPPORTED`, fail closed.**
+6. **Windows:** **`BCryptGenRandom`**, with explicit build/link registration for
+   **`bcrypt.lib`**.
+7. **macOS:** prefer **`getentropy()`** where supported; otherwise
+   **`SecRandomCopyBytes`** with the required framework linkage.
+8. **Failure clearing:** clear the **entire requested output buffer** after any
+   failure, using a clearing method that **cannot be optimized away** (e.g.
+   `memset_s`/`explicit_bzero`/`SecureZeroMemory`, or a volatile barrier; not a
+   plain `memset` the optimizer may remove).
+9. **Test seam:** **private injectable primitive/driver, not a public API.**
+
+**`getentropy()` 256-byte limit:** the shared driver must handle it correctly —
+requests larger than 256 B are split across multiple `getentropy` calls, and a
+failure partway through a multi-call request **clears the entire buffer** and
+returns the error (no partial success). This is now a hard requirement (§8).
+
+These supersede the prior open-items list; remaining true open items are limited to
+confirming the §8.1 linkage (osl→rtl vs rtl→osl direction) and the exact
+`sal.map`/makefile wiring, both to be verified at implementation.
 
 ---
 
-## 8. Deliverables / commit boundaries
+## 9. Deliverables / commit boundaries
 
 - Commit 2 (this plan's scope): public header, osl per-platform secure backends
   (+ shared driver), `sal.map` export, makefile registration per platform,
