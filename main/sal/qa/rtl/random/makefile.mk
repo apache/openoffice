@@ -51,6 +51,20 @@ APP1STDLIBS= $(SALLIB) $(GTESTLIB) $(TESTSHL2LIB)
 APP1RPATH = NONE
 APP1TEST = enabled
 
+# Deterministic/internal test: links the rtl random.c/sha256.c objects (compiled
+# as C) so the private test hook and private SHA-256 are available without
+# exporting them; the .cxx test is compiled as C++ and only includes the private
+# headers (avoids including .c from C++).
+APP2OBJS=  \
+	$(SLO)$/rtl_random_stream_deterministic.obj \
+	$(OBJ)$/sha256.obj \
+	$(OBJ)$/random.obj
+
+APP2TARGET= rtl_Random_Deterministic
+APP2STDLIBS= $(SALLIB) $(GTESTLIB) $(TESTSHL2LIB)
+APP2RPATH = NONE
+APP2TEST = enabled
+
 # auto generated Target:job
 # END ------------------------------------------------------------------
 

@@ -21,247 +21,251 @@
 
 
 
+
 #define _RTL_RANDOM_C_ "$Revision$"
 
 #include <sal/types.h>
 #include <osl/thread.h>
 #include <osl/time.h>
+#include <osl/mutex.h>
 #include <rtl/alloc.h>
-#include <rtl/digest.h>
 #include <rtl/random.h>
-#include <osl/time.h>
+
+#include "sha256.h"
+
+#include <string.h>
+#include <stdint.h>
 
 /*========================================================================
  *
- * rtlRandom internals.
+ * rtlRandom internals: streaming xoshiro256** pool.
+ *
+ * Replaces the former MD5-hash + 1023-byte buffer pool. Creation is cheap
+ * (seed a 256-bit state); getBytes emits xoshiro256** output directly;
+ * addBytes mixes caller bytes into the state via a SHA-256 diffusion step
+ * (mixing only - it does not make the generator cryptographic).
+ *
+ * Each pool has independent state protected by its own mutex: concurrent
+ * operations on different pools are independent and same-pool get/add are
+ * serialized. No process-global mutable PRNG state.
  *
  *======================================================================*/
-#define RTL_RANDOM_RNG_1(a) ((a) * 16807L)
-#define RTL_RANDOM_RNG_2(a) ((a) * 65539L)
 
-#define RTL_RANDOM_RNG(x, y, z) \
-{ \
-	(x) = 170 * ((x) % 178) - 63 * ((x) / 178); \
-	if ((x) < 0) (x) += 30328L; \
-	\
-	(y) = 171 * ((y) % 177) -  2 * ((y) / 177); \
-	if ((y) < 0) (y) += 30269L; \
-	\
-	(z) = 172 * ((z) % 176) - 35 * ((z) / 176); \
-	if ((z) < 0) (z) += 30307L; \
-}
-
-/** RandomData_Impl.
- */
-typedef struct random_data_impl_st
+typedef struct xoshiro256ss_st
 {
-	sal_Int16 m_nX;
-	sal_Int16 m_nY;
-	sal_Int16 m_nZ;
-} RandomData_Impl;
-
-/** __rtl_random_data.
- */
-static double __rtl_random_data (RandomData_Impl *pImpl);
-
-/** RandomPool_Impl.
- */
-#define RTL_RANDOM_DIGEST      rtl_Digest_AlgorithmMD5
-#define RTL_RANDOM_SIZE_DIGEST RTL_DIGEST_LENGTH_MD5
-#define RTL_RANDOM_SIZE_POOL   1023
+    sal_uInt64 m_s[4];
+} Xoshiro256ss;
 
 typedef struct random_pool_impl_st
 {
-	rtlDigest  m_hDigest;
-	sal_uInt8  m_pDigest[RTL_RANDOM_SIZE_DIGEST];
-	sal_uInt8  m_pData[RTL_RANDOM_SIZE_POOL + 1];
-	sal_uInt32 m_nData;
-	sal_uInt32 m_nIndex;
-	sal_uInt32 m_nCount;
+    oslMutex     m_hMutex;        /* protects m_state / m_nMixCounter / test seed */
+    Xoshiro256ss m_state;         /* 256-bit generator state (non-zero) */
+    sal_uInt64   m_nMixCounter;   /* incremented per addBytes (domain separation) */
+    sal_uInt64   m_nTestSeed;     /* deterministic test-only seed */
+    sal_Bool     m_bTestSeeded;   /* use test seed instead of entropy */
 } RandomPool_Impl;
 
-/** __rtl_random_initPool.
- */
-static sal_Bool __rtl_random_initPool (
-	RandomPool_Impl *pImpl);
-
-/** __rtl_random_seedPool.
- */
-static void __rtl_random_seedPool (
-	RandomPool_Impl *pImpl, const sal_uInt8 *pBuffer, sal_Size nBufLen);
-
-/** __rtl_random_readPool.
- */
-static void __rtl_random_readPool (
-	RandomPool_Impl *pImpl, sal_uInt8 *pBuffer, sal_Size nBufLen);
-
-/*
- * __rtl_random_data.
- */
-static double __rtl_random_data (RandomData_Impl *pImpl)
+/* splitmix64 (for seeding) */
+static sal_uInt64 __rtl_splitmix64(sal_uInt64 *x)
 {
-	register double random;
-
-	RTL_RANDOM_RNG (pImpl->m_nX, pImpl->m_nY, pImpl->m_nZ);
-	random = (((double)(pImpl->m_nX) / 30328.0) +
-			  ((double)(pImpl->m_nY) / 30269.0) +
-			  ((double)(pImpl->m_nZ) / 30307.0)   );
-
-	random -= ((double)((sal_uInt32)(random)));
-	return (random);
+    sal_uInt64 z = (*x += 0x9e3779b97f4a7c15ULL);
+    z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ULL;
+    z = (z ^ (z >> 27)) * 0x94d049bb133111ebULL;
+    return z ^ (z >> 31);
 }
 
-/*
- * __rtl_random_initPool.
- */
-static sal_Bool __rtl_random_initPool (RandomPool_Impl *pImpl)
+static sal_uInt64 __rtl_rotl64(sal_uInt64 x, int k)
 {
-	pImpl->m_hDigest = rtl_digest_create (RTL_RANDOM_DIGEST);
-	if (pImpl->m_hDigest)
-	{
-		oslThreadIdentifier id;
-		TimeValue           tv;
-		RandomData_Impl     rd;
-		double              seed;
-
-        /* The use of uninitialized stack variables as a way to
-         * enhance the entropy of the random pool triggers
-         * memory checkers like purify and valgrind.
-         */
-
-        /*
-		__rtl_random_seedPool (pImpl, (sal_uInt8*)&id, sizeof(id));
-		__rtl_random_seedPool (pImpl, (sal_uInt8*)&tv, sizeof(tv));
-		__rtl_random_seedPool (pImpl, (sal_uInt8*)&rd, sizeof(rd));
-        */
-
-		id = osl_getThreadIdentifier (NULL);
-		id = RTL_RANDOM_RNG_2(RTL_RANDOM_RNG_1(id));
-		__rtl_random_seedPool (pImpl, (sal_uInt8*)&id, sizeof(id));
-
-		osl_getSystemTime (&tv);
-		tv.Seconds = RTL_RANDOM_RNG_2(tv.Seconds);
-		tv.Nanosec = RTL_RANDOM_RNG_2(tv.Nanosec);
-		__rtl_random_seedPool (pImpl, (sal_uInt8*)&tv, sizeof(tv));
-
-		rd.m_nX = (sal_Int16)(((id         >> 1) << 1) + 1);
-		rd.m_nY = (sal_Int16)(((tv.Seconds >> 1) << 1) + 1);
-		rd.m_nZ = (sal_Int16)(((tv.Nanosec >> 1) << 1) + 1);
-		__rtl_random_seedPool (pImpl, (sal_uInt8*)&rd, sizeof(rd));
-
-		while (pImpl->m_nData < RTL_RANDOM_SIZE_POOL)
-		{
-			seed = __rtl_random_data (&rd);
-			__rtl_random_seedPool (pImpl, (sal_uInt8*)&seed, sizeof(seed));
-		}
-		return sal_True;
-	}
-	return sal_False;
+    return (x << k) | (x >> (64 - k));
 }
 
-/*
- * __rtl_random_seedPool.
- */
-static void __rtl_random_seedPool (
-	RandomPool_Impl *pImpl, const sal_uInt8 *pBuffer, sal_Size nBufLen)
+static sal_uInt64 __rtl_xoshiro256ss_next(Xoshiro256ss *s)
 {
-	sal_Size i;
-	sal_sSize  j, k;
+    sal_uInt64 result = __rtl_rotl64(s->m_s[1] * 5, 7) * 9;
+    sal_uInt64 t = s->m_s[1] << 17;
 
-	for (i = 0; i < nBufLen; i += RTL_RANDOM_SIZE_DIGEST)
-	{
-		j = nBufLen - i;
-		if (j > RTL_RANDOM_SIZE_DIGEST)
-			j = RTL_RANDOM_SIZE_DIGEST;
+    s->m_s[2] ^= s->m_s[0];
+    s->m_s[3] ^= s->m_s[1];
+    s->m_s[1] ^= s->m_s[2];
+    s->m_s[0] ^= s->m_s[3];
+    s->m_s[2] ^= t;
+    s->m_s[3] = __rtl_rotl64(s->m_s[3], 45);
 
-		rtl_digest_update (
-			pImpl->m_hDigest, pImpl->m_pDigest, RTL_RANDOM_SIZE_DIGEST);
-
-		k = (pImpl->m_nIndex + j) - RTL_RANDOM_SIZE_POOL;
-		if (k > 0)
-		{
-			rtl_digest_update (
-				pImpl->m_hDigest, &(pImpl->m_pData[pImpl->m_nIndex]), j - k);
-			rtl_digest_update (
-				pImpl->m_hDigest, &(pImpl->m_pData[0]), k);
-		}
-		else
-		{
-			rtl_digest_update (
-				pImpl->m_hDigest, &(pImpl->m_pData[pImpl->m_nIndex]), j);
-		}
-
-		rtl_digest_update (pImpl->m_hDigest, pBuffer, j);
-		pBuffer += j;
-
-		rtl_digest_get (
-			pImpl->m_hDigest, pImpl->m_pDigest, RTL_RANDOM_SIZE_DIGEST);
-		for (k = 0; k < j; k++)
-		{
-			pImpl->m_pData[pImpl->m_nIndex++] ^= pImpl->m_pDigest[k];
-			if (pImpl->m_nIndex >= RTL_RANDOM_SIZE_POOL)
-			{
-				pImpl->m_nData  = RTL_RANDOM_SIZE_POOL;
-				pImpl->m_nIndex = 0;
-			}
-		}
-	}
-
-	if (pImpl->m_nIndex > pImpl->m_nData)
-		pImpl->m_nData = pImpl->m_nIndex;
+    return result;
 }
 
-/*
- * __rtl_random_readPool.
- */
-static void __rtl_random_readPool (
-	RandomPool_Impl *pImpl, sal_uInt8 *pBuffer, sal_Size nBufLen)
+static void __rtl_xoshiro256ss_seed(Xoshiro256ss *s, const sal_uInt64 seed[4])
 {
-	sal_Int32 j, k;
+    int i;
+    sal_uInt64 x = 0x9e3779b97f4a7c15ULL;
+    for (i = 0; i < 4; i++)
+    {
+        x ^= seed[i];
+        s->m_s[i] = __rtl_splitmix64(&x);
+    }
+    if ((s->m_s[0] | s->m_s[1] | s->m_s[2] | s->m_s[3]) == 0)
+        s->m_s[0] = 1;
+}
 
-	while (nBufLen > 0)
-	{
-		j = nBufLen;
-		if (j > RTL_RANDOM_SIZE_DIGEST/2)
-			j = RTL_RANDOM_SIZE_DIGEST/2;
-		nBufLen -= j;
+static void __rtl_seed_from_digest(sal_uInt64 seed[4], const sal_uInt8 digest[32])
+{
+    int i;
+    for (i = 0; i < 4; i++)
+    {
+        seed[i] = ((sal_uInt64)digest[i * 4] << 56) |
+                  ((sal_uInt64)digest[i * 4 + 1] << 48) |
+                  ((sal_uInt64)digest[i * 4 + 2] << 40) |
+                  ((sal_uInt64)digest[i * 4 + 3] << 32) |
+                  ((sal_uInt64)digest[i * 4 + 4] << 24) |
+                  ((sal_uInt64)digest[i * 4 + 5] << 16) |
+                  ((sal_uInt64)digest[i * 4 + 6] << 8) |
+                  ((sal_uInt64)digest[i * 4 + 7]);
+    }
+}
 
-		rtl_digest_update (
-			pImpl->m_hDigest,
-			&(pImpl->m_pDigest[RTL_RANDOM_SIZE_DIGEST/2]),
-			RTL_RANDOM_SIZE_DIGEST/2);
+/* Entropy for GEN seeding (non-CSPRNG; thread id + time + per-process counter).
+   MIXED via SHA-256 below. */
+static sal_uInt64 __rtl_next_entropy_u64(void)
+{
+    static sal_Int32 nCounter = 0; /* counter only, not PRNG state */
+    oslThreadIdentifier id = osl_getThreadIdentifier(NULL);
+    TimeValue tv;
+    sal_uInt64 c = (sal_uInt64)(++nCounter) * 0x9e3779b97f4a7c15ULL;
 
-		k = (pImpl->m_nIndex + j) - pImpl->m_nData;
-		if (k > 0)
-		{
-			rtl_digest_update (
-				pImpl->m_hDigest, &(pImpl->m_pData[pImpl->m_nIndex]), j - k);
-			rtl_digest_update (
-				pImpl->m_hDigest, &(pImpl->m_pData[0]), k);
-		}
-		else
-		{
-			rtl_digest_update (
-				pImpl->m_hDigest, &(pImpl->m_pData[pImpl->m_nIndex]), j);
-		}
+    osl_getSystemTime(&tv);
+    sal_uInt64 h = 0x9e3779b97f4a7c15ULL
+                 ^ ((sal_uInt64)tv.Seconds * 0xbf58476d1ce4e5b9ULL)
+                 ^ ((sal_uInt64)tv.Nanosec << 32)
+                 ^ ((sal_uInt64)id << 17)
+                 ^ c;
+    h ^= h >> 30; h *= 0xbf58476d1ce4e5b9ULL;
+    h ^= h >> 27; h *= 0x94d049bb133111ebULL;
+    h ^= h >> 31;
+    return h;
+}
 
-		rtl_digest_get (
-			pImpl->m_hDigest, pImpl->m_pDigest, RTL_RANDOM_SIZE_DIGEST);
-		for (k = 0; k < j; k++)
-		{
-			if (pImpl->m_nIndex >= pImpl->m_nData) pImpl->m_nIndex = 0;
-			pImpl->m_pData[pImpl->m_nIndex++] ^= pImpl->m_pDigest[k];
-			*pBuffer++ = pImpl->m_pDigest[k + RTL_RANDOM_SIZE_DIGEST/2];
-		}
-	}
+/* Hash four 64-bit inputs with SHA-256 and use the 32-byte digest as the seed. */
+static void __rtl_make_seed(sal_uInt64 seed[4],
+                            sal_uInt64 n0, sal_uInt64 n1,
+                            sal_uInt64 n2, sal_uInt64 n3)
+{
+    sal_uInt8 in[32];
+    sal_uInt8 digest[32];
+    int i;
+    sal_uInt64 v[4] = { n0, n1, n2, n3 };
+    for (i = 0; i < 4; i++)
+    {
+        in[i * 8 + 0] = (sal_uInt8)(v[i] >> 56); in[i * 8 + 1] = (sal_uInt8)(v[i] >> 48);
+        in[i * 8 + 2] = (sal_uInt8)(v[i] >> 40); in[i * 8 + 3] = (sal_uInt8)(v[i] >> 32);
+        in[i * 8 + 4] = (sal_uInt8)(v[i] >> 24); in[i * 8 + 5] = (sal_uInt8)(v[i] >> 16);
+        in[i * 8 + 6] = (sal_uInt8)(v[i] >> 8);  in[i * 8 + 7] = (sal_uInt8)(v[i]);
+    }
+    rtl_sha256(in, sizeof(in), digest);
+    __rtl_seed_from_digest(seed, digest);
+}
 
-	pImpl->m_nCount++;
-	rtl_digest_update (
-		pImpl->m_hDigest, &(pImpl->m_nCount), sizeof(pImpl->m_nCount));
-	rtl_digest_update (
-		pImpl->m_hDigest, pImpl->m_pDigest, RTL_RANDOM_SIZE_DIGEST);
-	rtl_digest_get (
-		pImpl->m_hDigest, pImpl->m_pDigest, RTL_RANDOM_SIZE_DIGEST);
+static sal_Bool __rtl_random_initPool(RandomPool_Impl *pImpl)
+{
+    sal_uInt64 seed[4];
+
+    if (pImpl->m_bTestSeeded)
+    {
+        seed[0] = pImpl->m_nTestSeed;
+        seed[1] = pImpl->m_nTestSeed ^ 0xa5a5a5a5a5a5a5a5ULL;
+        seed[2] = pImpl->m_nTestSeed ^ 0x5a5a5a5a5a5a5a5aULL;
+        seed[3] = pImpl->m_nTestSeed ^ 0x3c3c3c3c3c3c3c3cULL;
+    }
+    else
+    {
+        __rtl_make_seed(seed,
+                        __rtl_next_entropy_u64(),
+                        __rtl_next_entropy_u64(),
+                        __rtl_next_entropy_u64(),
+                        __rtl_next_entropy_u64());
+    }
+
+    __rtl_xoshiro256ss_seed(&pImpl->m_state, seed);
+    pImpl->m_nMixCounter = 0;
+    return sal_True;
+}
+
+/* Mix input into the state via SHA-256. Caller holds the lock. */
+static void __rtl_random_mixPool(RandomPool_Impl *pImpl,
+                                 const sal_uInt8 *pBuffer, sal_Size nBufLen)
+{
+    rtl_sha256_ctx ctx;
+    sal_uInt64 counter = pImpl->m_nMixCounter;
+    sal_uInt64 len64 = (sal_uInt64)nBufLen;
+    sal_uInt8 digest[32];
+    sal_uInt64 seed[4];
+    sal_uInt8 buf[8];
+    sal_uInt64 v;
+    int i, k;
+
+    rtl_sha256_init(&ctx);
+
+    /* state words (little-endian) */
+    for (i = 0; i < 4; i++)
+    {
+        v = pImpl->m_state.m_s[i];
+        for (k = 0; k < 8; k++) buf[k] = (sal_uInt8)((v >> (k * 8)) & 0xFF);
+        rtl_sha256_update(&ctx, buf, 8);
+    }
+    /* counter (little-endian) */
+    for (k = 0; k < 8; k++) buf[k] = (sal_uInt8)((counter >> (k * 8)) & 0xFF);
+    rtl_sha256_update(&ctx, buf, 8);
+    /* length (little-endian) */
+    for (k = 0; k < 8; k++) buf[k] = (sal_uInt8)((len64 >> (k * 8)) & 0xFF);
+    rtl_sha256_update(&ctx, buf, 8);
+    /* data */
+    if (nBufLen > 0)
+        rtl_sha256_update(&ctx, pBuffer, nBufLen);
+
+    rtl_sha256_final(&ctx, digest);
+    __rtl_seed_from_digest(seed, digest);
+
+    /* non-zero state guarantee: re-mix with a bumped counter if zero */
+    if ((seed[0] | seed[1] | seed[2] | seed[3]) == 0)
+    {
+        counter = pImpl->m_nMixCounter + 1;
+        rtl_sha256_init(&ctx);
+        for (i = 0; i < 4; i++)
+        {
+            v = pImpl->m_state.m_s[i];
+            for (k = 0; k < 8; k++) buf[k] = (sal_uInt8)((v >> (k * 8)) & 0xFF);
+            rtl_sha256_update(&ctx, buf, 8);
+        }
+        for (k = 0; k < 8; k++) buf[k] = (sal_uInt8)((counter >> (k * 8)) & 0xFF);
+        rtl_sha256_update(&ctx, buf, 8);
+        for (k = 0; k < 8; k++) buf[k] = (sal_uInt8)((len64 >> (k * 8)) & 0xFF);
+        rtl_sha256_update(&ctx, buf, 8);
+        if (nBufLen > 0)
+            rtl_sha256_update(&ctx, pBuffer, nBufLen);
+        rtl_sha256_final(&ctx, digest);
+        __rtl_seed_from_digest(seed, digest);
+    }
+
+    for (i = 0; i < 4; i++)
+        pImpl->m_state.m_s[i] = seed[i];
+
+    pImpl->m_nMixCounter = counter + 1;
+}
+
+/* Emit nBufLen bytes. Caller holds the lock. */
+static void __rtl_random_readPool(RandomPool_Impl *pImpl, sal_uInt8 *pBuffer, sal_Size nBufLen)
+{
+    sal_Size i = 0;
+    while (i < nBufLen)
+    {
+        sal_uInt64 v = __rtl_xoshiro256ss_next(&pImpl->m_state);
+        sal_Size chunk = nBufLen - i;
+        sal_uInt8 b[8];
+        int k;
+        if (chunk > 8) chunk = 8;
+        for (k = 0; k < 8; k++) b[k] = (sal_uInt8)((v >> (k * 8)) & 0xFF);
+        memcpy(pBuffer + i, b, chunk);
+        i += chunk;
+    }
 }
 
 /*========================================================================
@@ -274,34 +278,50 @@ static void __rtl_random_readPool (
  */
 rtlRandomPool SAL_CALL rtl_random_createPool (void)
 {
-	RandomPool_Impl *pImpl = (RandomPool_Impl*)NULL;
-	pImpl = (RandomPool_Impl*)rtl_allocateZeroMemory (sizeof(RandomPool_Impl));
-	if (pImpl)
-	{
-		if (!__rtl_random_initPool (pImpl))
-		{
-			rtl_freeZeroMemory (pImpl, sizeof(RandomPool_Impl));
-			pImpl = (RandomPool_Impl*)NULL;
-		}
-	}
-	return ((rtlRandomPool)pImpl);
+    RandomPool_Impl *pImpl = (RandomPool_Impl*)NULL;
+    pImpl = (RandomPool_Impl*)rtl_allocateZeroMemory (sizeof(RandomPool_Impl));
+    if (pImpl)
+    {
+        pImpl->m_hMutex = osl_createMutex();
+        if (!pImpl->m_hMutex)
+        {
+            rtl_freeZeroMemory (pImpl, sizeof(RandomPool_Impl));
+            pImpl = (RandomPool_Impl*)NULL;
+        }
+        else if (!__rtl_random_initPool(pImpl))
+        {
+            osl_destroyMutex(pImpl->m_hMutex);
+            rtl_freeZeroMemory (pImpl, sizeof(RandomPool_Impl));
+            pImpl = (RandomPool_Impl*)NULL;
+        }
+    }
+    return ((rtlRandomPool)pImpl);
 }
 
 /*
  * rtl_random_destroyPool.
+ *
+ * Contract: the caller must ensure no operation on the pool is in progress
+ * (no concurrent getBytes/addBytes). The pool cannot defensively detect misuse
+ * in general; documented caller responsibility.
  */
 void SAL_CALL rtl_random_destroyPool (rtlRandomPool Pool)
 {
 	RandomPool_Impl *pImpl = (RandomPool_Impl *)Pool;
 	if (pImpl)
 	{
-		rtl_digest_destroy (pImpl->m_hDigest);
+		osl_destroyMutex(pImpl->m_hMutex);
 		rtl_freeZeroMemory (pImpl, sizeof (RandomPool_Impl));
 	}
 }
 
 /*
  * rtl_random_addBytes.
+ *
+ * Mixes Buffer/Bytes into the pool state immediately via SHA-256 diffusion.
+ * Null pool or null buffer (regardless of length) -> E_Argument, no state
+ * change. A non-null buffer with Bytes == 0 is a successful no-op (no state
+ * or counter change).
  */
 rtlRandomError SAL_CALL rtl_random_addBytes (
 	rtlRandomPool Pool, const void *Buffer, sal_Size Bytes)
@@ -312,12 +332,20 @@ rtlRandomError SAL_CALL rtl_random_addBytes (
 	if ((pImpl == NULL) || (pBuffer == NULL))
 		return rtl_Random_E_Argument;
 
-	__rtl_random_seedPool (pImpl, pBuffer, Bytes);
+	if (osl_acquireMutex(pImpl->m_hMutex))
+	{
+		if (Bytes > 0)
+			__rtl_random_mixPool(pImpl, pBuffer, Bytes);
+		osl_releaseMutex(pImpl->m_hMutex);
+	}
 	return rtl_Random_E_None;
 }
 
 /*
  * rtl_random_getBytes.
+ *
+ * Emits Bytes random bytes from the streaming xoshiro256** state.
+ * Null pool or null buffer -> E_Argument. Bytes == 0 is a successful no-op.
  */
 rtlRandomError SAL_CALL rtl_random_getBytes (
 	rtlRandomPool Pool, void *Buffer, sal_Size Bytes)
@@ -328,6 +356,38 @@ rtlRandomError SAL_CALL rtl_random_getBytes (
 	if ((pImpl == NULL) || (pBuffer == NULL))
 		return rtl_Random_E_Argument;
 
-	__rtl_random_readPool (pImpl, pBuffer, Bytes);
+	if (osl_acquireMutex(pImpl->m_hMutex))
+	{
+		if (Bytes > 0)
+			__rtl_random_readPool(pImpl, pBuffer, Bytes);
+		osl_releaseMutex(pImpl->m_hMutex);
+	}
 	return rtl_Random_E_None;
+}
+
+/*========================================================================
+ *
+ * Internal test-only hook (NOT public API, not exported).
+ * Declared in a private header included by SAL QA tests.
+ *======================================================================*/
+int __rtl_random_setTestSeed(rtlRandomPool Pool, sal_uInt64 seed)
+{
+    RandomPool_Impl *pImpl = (RandomPool_Impl *)Pool;
+    if (pImpl == NULL)
+        return 0;
+    if (!osl_acquireMutex(pImpl->m_hMutex))
+        return 0;
+    pImpl->m_nTestSeed = seed;
+    pImpl->m_bTestSeeded = sal_True;
+    {
+        sal_uInt64 s[4];
+        s[0] = seed;
+        s[1] = seed ^ 0xa5a5a5a5a5a5a5a5ULL;
+        s[2] = seed ^ 0x5a5a5a5a5a5a5a5aULL;
+        s[3] = seed ^ 0x3c3c3c3c3c3c3c3cULL;
+        __rtl_xoshiro256ss_seed(&pImpl->m_state, s);
+        pImpl->m_nMixCounter = 0;
+    }
+    osl_releaseMutex(pImpl->m_hMutex);
+    return 1;
 }

@@ -73,6 +73,7 @@ SLOFILES=   \
             $(SLO)$/cipher.obj      \
             $(SLO)$/crc.obj         \
             $(SLO)$/digest.obj      \
+            $(SLO)$/sha256.obj      \
             $(SLO)$/random.obj      \
             $(SLO)$/locale.obj      \
             $(SLO)$/strimp.obj      \
@@ -107,6 +108,7 @@ OBJFILES=   \
             $(OBJ)$/cipher.obj      \
             $(OBJ)$/crc.obj         \
             $(OBJ)$/digest.obj      \
+            $(OBJ)$/sha256.obj      \
             $(OBJ)$/random.obj      \
             $(OBJ)$/locale.obj      \
             $(OBJ)$/strimp.obj      \
