@@ -1,5 +1,14 @@
 # Commit 2 — Secure Randomness API: Implementation Plan
 
+> **STATUS: DEFERRED — FUTURE RELEASE.** This document is retained for
+> reference; the existence of this plan does **not** authorize production
+> implementation. The current release is limited to the OS-independent
+> general-purpose RNG replacement (Commit 1). Secure OS entropy, the
+> `rtl_secure_random_getBytes` API, its platform backends, and the migration
+> of security-sensitive consumers (Commit 3) are deliberately deferred to a
+> future release. The native Windows/macOS validation requirements in §6 apply
+> when secure randomness is resumed.
+
 Phase 5, Commit 2 plan. **No production changes until this plan is reviewed.**
 Commit 1 (streaming xoshiro256\*\* + SHA-256 mixing) is implemented, committed
 (`38c8a47899`), and verified on Linux and FreeBSD amd64. This commit is
@@ -351,4 +360,12 @@ confirming the §8.1 linkage (osl→rtl vs rtl→osl direction) and the exact
   (see `07-implementation-plan.md` §6 for the ZIP/Office export specifics).
 - Docs updated (`07`, `08`) with this plan and its verification results.
 
-No production changes until this plan is reviewed and Commit 2 authorized.
+**Deferred:** the current release is limited to the OS-independent
+general-purpose RNG replacement (Commit 1). Secure OS entropy, the
+`rtl_secure_random_getBytes` API, its platform backends, and security-sensitive
+consumer migration (Commit 3) are deliberately deferred to a future release. The
+native Windows/macOS validation requirements in §6 apply when secure randomness
+is resumed. The existence of this plan does not authorize production
+implementation; the research and design decisions are retained.
+
+No production changes: this plan is DEFERRED to a future release.

@@ -207,3 +207,36 @@ target builds; UUID security-vs-uniqueness requirement; pipe-name classification
 fail-closed call-site policy and error enum; direct-OS-source vs DRBG (recommend
 direct source); OS/2 facility or documented exclusion; central osl entropy helper
 vs per-caller.
+---
+
+## 7. Security limitations of the current release (explicit)
+
+The implemented general-purpose RNG (streaming xoshiro256\*\* with SHA-256-based
+`rtl_random_addBytes` mixing) is **not** a cryptographically secure
+pseudorandom-number generator (CSPRNG), and this release does **not** resolve the
+security findings from the original consumer inventory. Specifically:
+
+1. **xoshiro256\*\* is not cryptographically secure.** It is a fast,
+   statistically strong general-purpose PRNG, but its state is recoverable from
+   enough output and it is not intended for security-sensitive use.
+2. **SHA-256 mixing in `rtl_random_addBytes()` does not turn the generator into
+   a CSPRNG.** It provides diffusion/state mixing for `addBytes`; it does not
+   make the generator unpredictable against an attacker who can observe or
+   influence state/output.
+3. **The API must not be relied upon for password generation, encryption keys,
+   IVs, salts, or other security-sensitive material.** `rtl_random_*` output
+   must not be used to derive such secrets.
+4. **Security-sensitive existing consumers remain a known limitation.** The
+   consumers classified security-sensitive in `01-consumer-requirements.md`
+   (e.g. doc-password salts, zip salts/IVs, .doc/.xls doc IDs that feed cipher
+   keys, and token-like uses) are not migrated in this release; they continue to
+   consume the general-purpose pool and therefore remain a known security
+   limitation.
+5. **A future secure-random API and consumer migration are required** to address
+   that limitation (see deferred Commit 2 / `09-commit2-secure-plan.md`, marked
+   DEFERRED — FUTURE RELEASE, and Commit 3 consumer migration).
+
+This release is the OS-independent general-purpose RNG replacement only. It
+introduces no OS entropy dependencies and does not claim to resolve any
+security finding. Security-sensitive consumers remain classified as such in
+`01-consumer-requirements.md`; that classification is unchanged.
