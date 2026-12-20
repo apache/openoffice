@@ -27,8 +27,8 @@
 #include <string.h>
 #include <stdlib.h>
 
-#include <osl/mutex.hxx>
-#include <rtl/random.h>
+#include <rtl/secure_random.h>
+#include <cstdlib>
 #include <rtl/uuid.h>
 #include <rtl/digest.h>
 
@@ -99,22 +99,13 @@ static  void write_v3( sal_uInt8 *pUuid  )
 extern "C" void SAL_CALL rtl_createUuid( sal_uInt8 *pTargetUUID ,
                                          const sal_uInt8 *, sal_Bool )
 {
+    // Fill the UUID from the OS CSPRNG (fail-closed; abort on failure, as
+    // rtl_createUuid is a fixed C API). Stateless, so no mutex/pool needed.
+    if ( rtl_secure_random_getBytes( pTargetUUID, 16 ) != RTL_SECURE_RANDOM_ERROR_NONE )
     {
-        osl::MutexGuard g(osl::Mutex::getGlobalMutex());
-        static rtlRandomPool pool = NULL;
-        if (pool == NULL) {
-            pool = rtl_random_createPool();
-            if (pool == NULL) {
-                abort();
-                    // only possible way to signal failure here (rtl_createUuid
-                    // being part of a fixed C API)
-            }
-        }
-        if (rtl_random_getBytes(pool, pTargetUUID, 16) != rtl_Random_E_None) {
-            abort();
-                // only possible way to signal failure here (rtl_createUuid
-                // being part of a fixed C API)
-        }
+        abort();
+            // only possible way to signal failure here (rtl_createUuid
+            // being part of a fixed C API)
     }
     // See ITU-T Recommendation X.667:
     pTargetUUID[6] &= 0x0F;

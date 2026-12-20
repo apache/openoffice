@@ -65,6 +65,16 @@ APP2STDLIBS= $(SALLIB) $(GTESTLIB) $(TESTSHL2LIB)
 APP2RPATH = NONE
 APP2TEST = enabled
 
+# Secure random API test (Commit 2): links the rtl secure_random_api.o (private
+# injectable seam) and the osl secure_random.o (OS backend via SALLIB); tests
+# the real OS backend (Linux getrandom) and injected failure paths. Model on
+# APP2.
+APP3OBJS=  \
+	$(SLO)$/secure_random_api.obj \
+	$(OBJ)$/secure_random.obj
+
+APP3TARGET= rtl_SecureRandom
+
 # auto generated Target:job
 # END ------------------------------------------------------------------
 

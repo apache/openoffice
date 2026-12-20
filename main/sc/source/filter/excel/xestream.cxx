@@ -29,7 +29,8 @@
 
 #include <rtl/ustring.hxx>
 #include <rtl/ustrbuf.hxx>
-#include <rtl/random.h>
+#include <rtl/secure_random.h>
+#include <cstdlib>
 #include <sax/fshelper.hxx>
 #include <unotools/streamwrap.hxx>
 
@@ -581,13 +582,12 @@ void XclExpBiff8Encrypter::Init( const Sequence< NamedValue >& rEncryptionData )
     {
         maCodec.GetDocId( mpnDocId );
 
-        // generate the salt here
-        TimeValue aTime;
-        osl_getSystemTime( &aTime );
-        rtlRandomPool aRandomPool = rtl_random_createPool ();
-        rtl_random_addBytes( aRandomPool, &aTime, 8 );
-        rtl_random_getBytes( aRandomPool, mpnSalt, 16 );
-        rtl_random_destroyPool( aRandomPool );
+        // generate the salt here from the OS CSPRNG (fail-closed)
+        if ( rtl_secure_random_getBytes( mpnSalt, 16 ) != RTL_SECURE_RANDOM_ERROR_NONE )
+        {
+            OSL_ENSURE( false, "Failed to generate secure salt" );
+            std::abort();
+        }
 
         memset( mpnSaltDigest, 0, sizeof( mpnSaltDigest ) );
 

@@ -32,13 +32,12 @@
 #include <com/sun/star/packages/zip/ZipConstants.hpp>
 #include <com/sun/star/embed/StorageFormats.hpp>
 #include <vos/diagnose.hxx>
-#include <osl/time.h>
 #include <rtl/digest.h>
 #include <ContentInfo.hxx>
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <com/sun/star/io/XSeekable.hpp>
 #include <EncryptedDataHeader.hxx>
-#include <rtl/random.h>
+#include <rtl/secure_random.h>
 #include <rtl/instance.hxx>
 #include <memory>
 
@@ -295,7 +294,7 @@ static void ImplSetStoredData( ZipEntry & rEntry, uno::Reference< XInputStream> 
 	rEntry.nCrc = aCRC32.getValue();
 }
 
-bool ZipPackageFolder::saveChild( const ::rtl::OUString &rShortName, const ContentInfo &rInfo, ::rtl::OUString &rPath, std::vector < uno::Sequence < PropertyValue > > &rManList, ZipOutputStream & rZipOut, const uno::Sequence < sal_Int8 >& rEncryptionKey, rtlRandomPool &rRandomPool)
+bool ZipPackageFolder::saveChild( const ::rtl::OUString &rShortName, const ContentInfo &rInfo, ::rtl::OUString &rPath, std::vector < uno::Sequence < PropertyValue > > &rManList, ZipOutputStream & rZipOut, const uno::Sequence < sal_Int8 >& rEncryptionKey)
 {
     bool bSuccess = true;
 
@@ -331,7 +330,7 @@ bool ZipPackageFolder::saveChild( const ::rtl::OUString &rShortName, const Conte
         else
             aPropSet.realloc( 0 );
 
-        rInfo.pFolder->saveContents( sTempName, rManList, rZipOut, rEncryptionKey, rRandomPool);
+        rInfo.pFolder->saveContents( sTempName, rManList, rZipOut, rEncryptionKey );
     }
     else
     {
@@ -460,8 +459,15 @@ bool ZipPackageFolder::saveChild( const ::rtl::OUString &rShortName, const Conte
                 if ( bToBeEncrypted && !bTransportOwnEncrStreamAsRaw )
                 {
                     uno::Sequence < sal_Int8 > aSalt( 16 ), aVector( rInfo.pStream->GetBlockSize() );
-                    rtl_random_getBytes ( rRandomPool, aSalt.getArray(), 16 );
-                    rtl_random_getBytes ( rRandomPool, aVector.getArray(), aVector.getLength() );
+                    // Generate salt/IV from the OS CSPRNG (fail-closed). If the
+                    // secure source is unavailable, abort the save rather than
+                    // use predictable/weak salt or IV.
+                    if ( rtl_secure_random_getBytes ( aSalt.getArray(), 16 ) != RTL_SECURE_RANDOM_ERROR_NONE
+                      || rtl_secure_random_getBytes ( aVector.getArray(), aVector.getLength() ) != RTL_SECURE_RANDOM_ERROR_NONE )
+                    {
+                        bSuccess = false;
+                        return bSuccess;
+                    }
                     sal_Int32 nIterationCount = 1024;
 
                     if ( !rInfo.pStream->HasOwnKey() )
@@ -676,7 +682,7 @@ bool ZipPackageFolder::saveChild( const ::rtl::OUString &rShortName, const Conte
     return bSuccess;
 }
 
-void ZipPackageFolder::saveContents( ::rtl::OUString &rPath, std::vector < uno::Sequence < PropertyValue > > &rManList, ZipOutputStream & rZipOut, const uno::Sequence < sal_Int8 >& rEncryptionKey, rtlRandomPool &rRandomPool )
+void ZipPackageFolder::saveContents( ::rtl::OUString &rPath, std::vector < uno::Sequence < PropertyValue > > &rManList, ZipOutputStream & rZipOut, const uno::Sequence < sal_Int8 >& rEncryptionKey )
 {
 	bool bWritingFailed = false;
 
@@ -713,7 +719,7 @@ void ZipPackageFolder::saveContents( ::rtl::OUString &rPath, std::vector < uno::
         if ( aIter != maContents.end() && !(*aIter).second->bFolder )
         {
             bMimeTypeStreamStored = true;
-            bWritingFailed = !saveChild( (*aIter).first, *(*aIter).second, rPath, rManList, rZipOut, rEncryptionKey, rRandomPool );
+            bWritingFailed = !saveChild( (*aIter).first, *(*aIter).second, rPath, rManList, rZipOut, rEncryptionKey );
         }
     }
 
@@ -725,7 +731,7 @@ void ZipPackageFolder::saveContents( ::rtl::OUString &rPath, std::vector < uno::
 		const ContentInfo &rInfo = *(*aCI).second;
 
         if ( !bMimeTypeStreamStored || !rShortName.equals( aMimeTypeStreamName ) )
-            bWritingFailed = !saveChild( rShortName, rInfo, rPath, rManList, rZipOut, rEncryptionKey, rRandomPool );
+            bWritingFailed = !saveChild( rShortName, rInfo, rPath, rManList, rZipOut, rEncryptionKey );
 	}
 
 	if( bWritingFailed )

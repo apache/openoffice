@@ -23,8 +23,8 @@
 
 #include <precompiled_xmlsecurity.hxx>
 
-#include <osl/time.h>
-#include <rtl/random.h>
+#include <rtl/secure_random.h>
+#include <cstdlib>
 #include <rtl/ref.hxx>
 
 #include "ciphercontext.hxx"
@@ -205,12 +205,13 @@ uno::Sequence< ::sal_Int8 > SAL_CALL OCipherContext::finalizeCipherContextAndDis
 
         if ( nPaddingSize > 1 )
         {
-            TimeValue aTime;
-            osl_getSystemTime( &aTime );
-            rtlRandomPool aRandomPool = rtl_random_createPool();
-            rtl_random_addBytes( aRandomPool, &aTime, 8 );
-            rtl_random_getBytes( aRandomPool, m_aLastBlock.getArray() + nOldLastBlockLen, nPaddingSize - 1 );
-            rtl_random_destroyPool ( aRandomPool );
+            // W3C padding from the OS CSPRNG (fail-closed). If the secure source
+            // is unavailable, abort rather than use predictable padding.
+            if ( rtl_secure_random_getBytes ( m_aLastBlock.getArray() + nOldLastBlockLen, nPaddingSize - 1 ) != RTL_SECURE_RANDOM_ERROR_NONE )
+            {
+                OSL_ENSURE( false, "Failed to generate secure padding" );
+                std::abort();
+            }
         }
         m_aLastBlock[m_aLastBlock.getLength() - 1] = static_cast< sal_Int8 >( nPaddingSize );
     }

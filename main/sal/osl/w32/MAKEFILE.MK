@@ -63,6 +63,7 @@ SLOFILES=   $(SLO)$/conditn.obj  \
             $(SLO)$/module.obj   \
             $(SLO)$/process.obj  \
             $(SLO)$/security.obj \
+			$(SLO)$/secure_random.obj \
             $(SLO)$/profile.obj  \
             $(SLO)$/time.obj     \
             $(SLO)$/signal.obj   \
@@ -90,6 +91,7 @@ OBJFILES=   $(OBJ)$/conditn.obj  \
             $(OBJ)$/module.obj   \
             $(OBJ)$/process.obj  \
             $(OBJ)$/security.obj \
+			$(OBJ)$/secure_random.obj \
             $(OBJ)$/profile.obj  \
             $(OBJ)$/time.obj     \
             $(OBJ)$/signal.obj   \

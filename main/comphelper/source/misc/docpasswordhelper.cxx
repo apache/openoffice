@@ -28,9 +28,9 @@
 #include <com/sun/star/task/XInteractionHandler.hpp>
 #include "comphelper/mediadescriptor.hxx"
 
-#include <osl/time.h>
 #include <rtl/digest.h>
-#include <rtl/random.h>
+#include <rtl/secure_random.h>
+#include <stdexcept>
 
 using ::rtl::OUString;
 using ::com::sun::star::uno::Sequence;
@@ -272,12 +272,13 @@ Sequence< sal_Int8 > DocPasswordHelper::GetXLHashAsSequence(
 {
     uno::Sequence< sal_Int8 > aResult( nLength );
 
-    TimeValue aTime;
-    osl_getSystemTime( &aTime );
-    rtlRandomPool aRandomPool = rtl_random_createPool ();
-    rtl_random_addBytes ( aRandomPool, &aTime, 8 );
-    rtl_random_getBytes ( aRandomPool, aResult.getArray(), nLength );
-    rtl_random_destroyPool ( aRandomPool );
+    // Salt/derived material from the OS CSPRNG (fail-closed). If the secure
+    // source is unavailable, throw rather than use predictable time-seeded bytes.
+    if ( rtl_secure_random_getBytes( aResult.getArray(), nLength ) != RTL_SECURE_RANDOM_ERROR_NONE )
+    {
+        // fail-closed: signal failure instead of returning predictable bytes
+        throw ::std::runtime_error( "DocPasswordHelper: secure random source unavailable" );
+    }
 
     return aResult;
 }

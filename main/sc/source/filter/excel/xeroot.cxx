@@ -24,7 +24,8 @@
 // MARKER(update_precomp.py): autogen include statement, do not remove
 #include "precompiled_scfilt.hxx"
 
-#include <rtl/random.h>
+#include <rtl/secure_random.h>
+#include <cstdlib>
 #include <sfx2/docfile.hxx>
 #include <sfx2/request.hxx>
 #include <sfx2/frame.hxx>
@@ -255,15 +256,13 @@ uno::Sequence< beans::NamedValue > XclExpRoot::GenerateEncryptionData( const ::r
 
     if ( aPass.getLength() > 0 && aPass.getLength() < 16 )
     {
-        TimeValue aTime;
-        osl_getSystemTime( &aTime );
-        rtlRandomPool aRandomPool = rtl_random_createPool ();
-        rtl_random_addBytes ( aRandomPool, &aTime, 8 );
-
+        // Generate the document ID from the OS CSPRNG (fail-closed).
         sal_uInt8 pnDocId[16];
-        rtl_random_getBytes( aRandomPool, pnDocId, 16 );
-
-        rtl_random_destroyPool( aRandomPool );
+        if ( rtl_secure_random_getBytes( pnDocId, 16 ) != RTL_SECURE_RANDOM_ERROR_NONE )
+        {
+            OSL_ENSURE( false, "Failed to generate secure document ID" );
+            std::abort();
+        }
 
         sal_uInt16 pnPasswd[16];
         memset( pnPasswd, 0, sizeof( pnPasswd ) );

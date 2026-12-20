@@ -65,10 +65,8 @@
 #include <ContentInfo.hxx>
 #include <cppuhelper/typeprovider.hxx>
 #include <rtl/uri.hxx>
-#include <rtl/random.h>
 #include <rtl/logfile.hxx>
 #include <rtl/instance.hxx>
-#include <osl/time.h>
 #include <osl/file.hxx>
 #include "com/sun/star/io/XAsyncOutputMonitor.hpp"
 
@@ -1243,20 +1241,12 @@ uno::Reference< io::XInputStream > ZipPackage::writeTempFile()
             aManList.push_back( aPropSeq );
         }
 
-        // Get a random number generator and seed it with current timestamp
-        // This will be used to generate random salt and initialisation vectors
-        // for encrypted streams
-        TimeValue aTime;
-        osl_getSystemTime( &aTime );
-        rtlRandomPool aRandomPool = rtl_random_createPool ();
-        rtl_random_addBytes ( aRandomPool, &aTime, 8 );
+        // Salt and IVs for encrypted streams are generated from the OS CSPRNG
+        // (rtl_secure_random_getBytes) in ZipPackageFolder; no GEN pool needed here.
 
         // call saveContents ( it will recursively save sub-directories
         OUString aEmptyString;
-        m_pRootFolder->saveContents( aEmptyString, aManList, aZipOut, GetEncryptionKey(), aRandomPool );
-
-        // Clean up random pool memory
-        rtl_random_destroyPool ( aRandomPool );
+        m_pRootFolder->saveContents( aEmptyString, aManList, aZipOut, GetEncryptionKey() );
 
         if( m_nFormat == embed::StorageFormats::PACKAGE )
         {

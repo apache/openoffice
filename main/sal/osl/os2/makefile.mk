@@ -64,6 +64,7 @@ SLOFILES=   $(SLO)$/conditn.obj  \
             $(SLO)$/socket.obj   \
             $(SLO)$/thread.obj   \
             $(SLO)$/security.obj \
+			$(SLO)$/secure_random.obj \
             $(SLO)$/profile.obj  \
             $(SLO)$/tempfile.obj  \
 	    $(SLO)$/process_impl.obj\
@@ -91,6 +92,7 @@ OBJFILES=   $(OBJ)$/conditn.obj  \
             $(OBJ)$/socket.obj   \
             $(OBJ)$/thread.obj   \
             $(OBJ)$/security.obj \
+			$(OBJ)$/secure_random.obj \
             $(OBJ)$/profile.obj  \
             $(OBJ)$/tempfile.obj  \
 		$(OBJ)$/process_impl.obj\

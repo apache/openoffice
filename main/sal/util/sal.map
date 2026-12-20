@@ -47,6 +47,7 @@ UDK_3_0_0 {
         osl_createHostAddrByName;
         osl_createInetSocketAddr;
         osl_createMutex;
+        osl_secure_random_fill;
         osl_createPipe;
         osl_createSemaphore;
         osl_createSocket;
@@ -408,6 +409,7 @@ UDK_3_0_0 {
         rtl_random_destroyPool;
         rtl_random_addBytes;
         rtl_random_getBytes;
+        rtl_secure_random_getBytes;
 
         rtl_createUuid;
         rtl_createNamedUuid;

@@ -31,7 +31,8 @@
 #include <unotools/ucbstreamhelper.hxx>
 #include <tools/solar.h>
 #include <rtl/tencinfo.h>
-#include <rtl/random.h>
+#include <rtl/secure_random.h>
+#include <cstdlib>
 
 #include <sot/storage.hxx>
 #include <sfx2/docinf.hxx>
@@ -4951,16 +4952,13 @@ namespace
                 // as result there will be EncryptionData for both algorithms in the MediaDescriptor
                 ::msfilter::MSCodec_Std97 aCodec97;
 
-                // Generate random number with a seed of time as salt.
-                TimeValue aTime;
-                osl_getSystemTime( &aTime );
-                rtlRandomPool aRandomPool = rtl_random_createPool();
-                rtl_random_addBytes ( aRandomPool, &aTime, 8 );
-
+                // Generate the document ID from the OS CSPRNG (fail-closed).
                 sal_uInt8 pDocId[ 16 ];
-                rtl_random_getBytes( aRandomPool, pDocId, 16 );
-
-                rtl_random_destroyPool( aRandomPool );
+                if ( rtl_secure_random_getBytes( pDocId, 16 ) != RTL_SECURE_RANDOM_ERROR_NONE )
+                {
+                    OSL_ENSURE( false, "Failed to generate secure document ID" );
+                    std::abort();
+                }
 
                 sal_uInt16 pStd97Pass[16];
                 memset( pStd97Pass, 0, sizeof( pStd97Pass ) );
