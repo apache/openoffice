@@ -8,8 +8,8 @@ the supplied log, and UUID/consumer runtime exercises were not in this log, so
 those remain outstanding.
 
 Date: 2026-12-21
-Source: `build-prng.txt` (supplied FreeBSD buildlog; the user noted this was the
-previous build — see §1.4 for the provenance caveat).
+Source: `build-prng.txt` — the **current** run. No code changes have been made
+since it was compiled, so the log reflects the current tree.
 
 ---
 
@@ -44,12 +44,10 @@ previous build — see §1.4 for the provenance caveat).
 - Clean except the pre-existing unrelated untracked directory
   `audit/ms-odrawxml-d5.7/` (not modified/staged/committed).
 
-### 1.4 "Previous build" note
-- The user described the supplied log as the **previous** build. This log
-  demonstrably includes the current fixes and completed a full build, so it is
-  used here as build evidence. If a newer build/test run is expected after further
-  changes, re-run and append; this report does not assume the log reflects any
-  change made after it was captured.
+### 1.4 Build currency
+- The supplied log is the **current** run: no code changes have been made since
+  it was compiled, so it reflects the current tree (production code at
+  `46b60c2648`; the later report-only commits do not change production code).
 
 ### 1.5 Commits present (by content)
 Secure API + OSL backends, APP3 QA, and consumer migration are present at HEAD
@@ -226,10 +224,9 @@ full AOO runtime regression was performed here.
 
 A full FreeBSD 15.2 x86_64 build of the committed (fixed) code succeeds with no
 build errors, and APP1/APP2 pass. Limitations: APP3 (`rtl_SecureRandom`) was
-built but not executed in the supplied log; UUID and consumer runtime exercises
-are not in the log; no FreeBSD ABI/symbol dump or clean-from-scratch rebuild was
-captured; and the log was described by the user as the "previous" build (it does
-include the current fixes). No blocking defect was found.
+built but not executed in this (current) log; UUID and consumer runtime exercises
+are not in the log; and no FreeBSD ABI/symbol dump or clean-from-scratch rebuild
+was captured. No blocking defect was found.
 
 To reach full sign-off, run on FreeBSD: APP3 execution with the full APP3
 coverage (>256 B, partial-failure full clear, UNSUPPORTED clear, zero-length,
