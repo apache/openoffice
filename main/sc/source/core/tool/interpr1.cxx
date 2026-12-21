@@ -41,6 +41,7 @@
 #include <rtl/ustring.hxx>
 #include <rtl/ustrbuf.hxx>
 #include <osl/mutex.hxx>
+#include <com/sun/star/uno/RuntimeException.hpp>
 #include <rtl/logfile.hxx>
 #include <rtl/random.h>
 #include <unicode/uchar.h>
@@ -1849,8 +1850,9 @@ void ScInterpreter::ScRandom()
         if (SqSeeded == sal_False) {
             rtlRandomPool aPool = rtl_random_createPool();
             if (aPool == 0)
-                throw RuntimeException( OUSTR("cannot create random pool!?"), 0 );
-            rtl_random_getBytes(aPool, &ScCNG, sizeof(ScCNG));
+                throw com::sun::star::uno::RuntimeException(
+                ::rtl::OUString(RTL_CONSTASCII_USTRINGPARAM("cannot create random pool!?")),
+                ::com::sun::star::uno::Reference<::com::sun::star::uno::XInterface>());
             rtl_random_getBytes(aPool, &nScRandomQ,
                                 sizeof(nScRandomQ[0]) * SCRANDOMQ_SIZE);
             rtl_random_destroyPool(aPool);

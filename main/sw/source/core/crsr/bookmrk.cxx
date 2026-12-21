@@ -27,7 +27,7 @@
 
 #include <mutex>
 #include <osl/mutex.hxx>
-#include <rtl/exceptions.hxx>
+#include <com/sun/star/uno/RuntimeException.hpp>
 #include <bookmrk.hxx>
 #include <IDocumentMarkAccess.hxx>
 #include <IDocumentUndoRedo.hxx>
@@ -206,7 +206,9 @@ namespace sw { namespace mark
         if( nCount == SAL_MAX_INT32 )
         {
             if (aPool == 0)
-                throw RuntimeException( "cannot create random pool!?" );
+                throw uno::RuntimeException(
+                ::rtl::OUString(RTL_CONSTASCII_USTRINGPARAM("cannot create random pool!?")),
+                ::com::sun::star::uno::Reference<::com::sun::star::uno::XInterface>());
             sal_Int32 nRandom;
             rtl_random_getBytes(aPool, &nRandom, sizeof(nRandom));
             sUniquePostfix = ::rtl::OUStringBuffer(13).appendAscii("_").append(static_cast<sal_Int32>(abs(nRandom))).makeStringAndClear();

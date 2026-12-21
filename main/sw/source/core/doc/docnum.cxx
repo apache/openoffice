@@ -2437,7 +2437,9 @@ String SwDoc::GetUniqueNumRuleName( const String* pChkStr, sal_Bool bAutoNum ) c
             s_RandomPool = rtl_random_createPool();
         } );
         if ( s_RandomPool == 0 )
-            throw RuntimeException( "cannot create random pool!?" );
+            throw uno::RuntimeException(
+                    ::rtl::OUString(RTL_CONSTASCII_USTRINGPARAM("cannot create random pool!?")),
+                    ::com::sun::star::uno::Reference<::com::sun::star::uno::XInterface>());
         sal_Int64 n;
         rtl_random_getBytes( s_RandomPool, &n, sizeof(n) );
         aName = String::CreateFromInt64( (n < 0 ? -n : n) );
@@ -2849,7 +2851,9 @@ namespace listfunc
             s_RandomPool = rtl_random_createPool();
         } );
         if ( s_RandomPool == 0 )
-            throw RuntimeException( "cannot create random pool!?" );
+            throw uno::RuntimeException(
+                    ::rtl::OUString(RTL_CONSTASCII_USTRINGPARAM("cannot create random pool!?")),
+                    ::com::sun::star::uno::Reference<::com::sun::star::uno::XInterface>());
         sal_Int64 n;
         rtl_random_getBytes( s_RandomPool, &n, sizeof(n) );
         aNewListId += String::CreateFromInt64( (n < 0 ? -n : n) );

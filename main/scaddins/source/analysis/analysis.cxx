@@ -834,9 +834,9 @@ double SAL_CALL AnalysisAddIn::getRandbetween( double fMin, double fMax )
 
     std::call_once( oPoolOnce, [ ] { aPool = rtl_random_createPool(); } );
     if ( aPool == 0 )
-        throw RuntimeException( OUSTR("cannot create random pool!?"), 0 );
-
-    // Seeding for the PRNG: should be pretty good.
+        throw uno::RuntimeException(
+            ::rtl::OUString(RTL_CONSTASCII_USTRINGPARAM("cannot create random pool!?")),
+            ::com::sun::star::uno::Reference<::com::sun::star::uno::XInterface>());
     if (SqSeeded == sal_False) {
         rtl_random_getBytes(aPool, &nScRandomSeed, SCRANDOMQ_SIZE * sizeof(nScRandomSeed[0]));
         SqSeeded = sal_True;

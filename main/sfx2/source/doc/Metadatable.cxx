@@ -410,7 +410,9 @@ template< typename T >
         s_Pool = rtl_random_createPool();
     } );
     if ( s_Pool == 0 )
-        throw RuntimeException( "cannot create random pool!?" );
+        throw uno::RuntimeException(
+            ::rtl::OUString(RTL_CONSTASCII_USTRINGPARAM("cannot create random pool!?")),
+            ::com::sun::star::uno::Reference<::com::sun::star::uno::XInterface>());
     const ::rtl::OUString prefix( ::rtl::OUString::createFromAscii(s_prefix) );
     typename ::std::unordered_map< ::rtl::OUString, T, ::rtl::OUStringHash >
         ::const_iterator iter;
