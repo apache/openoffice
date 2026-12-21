@@ -25,6 +25,9 @@
 #include "precompiled_sw.hxx"
 
 
+#include <mutex>
+#include <osl/mutex.hxx>
+#include <rtl/exceptions.hxx>
 #include <bookmrk.hxx>
 #include <IDocumentMarkAccess.hxx>
 #include <IDocumentUndoRedo.hxx>
@@ -183,12 +186,27 @@ namespace sw { namespace mark
 
     ::rtl::OUString MarkBase::GenerateNewName(const ::rtl::OUString& rPrefix)
     {
-        static rtlRandomPool aPool = rtl_random_createPool();
+        // Commit 4: the static pool handle and the shared lazy-init state
+        // (sUniquePostfix/nCount) are protected by a static mutex. The old code
+        // guarded the one-time suffix generation only with `nCount ==
+        // SAL_MAX_INT32`, which races: two threads could both regenerate the
+        // postfix and race on nCount. The mutex serializes the lazy init and the
+        // counter/postfix update, and protects the pool handle/lifetime. It is
+        // held only for this small critical section (not around unrelated work).
+        static osl::Mutex aMutex;
+        static std::once_flag oPoolOnce;
+        static rtlRandomPool aPool = 0;
         static ::rtl::OUString sUniquePostfix;
         static sal_Int32 nCount = SAL_MAX_INT32;
+
+        std::call_once( oPoolOnce, [ ] { aPool = rtl_random_createPool(); } );
+
         ::rtl::OUStringBuffer aResult(rPrefix);
-        if(nCount == SAL_MAX_INT32)
+        osl::MutexGuard aGuard( aMutex );
+        if( nCount == SAL_MAX_INT32 )
         {
+            if (aPool == 0)
+                throw RuntimeException( "cannot create random pool!?" );
             sal_Int32 nRandom;
             rtl_random_getBytes(aPool, &nRandom, sizeof(nRandom));
             sUniquePostfix = ::rtl::OUStringBuffer(13).appendAscii("_").append(static_cast<sal_Int32>(abs(nRandom))).makeStringAndClear();

@@ -24,6 +24,7 @@
 // MARKER(update_precomp.py): autogen include statement, do not remove
 #include "precompiled_sw.hxx"
 
+#include <mutex>
 #include <hintids.hxx>
 #include <rtl/random.h>
 #include <tools/resid.hxx>
@@ -2426,7 +2427,17 @@ String SwDoc::GetUniqueNumRuleName( const String* pChkStr, sal_Bool bAutoNum ) c
 	if( bAutoNum )
 	{
         // --> OD #o12311627#
-        static rtlRandomPool s_RandomPool( rtl_random_createPool() );
+        // Commit 4: create the static pool exactly once under std::call_once so
+        // concurrent first use cannot publish competing handles. The lock is held
+        // only during one-time creation, not across rtl_random_getBytes (the pool
+        // serializes its own state internally).
+        static std::once_flag oPoolOnce;
+        static rtlRandomPool s_RandomPool = 0;
+        std::call_once( oPoolOnce, [ ] {
+            s_RandomPool = rtl_random_createPool();
+        } );
+        if ( s_RandomPool == 0 )
+            throw RuntimeException( "cannot create random pool!?" );
         sal_Int64 n;
         rtl_random_getBytes( s_RandomPool, &n, sizeof(n) );
         aName = String::CreateFromInt64( (n < 0 ? -n : n) );
@@ -2828,7 +2839,17 @@ namespace listfunc
         String aNewListId = String::CreateFromAscii( "list" );
         // <--
         // --> OD #o12311627#
-        static rtlRandomPool s_RandomPool( rtl_random_createPool() );
+        // Commit 4: create the static pool exactly once under std::call_once so
+        // concurrent first use cannot publish competing handles. The lock is held
+        // only during one-time creation, not across rtl_random_getBytes (the pool
+        // serializes its own state internally).
+        static std::once_flag oPoolOnce;
+        static rtlRandomPool s_RandomPool = 0;
+        std::call_once( oPoolOnce, [ ] {
+            s_RandomPool = rtl_random_createPool();
+        } );
+        if ( s_RandomPool == 0 )
+            throw RuntimeException( "cannot create random pool!?" );
         sal_Int64 n;
         rtl_random_getBytes( s_RandomPool, &n, sizeof(n) );
         aNewListId += String::CreateFromInt64( (n < 0 ? -n : n) );

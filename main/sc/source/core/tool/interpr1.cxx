@@ -40,6 +40,7 @@
 #include <unotools/transliterationwrapper.hxx>
 #include <rtl/ustring.hxx>
 #include <rtl/ustrbuf.hxx>
+#include <osl/mutex.hxx>
 #include <rtl/logfile.hxx>
 #include <rtl/random.h>
 #include <unicode/uchar.h>
@@ -1832,19 +1833,31 @@ void ScInterpreter::ScRandom()
 {
     RTL_LOGFILE_CONTEXT_AUTHOR( aLogger, "sc", "pfg", "ScInterpreter::ScRandom" );
 
+    // Commit 4: ScRandom feeds a single shared KISS stream. The stream state
+    // (nScRandomQ/nScCarry in b32MWC, and the function-local ScCNG/ScXS/SqSeeded)
+    // is shared mutable state, so a static mutex serializes the stream and guards
+    // the one-time lazy seeding. This also protects the (ephemeral) pool handle.
+    // Serialization is required: it is one shared PRNG stream.
+    static osl::Mutex aMutex;
     static sal_Bool SqSeeded = sal_False;
     static sal_uInt32 ScCNG, ScXS = 362436069;
 
-    // Seeding for the PRNG
-    if (SqSeeded == sal_False) {
-        rtlRandomPool aPool = rtl_random_createPool();
-        rtl_random_getBytes(aPool, &ScCNG, sizeof(ScCNG));
-        rtl_random_getBytes(aPool, &nScRandomQ,
-                            sizeof(nScRandomQ[0]) * SCRANDOMQ_SIZE);
-        rtl_random_destroyPool(aPool);
-        SqSeeded = sal_True;
+    {
+        osl::MutexGuard aGuard( aMutex );
+
+        // Seeding for the PRNG
+        if (SqSeeded == sal_False) {
+            rtlRandomPool aPool = rtl_random_createPool();
+            if (aPool == 0)
+                throw RuntimeException( OUSTR("cannot create random pool!?"), 0 );
+            rtl_random_getBytes(aPool, &ScCNG, sizeof(ScCNG));
+            rtl_random_getBytes(aPool, &nScRandomQ,
+                                sizeof(nScRandomQ[0]) * SCRANDOMQ_SIZE);
+            rtl_random_destroyPool(aPool);
+            SqSeeded = sal_True;
         }
-    PushDouble(static_cast<double>(KISS) / SAL_MAX_UINT32);
+        PushDouble(static_cast<double>(KISS) / SAL_MAX_UINT32);
+    }
 }
 
 void ScInterpreter::ScTrue()

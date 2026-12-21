@@ -28,6 +28,7 @@
 #include "dp_misc.h"
 #include "dp_version.hxx"
 #include "dp_interact.h"
+#include <mutex>
 #include "rtl/uri.hxx"
 #include "rtl/digest.h"
 #include "rtl/random.h"
@@ -433,9 +434,19 @@ oslProcess raiseProcess(
 OUString generateRandomPipeId()
 {
     // compute some good pipe id:
-    static rtlRandomPool s_hPool = rtl_random_createPool();
-    if (s_hPool == 0)
-        throw RuntimeException( OUSTR("cannot create random pool!?"), 0 );
+    // Commit 4: the static pool handle is created exactly once under a
+    // function-local std::call_once, so concurrent first use cannot publish
+    // competing handles and readers never observe an invalid handle. The lock is
+    // held only during (one-time) creation; it is NOT held across
+    // rtl_random_getBytes, because the pool serializes its own state internally.
+    static std::once_flag oPoolOnce;
+    static rtlRandomPool s_hPool = 0;
+    std::call_once( oPoolOnce, [ ] {
+        rtlRandomPool pPool = rtl_random_createPool();
+        if ( pPool == 0 )
+            throw RuntimeException( OUSTR("cannot create random pool!?"), 0 );
+        s_hPool = pPool;
+    } );
     sal_uInt8 bytes[ 32 ];
     if (rtl_random_getBytes(
             s_hPool, bytes, ARLEN(bytes) ) != rtl_Random_E_None) {

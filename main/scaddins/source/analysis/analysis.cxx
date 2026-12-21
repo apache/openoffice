@@ -25,6 +25,8 @@
 
 #include <cppuhelper/factory.hxx>
 #include <osl/diagnose.h>
+#include <osl/mutex.hxx>
+#include <mutex>
 #include <rtl/ustrbuf.hxx>
 #include <rtl/math.hxx>
 #include <rtl/random.h>
@@ -809,9 +811,17 @@ double SAL_CALL AnalysisAddIn::getSqrtpi( double fNum )
 
 double SAL_CALL AnalysisAddIn::getRandbetween( double fMin, double fMax )
 {
+    // Commit 4: getRandbetween uses a single shared KISS stream (nScRandomSeed)
+    // and a one-time lazy seed (SqSeeded). The seed state and the stream are
+    // shared mutable state, so a static mutex serializes the PRNG stream and
+    // guards the one-time seeding; this also protects the pool handle/lifetime.
+    // (Serialization of this stream is required: it is a single shared stream.)
+    static osl::Mutex aMutex;
     static sal_uInt32 nScRandomSeed[SCRANDOMQ_SIZE];
     static sal_Bool SqSeeded = sal_False;
-    static rtlRandomPool aPool = rtl_random_createPool();
+    static rtlRandomPool aPool = 0;
+    static std::once_flag oPoolOnce;
+
     sal_uInt64 nScRandomt, nScRandoma = 698769069LL;
     double fScRandomW;
 
@@ -820,10 +830,16 @@ double SAL_CALL AnalysisAddIn::getRandbetween( double fMin, double fMax )
 	if( fMin > fMax )
 		THROW_IAE;
 
+    osl::MutexGuard aGuard( aMutex );
+
+    std::call_once( oPoolOnce, [ ] { aPool = rtl_random_createPool(); } );
+    if ( aPool == 0 )
+        throw RuntimeException( OUSTR("cannot create random pool!?"), 0 );
+
     // Seeding for the PRNG: should be pretty good.
     if (SqSeeded == sal_False) {
-	rtl_random_getBytes(aPool, &nScRandomSeed, SCRANDOMQ_SIZE * sizeof(nScRandomSeed[0]));
-	SqSeeded = sal_True;
+        rtl_random_getBytes(aPool, &nScRandomSeed, SCRANDOMQ_SIZE * sizeof(nScRandomSeed[0]));
+        SqSeeded = sal_True;
     }
 
     // Use George Marsaglia's 1998 KISS PRNG algorithm.

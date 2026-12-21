@@ -23,6 +23,7 @@
 
 #include "precompiled_sfx2.hxx"
 
+#include <mutex>
 #include <sfx2/Metadatable.hxx>
 #include <sfx2/XmlIdRegistry.hxx>
 
@@ -399,7 +400,17 @@ template< typename T >
 /*static*/ ::rtl::OUString create_id(const
     ::std::unordered_map< ::rtl::OUString, T, ::rtl::OUStringHash > & i_rXmlIdMap)
 {
-    static rtlRandomPool s_Pool( rtl_random_createPool() );
+    // Commit 4: create the static pool exactly once under std::call_once so
+    // concurrent first use cannot publish competing handles. The lock is held
+    // only during one-time creation, not across rtl_random_getBytes (the pool
+    // serializes its own state internally).
+    static std::once_flag oPoolOnce;
+    static rtlRandomPool s_Pool = 0;
+    std::call_once( oPoolOnce, [ ] {
+        s_Pool = rtl_random_createPool();
+    } );
+    if ( s_Pool == 0 )
+        throw RuntimeException( "cannot create random pool!?" );
     const ::rtl::OUString prefix( ::rtl::OUString::createFromAscii(s_prefix) );
     typename ::std::unordered_map< ::rtl::OUString, T, ::rtl::OUStringHash >
         ::const_iterator iter;
