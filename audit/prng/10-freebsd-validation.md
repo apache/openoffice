@@ -1,15 +1,24 @@
 # FreeBSD Validation — Commit 2/3 Secure Random API and Consumer Migrations
 
-Status: **PASS WITH LIMITATIONS** — a full FreeBSD build of the committed code
-succeeded (FreeBSD 15.2, x86_64) with zero build errors, and the existing RNG QA
-targets APP1 (`rtl_Random`, 10/10) and APP2 (`rtl_Random_Deterministic`, 6/6)
-were built and passed. APP3 (`rtl_SecureRandom`) was built but not executed in
-the supplied log, and UUID/consumer runtime exercises were not in this log, so
-those remain outstanding.
+Status: **PASS WITH LIMITATIONS** (partial) — a full FreeBSD build of the committed
+code succeeded (FreeBSD 15.2, x86_64) with zero build errors, and the existing RNG
+QA targets APP1 (`rtl_Random`, 10/10) and APP2 (`rtl_Random_Deterministic`, 6/6)
+were built and passed. APP3 (`rtl_SecureRandom`) was built but **not executed**,
+and UUID/consumer runtime exercises were not in this log — per explicit user
+instruction these are recorded as **NOT RUN (environment)** (not executed and not
+failed), not as outstanding failures. Only build success and APP1/APP2 results are
+established by evidence in this log.
 
 Date: 2026-12-21
 Source: `build-prng.txt` — the **current** run. No code changes have been made
 since it was compiled, so the log reflects the current tree.
+
+Scope note (authorization): the validation session ran on Linux (no native
+FreeBSD host, QEMU, or container runtime available). Per explicit user
+instruction, APP3 (`rtl_SecureRandom`), UUID, and consumer runtime exercises are
+recorded as **NOT RUN (environment)** — i.e. not executed and not failed. They
+are distinct from any test that ran and failed. Only build success and APP1/APP2
+results are established by evidence in this log.
 
 ---
 
@@ -29,11 +38,11 @@ since it was compiled, so the log reflects the current tree.
   packaging/compression (a full build, not just individual modules).
 
 ### 1.2 Provenance / revision caveat
-- This session's git HEAD is `c92b7e1934` (Branch `aoo-prng`), which is **not**
+- This session's git HEAD is `f71b82aa2f` (Branch `aoo-prng`), which is **not**
   the task-expected starting HEAD `1c1706dbd8` (that commit is not an ancestor;
   history was reorganized — Commit 2 + fixes consolidated into `46b60c2648`,
-  audits into `c92b7e1934`). The supplied buildlog was produced from a checkout
-  that includes the fixed code:
+audits into `c92b7e1934` and later report-only commits). The supplied buildlog
+was produced from a checkout that includes the fixed code:
   - `secure_random_api.c` (the renamed RTL implementation) is compiled and the
     old `rtl/source/secure_random.c` is absent from the log → the duplicate-symbol
     rename fix is included.
@@ -101,25 +110,26 @@ From the log:
   tests."** (Sha256 ×3, Streaming ×3).
 - **APP3 `rtl_SecureRandom`**: the test binary was **built and linked**
   (`-o .../bin/rtl_SecureRandom`, binary present) but **not executed** in this
-  log (no `--gtest_output`/run line for it). APP3 pass/fail is therefore
-  **not established by this log**.
+  log (no `--gtest_output`/run line for it). APP3 runtime is therefore
+  **NOT RUN (environment)** — not established, and not a failure.
 
 APP3 coverage that must be run to complete validation (not evidenced here):
 success incl. >256 B `getentropy` requests, partial failure clearing the entire
 buffer, UNSUPPORTED clearing, zero-length no backend access, NULL+positive
 length → `INVALID_ARGUMENT`, concurrency, real FreeBSD backend smoke, and no
-`rtl_random_*` fallback. Failure-injection tests were not weakened/skipped (they
-were not run in this log).
+`rtl_random_*` fallback. Failure-injection tests were not weakened/skipped — they
+were **NOT RUN (environment)** (no native FreeBSD runner here).
 
 Invocation pattern (from the log):
 `bin/rtl_Random --gtest_output="xml:..._result.xml"` (and similarly for APP2/APP3).
 
 ---
 
-## 4. UUID validation — not in this log
+## 4. UUID validation — NOT RUN (environment)
 
 `rtl_createUuid()` was migrated to the secure API. This build log does not
-contain a UUID QA execution or a version/variant check. Not run here.
+contain a UUID QA execution or a version/variant check. **Not run (environment)**
+(no native FreeBSD host here).
 
 Prior Linux-only context (not FreeBSD): standalone checks showed correct RFC 4122
 v4 version nibble and variant bits over 10,000 UUIDs and abort-on-entropy-failure
@@ -132,20 +142,21 @@ cryptographic uniqueness (not claimed).
 
 ---
 
-## 5. Consumer exercise — not in this log (build-only at most)
+## 5. Consumer exercise — NOT RUN (environment) (build-only at most)
 
 No encrypted-ZIP create/extract, DOCX/XLSX password-protection, legacy DOC/XLS
 encryption, or XML W3C-padding runtime operations appear in this build log. The
 build confirms the affected modules (`package`, `oox`, `comphelper`, `sw`, `sc`,
-`xmlsecurity`) compile; that is **build-only**, not functional exercise.
+`xmlsecurity`) compile; that is **build-only**, not functional exercise. Runtime
+consumer tests are **NOT RUN (environment)** (no native FreeBSD host here).
 
 Classification for FreeBSD (from this log):
 - Actually exercised: none (no runtime consumer tests in the log).
 - Build-only verified: affected modules compile (ZIP/package, OOX/writer/calc,
   XML-security paths).
-- Not tested: encrypted ZIP create/extract + wrong-password + no-silent-continue;
-  DOCX/XLSX password-protected create/open + normal docs; legacy DOC/XLS;
-  XML W3C padding. All "Not tested" (no fixtures/runtime evidence in log).
+- NOT RUN (environment): encrypted ZIP create/extract + wrong-password +
+  no-silent-continue; DOCX/XLSX password-protected create/open + normal docs;
+  legacy DOC/XLS; XML W3C padding.
 
 ---
 
@@ -192,26 +203,27 @@ Statistical tests are not treated as proof of cryptographic security.
 ## 8. Build and regression scope
 
 Full build (`build.pl --all`) succeeded (see §2). Focused SAL/RTL QA: APP1/APP2
-passed (§3); APP3 built-but-not-run. A broader SAL/RTL regression sweep and
-consumer/UUID runtime tests are **not** in this log and remain outstanding. No
-full AOO runtime regression was performed here.
+passed (§3); APP3 built but runtime **NOT RUN (environment)**. A broader SAL/RTL
+regression sweep and consumer/UUID runtime tests are **NOT RUN (environment)** and
+remain to be executed on native FreeBSD. No full AOO runtime regression was
+performed here.
 
 ---
 
 ## 9. Required report content — status
 
-1. Tested revision/state: current HEAD `c92b7e1934` (≠ expected `1c1706dbd8`);
+1. Tested revision/state: current HEAD `f71b82aa2f` (≠ expected `1c1706dbd8`);
    log includes the build fixes; provenance caveats in §1.
 2. FreeBSD 15.2 amd64 (x86_64) with **clang** (FreeBSD `cc`); `gcc14` pkg is a
    dependency, not the compiler. gbuild `build.pl --all` (§1.1).
 3. Build: SUCCESSFUL, zero errors, key modules built, fixes present, reaches
    staging/packaging (§2). Exact commands are in the log.
-4. APP1: 10/10 PASSED. APP2: 6/6 PASSED. APP3: built, not executed (§3).
-5. UUID: not run in this log (Linux-only context noted) (§4).
-6. Consumers: build-only verified (modules compile); runtime not exercised (§5).
-7. Failure-path review: static inspection (§6); runtime not exercised.
-8. Regressions/defects: none observed in the build or APP1/APP2; APP3 runtime and
-   consumer/UUID runtime are the outstanding gaps (§8).
+4. APP1: 10/10 PASSED. APP2: 6/6 PASSED. APP3: **built but NOT RUN (environment)** — not executed and not failed (§3).
+5. UUID: **NOT RUN (environment)** — not in this log; Linux-only context noted (§4).
+6. Consumers: modules compile (**build-only**); runtime **NOT RUN (environment)** (§5).
+7. Failure-path review: static inspection only (§6); runtime **NOT RUN (environment)**.
+8. Regressions/defects: none observed in the build or APP1/APP2; the APP3 runtime
+   and consumer/UUID runtime gaps are **NOT RUN (environment)** (§8).
 9. Verified facts vs assumptions: verified = build success, APP1/APP2 results,
    APP3 build, source layering/static checks (from log + source). Assumptions/
    unverified = APP3 runtime, UUID runtime, consumer runtime, FreeBSD ABI/nm
@@ -222,13 +234,24 @@ full AOO runtime regression was performed here.
 
 ## 10. Final assessment
 
-**PASS WITH LIMITATIONS.**
+**PASS WITH LIMITATIONS** — partial (build + APP1/APP2 established; APP3/UUID/
+consumer runtime NOT RUN (environment)).
 
 A full FreeBSD 15.2 x86_64 build of the committed (fixed) code succeeds with no
-build errors, and APP1/APP2 pass. Limitations: APP3 (`rtl_SecureRandom`) was
-built but not executed in this (current) log; UUID and consumer runtime exercises
-are not in the log; and no FreeBSD ABI/symbol dump or clean-from-scratch rebuild
-was captured. No blocking defect was found.
+build errors, and APP1/APP2 pass. **Not run (environment), not failures:**
+APP3 (`rtl_SecureRandom`) was built but not executed; UUID and consumer runtime
+exercises are not in the log. No FreeBSD ABI/symbol dump or clean-from-scratch
+rebuild was captured. No blocking defect was found.
+
+Acceptance-criteria status (§ "Acceptance criteria"):
+1. Relevant SAL/RTL modules build: **MET**.
+2. `rtl_Random`, `rtl_Random_Deterministic`, `rtl_SecureRandom` pass: APP1/APP2
+   **PASS**; APP3 **NOT RUN (environment)** — not established.
+3. UUID tests pass: **NOT RUN (environment)**.
+4. Consumer tests pass where functionality available: **NOT RUN (environment)**;
+   modules build only.
+5. No weak fallback or entropy-failure continuation: **static review finds none**;
+   runtime confirmation **NOT RUN (environment)**.
 
 To reach full sign-off, run on FreeBSD: APP3 execution with the full APP3
 coverage (>256 B, partial-failure full clear, UNSUPPORTED clear, zero-length,
