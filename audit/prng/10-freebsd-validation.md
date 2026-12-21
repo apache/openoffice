@@ -19,9 +19,11 @@ since it was compiled, so the log reflects the current tree.
 - OS: **FreeBSD 15.2**, x86_64 — configure target `x86_64-unknown-freebsd15.2`
   appears in the log (`checking host system type... x86_64-unknown-freebsd15.2`).
 - Build: FreeBSD ports `apache-openoffice-devel-5.1.1794261407_1,4` via
-  `build.pl --all` (gbuild), `CC="cc" CXX="c++"` (FreeBSD `cc`, i.e. Clang),
-  `gcc14` present as a dependency package. Debug/build type: `unxfbsdx.pro`
-  (release-style, `-DNDEBUG -DOPTIMIZE`, `-DSHAREDLIB`).
+  `build.pl --all` (gbuild), `CC="cc" CXX="c++"` where FreeBSD `cc` is **clang**
+  (compiler: clang on FreeBSD 15.2; the exact clang version is not captured in
+  the buildlog). `gcc14` is present only as a dependency package, not the
+  compiler. Debug/build type: `unxfbsdx.pro` (release-style,
+  `-DNDEBUG -DOPTIMIZE`, `-DSHAREDLIB`).
 - Machine parallelism: log shows a multiprocessing build with a small process
   count; build reached "Multiprocessing build is finished" → Staging →
   packaging/compression (a full build, not just individual modules).
@@ -200,8 +202,8 @@ full AOO runtime regression was performed here.
 
 1. Tested revision/state: current HEAD `c92b7e1934` (≠ expected `1c1706dbd8`);
    log includes the build fixes; provenance caveats in §1.
-2. FreeBSD 15.2 x86_64; `cc`/Clang (gcc14 pkg); gbuild `build.pl --all`
-   (§1.1).
+2. FreeBSD 15.2 amd64 (x86_64) with **clang** (FreeBSD `cc`); `gcc14` pkg is a
+   dependency, not the compiler. gbuild `build.pl --all` (§1.1).
 3. Build: SUCCESSFUL, zero errors, key modules built, fixes present, reaches
    staging/packaging (§2). Exact commands are in the log.
 4. APP1: 10/10 PASSED. APP2: 6/6 PASSED. APP3: built, not executed (§3).
