@@ -35,6 +35,8 @@
 #include <cstdio>
 #include <cstring>
 #include <string>
+#include <thread>
+#include <vector>
 
 // Private test hook (declared in the private header next to random.c). Included
 // by relative path so it resolves without needing sal/rtl/source on the include
@@ -173,6 +175,51 @@ TEST(Streaming, SeedZeroProducesNonDegenerateOutput)
     for (size_t i = 0; i < sizeof(buf); ++i) if (buf[i]) { nonzero = true; break; }
     EXPECT_TRUE(nonzero);
     rtl_random_destroyPool(p);
+}
+
+/* Concurrent access to the general-purpose pool: each thread owns its own
+ * pool (different-pool access) and all threads share one pool (same-pool
+ * access). Each pool is internally mutex-protected, so concurrent callers
+ * must neither crash nor observe corrupted state. */
+TEST(Streaming, ConcurrencySameAndDifferentPool)
+{
+    const int nThreads = 8;
+    const int nIter    = 1000;
+
+    /* Different pools: every thread drives its own pool. */
+    std::vector<std::thread> threads;
+    threads.reserve(nThreads);
+    for (int t = 0; t < nThreads; ++t)
+    {
+        threads.emplace_back([&](){
+            rtlRandomPool p = rtl_random_createPool();
+            ASSERT_NE(nullptr, p);
+            for (int i = 0; i < nIter; ++i)
+            {
+                unsigned char b[32];
+                ASSERT_EQ(rtl_Random_E_None, rtl_random_getBytes(p, b, sizeof(b)));
+            }
+            rtl_random_destroyPool(p);
+        });
+    }
+    for (auto& t : threads) t.join();
+
+    /* Same pool: all threads share a single pool (mutex serializes access). */
+    rtlRandomPool shared = rtl_random_createPool();
+    ASSERT_NE(nullptr, shared);
+    threads.clear();
+    for (int t = 0; t < nThreads; ++t)
+    {
+        threads.emplace_back([&](){
+            for (int i = 0; i < nIter; ++i)
+            {
+                unsigned char b[32];
+                ASSERT_EQ(rtl_Random_E_None, rtl_random_getBytes(shared, b, sizeof(b)));
+            }
+        });
+    }
+    for (auto& t : threads) t.join();
+    rtl_random_destroyPool(shared);
 }
 
 int main(int argc, char **argv)

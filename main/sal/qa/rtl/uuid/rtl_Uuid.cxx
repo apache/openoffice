@@ -117,6 +117,36 @@ TEST_F(createUuid, createUuid_001)
     ASSERT_TRUE(bRes == sal_True) << "createUuid: every uuid must be different.";
 }
 
+/* UUIDv4 structure (Commit 3 migration: rtl_createUuid uses the secure API):
+ *   version nibble  = high 4 bits of byte 6  -> 0x4
+ *   variant bits    = top 2 bits of byte 8   -> 10xx (RFC 4122 variant 1)
+ */
+#define TEST_UUID_V4 20
+TEST_F(createUuid, createUuid_003)
+{
+    sal_uInt8 aNode[TEST_UUID_V4][16];
+    sal_Int32 i;
+    sal_Bool bRes = sal_True;
+    for( i = 0 ; i < TEST_UUID_V4 ; i ++ )
+    {
+        rtl_createUuid( aNode[i], 0, sal_False );
+    }
+    for( i = 0 ; i < TEST_UUID_V4 ; i ++ )
+    {
+        if ( (aNode[i][6] >> 4) != 4 )
+        {
+            bRes = sal_False;
+            break;
+        }
+        if ( (aNode[i][8] & 0xC0) != 0x80 )
+        {
+            bRes = sal_False;
+            break;
+        }
+    }
+    ASSERT_TRUE(bRes == sal_True) << "createUuid: every uuid must be UUIDv4 with RFC 4122 variant bits.";
+}
+
 /*
 TEST_F(createUuid, createUuid_002)
 {
