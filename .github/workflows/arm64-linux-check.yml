@@ -23,7 +23,6 @@ on:
       - 'main/configure.ac'
       - 'main/set_soenv.in'
       - '.github/workflows/arm64-linux-check.yml'
-      - 'docs/adr/0001-arm64-build-strategy.md'
   workflow_dispatch:
 
 permissions:
