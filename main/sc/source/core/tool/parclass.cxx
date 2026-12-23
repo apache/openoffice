@@ -151,6 +151,7 @@ const ScParameterClassification::RawData ScParameterClassification::pRawData[] =
     { ocNPV,             {{ Value, Reference                                     }, 1 }},
     { ocNeg,             {{ Array                                                }, 0 }},
     { ocNegSub,          {{ Array                                                }, 0 }},
+    { ocNetWorkdaysIntl, {{ Value, Value, Value, Reference                       }, 0 }},
     { ocNot,             {{ Array                                                }, 0 }},
     { ocNotEqual,        {{ Array, Array                                         }, 0 }},
     { ocOffset,          {{ Reference, Value, Value, Value, Value                }, 0 }},
@@ -197,6 +198,7 @@ const ScParameterClassification::RawData ScParameterClassification::pRawData[] =
     { ocVarP,            {{ Reference                                            }, 1 }},
     { ocVarPA,           {{ Reference                                            }, 1 }},
     { ocVLookup,         {{ Value, Reference, Value, Value                       }, 0 }},
+    { ocWorkDayIntl,     {{ Value, Value, Value, Reference                       }, 0 }},
     { ocXor,             {{ Reference                                            }, 1 }},
     { ocZTest,           {{ Reference, Value, Value                              }, 0 }},
     // Excel doubts:

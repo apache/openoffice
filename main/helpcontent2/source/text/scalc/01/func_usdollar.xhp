@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--***********************************************************
+ *
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ *
+ ***********************************************************-->
+
+<helpdocument version="1.0">
+<meta>
+<topic id="textscalc01func_usdollarxml" indexer="include" status="PUBLISH">
+<title id="tit" xml-lang="en-US">USDOLLAR</title>
+<filename>/text/scalc/01/func_usdollar.xhp</filename>
+</topic>
+</meta>
+<body>
+<bookmark xml-lang="en-US" branch="index" id="bm_id3160401">
+<bookmark_value>USDOLLAR function</bookmark_value>
+</bookmark>
+<bookmark xml-lang="en-US" branch="hid/SC_HID_FUNC_USDOLLAR" id="bm_id3160402" localize="false"/>
+<paragraph role="heading" id="hd_id3160403" xml-lang="en-US" level="2" l10n="U"><variable id="usdollar"><link href="text/scalc/01/func_usdollar.xhp">USDOLLAR</link>
+</variable></paragraph>
+<paragraph role="paragraph" id="par_id3160404" xml-lang="en-US" l10n="U"><ahelp hid="HID_FUNC_USDOLLAR">Converts a number to text in US dollar format. Negative amounts are shown in parentheses.</ahelp></paragraph>
+<paragraph role="heading" id="hd_id3160405" xml-lang="en-US" level="3" l10n="U">Syntax</paragraph>
+<paragraph role="code" id="par_id3160406" xml-lang="en-US" l10n="U">USDOLLAR(Value [; Decimals])</paragraph>
+<paragraph role="paragraph" id="par_id3160407" xml-lang="en-US" l10n="U"><emph>Value</emph> is the number to convert to text.</paragraph>
+<paragraph role="paragraph" id="par_id3160408" xml-lang="en-US" l10n="U"><emph>Decimals</emph> is the number of decimal places. A negative number rounds to the left of the decimal point. The default is 2.</paragraph>
+<paragraph role="paragraph" id="par_id3160409" xml-lang="en-US" l10n="U">The text always has a dollar sign, commas between thousands and a decimal point, regardless of the locale. Use DOLLAR for the currency format of the locale.</paragraph>
+<paragraph role="heading" id="hd_id3160410" xml-lang="en-US" level="3" l10n="U">Example</paragraph>
+<paragraph role="paragraph" id="par_id3160411" xml-lang="en-US" l10n="U"><item type="input">=USDOLLAR(1234.567)</item> returns $1,234.57.</paragraph>
+<paragraph role="paragraph" id="par_id3160412" xml-lang="en-US" l10n="U"><item type="input">=USDOLLAR(1234.567;-2)</item> returns $1,200.</paragraph>
+<paragraph role="paragraph" id="par_id3160413" xml-lang="en-US" l10n="U"><item type="input">=USDOLLAR(-1234.567;4)</item> returns ($1,234.5670).</paragraph>
+</body>
+</helpdocument>

@@ -309,6 +309,11 @@ enum OpCodeEnum
 		ocReplaceB          = SC_OPCODE_REPLACEB,
 		ocDateDif           = SC_OPCODE_DATEDIF,
 		ocIsoWeekNum        = SC_OPCODE_ISOWEEKNUM,
+		ocNetWorkdaysIntl   = SC_OPCODE_NETWORKDAYS_INTL,
+		ocWorkDayIntl       = SC_OPCODE_WORKDAY_INTL,
+		ocEcmaCeil          = SC_OPCODE_ECMA_CEIL,
+		ocIsoCeil           = SC_OPCODE_ISO_CEIL,
+		ocUsdollar          = SC_OPCODE_USDOLLAR,
 	// Matrix functions
 		ocMatValue			= SC_OPCODE_MAT_VALUE,
 		ocMatDet			= SC_OPCODE_MAT_DET,

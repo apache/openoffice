@@ -39,6 +39,7 @@
 #include <unotools/collatorwrapper.hxx>
 #include <unotools/transliterationwrapper.hxx>
 #include <rtl/ustring.hxx>
+#include <rtl/ustrbuf.hxx>
 #include <rtl/logfile.hxx>
 #include <rtl/random.h>
 #include <unicode/uchar.h>
@@ -62,6 +63,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <algorithm>
 #include <vector>
 #include <memory>
 #include "cellkeytranslator.hxx"
@@ -7884,6 +7886,36 @@ void ScInterpreter::ScCurrency()
     }
 }
 
+void ScInterpreter::ScUsdollar()
+{
+    RTL_LOGFILE_CONTEXT_AUTHOR( aLogger, "sc", "er", "ScInterpreter::ScUsdollar" );
+    const sal_uInt8 nParamCount = GetByte();
+    if ( !MustHaveParamCount( nParamCount, 1, 2 ) )
+        return;
+    double fDec = 2.0;
+    if ( nParamCount == 2 )
+    {
+        fDec = GetDouble();
+        fDec = fDec < 0.0 ? ::rtl::math::approxCeil( fDec ) : ::rtl::math::approxFloor( fDec );
+        if ( !( fDec >= -15.0 && fDec <= 15.0 ) )
+        {
+            PushIllegalArgument();
+            return;
+        }
+    }
+    const int nDec = static_cast< int >( fDec );
+    const double fVal = ::rtl::math::round( GetDouble(), nDec );
+    static const sal_Int32 aGroups[] = { 3, 0 };
+    ::rtl::OUStringBuffer aBuf;
+    if ( fVal < 0.0 )
+        aBuf.append( sal_Unicode( '(' ) );
+    aBuf.append( sal_Unicode( '$' ) );
+    aBuf.append( ::rtl::math::doubleToUString( fabs( fVal ), rtl_math_StringFormat_F,
+                ::std::max( nDec, 0 ), '.', aGroups, ',' ) );
+    if ( fVal < 0.0 )
+        aBuf.append( sal_Unicode( ')' ) );
+    PushString( String( aBuf.makeStringAndClear() ) );
+}
 
 void ScInterpreter::ScReplace()
 {
