@@ -324,6 +324,20 @@ endef
 endif # SYSTEM_GRAPHITE
 
 
+ifeq ($(GUIBASE),unx)
+
+$(eval $(call gb_Helper_register_static_libraries,PLAINLIBS, \
+	ooharfbuzz \
+))
+define gb_LinkTarget__use_harfbuzz
+$(call gb_LinkTarget_add_linked_static_libs,$(1),\
+	ooharfbuzz \
+)
+endef
+
+endif # GUIBASE unx
+
+
 ifeq ($(SYSTEM_ICU),YES)
 
 define gb_LinkTarget__use_icudata
@@ -340,13 +354,6 @@ $(call gb_LinkTarget_set_include,$(1),\
 )
 $(call gb_LinkTarget_add_libs,$(1),-licui18n)
 endef
-define gb_LinkTarget__use_icule
-$(call gb_LinkTarget_set_include,$(1),\
-	$$(INCLUDE) \
-	$(ICU_CFLAGS) \
-)
-$(call gb_LinkTarget_add_libs,$(1),-licule)
-endef
 define gb_LinkTarget__use_icuuc
 $(call gb_LinkTarget_set_include,$(1),\
 	$$(INCLUDE) \
@@ -361,11 +368,13 @@ define gb_LinkTarget__use_icudata
 ifeq ($(OS)$(COM),WNTMSC)
 $(call gb_LinkTarget_add_libs,$(1),icudata.lib)
 else ifeq ($(OS)$(COM),WNTGCC)
-$(call gb_LinkTarget_add_libs,$(1),-licudt40)
+$(call gb_LinkTarget_add_libs,$(1),-licudt74)
 else ifeq ($(OS),OS2)
 $(call gb_LinkTarget_add_libs,$(1),-licudt)
-else
+else ifeq ($(OS),MACOSX)
 $(call gb_LinkTarget_add_libs,$(1),-licudata)
+else
+$(call gb_LinkTarget_add_libs,$(1),-licudataaoo)
 endif
 endef
 
@@ -373,31 +382,26 @@ define gb_LinkTarget__use_icui18n
 ifeq ($(OS)$(COM),WNTMSC)
 $(call gb_LinkTarget_add_libs,$(1),icuin.lib)
 else ifeq ($(OS)$(COM),WNTGCC)
-$(call gb_LinkTarget_add_libs,$(1),-licuin40)
+$(call gb_LinkTarget_add_libs,$(1),-licuin74)
 else ifeq ($(OS),OS2)
 $(call gb_LinkTarget_add_libs,$(1),-licuin)
-else
+else ifeq ($(OS),MACOSX)
 $(call gb_LinkTarget_add_libs,$(1),-licui18n)
+else
+$(call gb_LinkTarget_add_libs,$(1),-licui18naoo)
 endif
 endef
 
-define gb_LinkTarget__use_icule
-ifeq ($(OS)$(COM),WNTMSC)
-$(call gb_LinkTarget_add_libs,$(1),icule.lib)
-else ifeq ($(OS)$(COM),WNTGCC)
-$(call gb_LinkTarget_add_libs,$(1),-licule40)
-else
-$(call gb_LinkTarget_add_libs,$(1),-licule)
-endif
-endef
 
 define gb_LinkTarget__use_icuuc
 ifeq ($(OS)$(COM),WNTMSC)
 $(call gb_LinkTarget_add_libs,$(1),icuuc.lib)
 else ifeq ($(OS)$(COM),WNTGCC)
-$(call gb_LinkTarget_add_libs,$(1),-licuuc40)
-else
+$(call gb_LinkTarget_add_libs,$(1),-licuuc74)
+else ifneq ($(filter MACOSX OS2,$(OS)),)
 $(call gb_LinkTarget_add_libs,$(1),-licuuc)
+else
+$(call gb_LinkTarget_add_libs,$(1),-licuucaoo)
 endif
 endef
 

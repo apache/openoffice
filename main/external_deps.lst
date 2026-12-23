@@ -128,9 +128,9 @@ if (GUI!=UNX || SYSTEM_ZLIB!=YES)
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
 
 if ( true )
-    MD5 = e3738abd0d3ce1870dc1fd1f22bba5b1
-    name = icu4c-4_2_1-src.tgz
-    URL1 = https://sourceforge.net/projects/icu/files/ICU4C/4.2.1/$(name)
+    MD5 = 94c0b370f43123ea92b146ebea9c709d
+    name = icu4c-74_2-src.tgz
+    URL1 = https://github.com/unicode-org/icu/releases/download/release-74-2/$(name)
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
 
 if (SOLAR_JAVA==TRUE && ENABLE_REPORTBUILDER==YES)
@@ -211,6 +211,12 @@ if (SYSTEM_EXPAT != YES)
     MD5 = 0e4b4a4fc77940a8d46194d57780f840
     name = expat-2.8.1.tar.bz2
     URL1 = https://github.com/libexpat/libexpat/releases/download/R_2_8_1/$(name)
+    URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
+
+if (GUIBASE == unx)
+    MD5 = d1db673e83e8b7e31f87e743b5eaa3eb
+    name = harfbuzz-15.2.0.tar.xz
+    URL1 = https://github.com/harfbuzz/harfbuzz/releases/download/15.2.0/$(name)
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
 
 if (SYSTEM_CURL != YES && GUI != WNT)

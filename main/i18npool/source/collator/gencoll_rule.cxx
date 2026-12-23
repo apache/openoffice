@@ -30,8 +30,8 @@
 #include <sal/main.h>
 #include <sal/types.h>
 #include <rtl/ustrbuf.hxx>
-
 #include "warnings_guard_unicode_tblcoll.h"
+#include "unicode/ucol.h"
 
 U_CAPI void U_EXPORT2 uprv_free(void *mem);
 
@@ -56,7 +56,8 @@ void data_write(char* file, char* name, sal_uInt8 *data, sal_Int32 len)
     fprintf(fp, "\nextern \"C\" {\n");
 
 	// generate main dict. data array
-	fprintf(fp, "\nstatic const sal_uInt8 %s[] = {", name);
+	// ICU 74 refuses a table that is not aligned to 4 bytes
+	fprintf(fp, "\nalignas(4) static const sal_uInt8 %s[] = {", name);
 
 	sal_Int32 count = 0;
     for (sal_Int32 i = 0; i < len; i++) {
@@ -107,30 +108,38 @@ SAL_IMPLEMENT_MAIN_WITH_ARGS(argc, argv)
 	fclose(fp);
 
     UErrorCode status = U_ZERO_ERROR;
-    //UParseError parseError;
-    //UCollator *coll = ucol_openRules(Obuf.getStr(), Obuf.getLength(), UCOL_OFF,
-    //        UCOL_DEFAULT_STRENGTH, &parseError, &status);
-
-    RuleBasedCollator *coll = new RuleBasedCollator(reinterpret_cast<const UChar *>(Obuf.getStr()), status);	// UChar != sal_Unicode in MinGW
+    UParseError parseError;
+    UCollator *coll = ucol_openRules(reinterpret_cast<const UChar *>(Obuf.getStr()), -1, UCOL_DEFAULT,	// UChar != sal_Unicode in MinGW
+            UCOL_DEFAULT_STRENGTH, &parseError, &status);
 
     if (U_SUCCESS(status)) {
 
         int32_t len = 0;
-        uint8_t *data = coll->cloneRuleData(len, status);
-
-        if (U_SUCCESS(status) && data != NULL)
-            data_write(argv[2], argv[3], data, len);
-        else {
+        status = U_ZERO_ERROR;
+        len = ucol_cloneBinary(coll, NULL, 0, &status);
+        if (len > 0 && status == U_BUFFER_OVERFLOW_ERROR) {
+            uint8_t* data = (uint8_t*)malloc(len);
+            if (data != NULL) {
+                status = U_ZERO_ERROR;
+                len = ucol_cloneBinary(coll, data, len, &status);
+                if (U_SUCCESS(status))
+                    data_write(argv[2], argv[3], data, len);
+                else {
+                    printf("Could not get rule data from collator\n");
+                }
+                free(data);
+            } else {
+                printf("Out of memory getting rule data from collator\n");
+            }
+        } else {
             printf("Could not get rule data from collator\n");
         }
-
-	if (data) uprv_free(data);
     } else {
-        printf("\nRule parsering error\n");
+        printf("\nRule parsing failed, error %d at line %d offset %d\n", status, parseError.line, parseError.offset);
     }
 
     if (coll)
-        delete coll;
+        ucol_close(coll); //delete coll;
 
     return U_SUCCESS(status) ? 0 : 1;
 }	// End of main

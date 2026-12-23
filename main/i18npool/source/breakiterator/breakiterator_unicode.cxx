@@ -25,12 +25,13 @@
 #include "precompiled_i18npool.hxx"
 #include <breakiterator_unicode.hxx>
 #include <localedata.hxx>
-#include <unicode/uchar.h>
-#include <unicode/locid.h>
-#include <unicode/rbbi.h>
+#include <unicode/ubrk.h>
+#include <unicode/uloc.h>
 #include <unicode/udata.h>
+#include <unicode/uchar.h>
 #include <rtl/strbuf.hxx>
 #include <rtl/ustring.hxx>
+#include <rtl/ustrbuf.hxx>
 
 U_CDECL_BEGIN
 extern const char OpenOffice_dat[];
@@ -66,30 +67,54 @@ BreakIterator_Unicode::BreakIterator_Unicode() :
 
 BreakIterator_Unicode::~BreakIterator_Unicode()
 {
-        if (icuBI && icuBI->aBreakIterator) {
-            delete icuBI->aBreakIterator;
-            icuBI->aBreakIterator=NULL;
-        }
-        if (character.aBreakIterator) delete character.aBreakIterator;
-        if (word.aBreakIterator) delete word.aBreakIterator;
-        if (sentence.aBreakIterator) delete sentence.aBreakIterator;
-        if (line.aBreakIterator) delete line.aBreakIterator;
+        character.close();
+        word.close();
+        sentence.close();
+        line.close();
 }
 
-/*
-	Wrapper class to provide public access to the RuleBasedBreakIterator's
-	setbreakType method.
-*/
-class OOoRuleBasedBreakIterator : public RuleBasedBreakIterator {
-	public:
-		inline void publicSetBreakType(int32_t type) {
-			setBreakType(type);
-		};
-		OOoRuleBasedBreakIterator(UDataMemory* image,
-				UErrorCode &status) :
-			RuleBasedBreakIterator(image, status) { };
+// On success *ppRules must stay open as long as the iterator: ICU may have mapped
+// the rules from a file instead of OpenOffice_dat.
+static UBreakIterator* open_udata_BreakIterator( const sal_Char* pName, UDataMemory** ppRules, UErrorCode* pStatus )
+{
+    *ppRules = NULL;
+    UDataMemory* pData = udata_open( "OpenOffice", "brk", pName, pStatus );
+    UBreakIterator* pBreakIterator = NULL;
+    if ( U_SUCCESS( *pStatus ) ) {
+        UDataInfo info;
+        info.size = sizeof(info);
+        udata_getInfo( pData, &info );
+        if (  !(
+                info.isBigEndian == U_IS_BIG_ENDIAN &&
+                info.charsetFamily == U_CHARSET_FAMILY &&
+                info.dataFormat[0] == 0x42 &&  // dataFormat="Brk "
+                info.dataFormat[1] == 0x72 &&
+                info.dataFormat[2] == 0x6b &&
+                info.dataFormat[3] == 0x20
+               )
+        ) {
+            *pStatus = U_INVALID_FORMAT_ERROR;
+        } else {
+            // ICU has no public call for the real length; the rules' own header holds it.
+            pBreakIterator = ubrk_openBinaryRules( (const uint8_t*) udata_getMemory( pData ), 1000000000, NULL, 0, pStatus );
+            if ( U_FAILURE( *pStatus ) )
+                pBreakIterator = NULL;
+        }
+    }
+    if ( pBreakIterator )
+        *ppRules = pData;
+    else
+        udata_close( pData );
+    return pBreakIterator;
+}
 
-};
+// ICU 74 moves an offset inside a surrogate pair back to the pair's start, so preceding() skips a break there
+static sal_Int32 lastLineBreak( UBreakIterator* pBreakIterator, const OUString& rText, sal_Int32 nPos )
+{
+    if ( nPos > 0 && nPos < rText.getLength() && U16_IS_TRAIL( rText[nPos] ) && U16_IS_LEAD( rText[nPos - 1] ) )
+        nPos--;
+    return ubrk_isBoundary( pBreakIterator, nPos ) ? nPos : ubrk_preceding( pBreakIterator, nPos );
+}
 
 // loading ICU breakiterator on demand.
 void SAL_CALL BreakIterator_Unicode::loadICUBreakIterator(const com::sun::star::lang::Locale& rLocale,
@@ -113,10 +138,7 @@ void SAL_CALL BreakIterator_Unicode::loadICUBreakIterator(const com::sun::star::
     if (!icuBI->aBreakIterator || rWordType != aWordType ||
             rLocale.Language != aLocale.Language || rLocale.Country != aLocale.Country ||
             rLocale.Variant != aLocale.Variant) {
-        if (icuBI->aBreakIterator) {
-            delete icuBI->aBreakIterator;
-            icuBI->aBreakIterator=NULL;
-        }
+        icuBI->close();
         if (rule) {
             uno::Sequence< OUString > breakRules = LocaleData().getBreakIteratorRules(rLocale);
 
@@ -124,58 +146,62 @@ void SAL_CALL BreakIterator_Unicode::loadICUBreakIterator(const com::sun::star::
             udata_setAppData("OpenOffice", OpenOffice_dat, &status);
             if ( !U_SUCCESS(status) ) throw ERROR;
 
-            OOoRuleBasedBreakIterator *rbi = NULL;
+            UBreakIterator *rbi = NULL;
+            UDataMemory *pRules = NULL;
 
             if (breakRules.getLength() > breakType && breakRules[breakType].getLength() > 0) {
-                rbi = new OOoRuleBasedBreakIterator(udata_open("OpenOffice", "brk",
-                    OUStringToOString(breakRules[breakType], RTL_TEXTENCODING_ASCII_US).getStr(), &status), status);
+                rbi = open_udata_BreakIterator(
+                    OUStringToOString(breakRules[breakType], RTL_TEXTENCODING_ASCII_US).getStr(), &pRules, &status);
             } else {
                 status = U_ZERO_ERROR;
                 OStringBuffer aUDName(64);
                 aUDName.append(rule);
                 aUDName.append('_');
                 aUDName.append( OUStringToOString(rLocale.Language, RTL_TEXTENCODING_ASCII_US));
-                UDataMemory* pUData = udata_open("OpenOffice", "brk", aUDName.getStr(), &status);
-                if( U_SUCCESS(status) )
-                    rbi = new OOoRuleBasedBreakIterator( pUData, status);
-                if (!U_SUCCESS(status) ) {
+                rbi = open_udata_BreakIterator( aUDName.getStr(), &pRules, &status);
+                if (!rbi) {
                     status = U_ZERO_ERROR;
-                    pUData = udata_open("OpenOffice", "brk", rule, &status);
-                    if( U_SUCCESS(status) )
-                        rbi = new OOoRuleBasedBreakIterator( pUData, status);
-                    if (!U_SUCCESS(status) ) icuBI->aBreakIterator=NULL;
+                    rbi = open_udata_BreakIterator( rule, &pRules, &status);
                 }
             }
             if (rbi) {
-                switch (rBreakType) {
-                    case LOAD_CHARACTER_BREAKITERATOR: rbi->publicSetBreakType(UBRK_CHARACTER); break;
-                    case LOAD_WORD_BREAKITERATOR: rbi->publicSetBreakType(UBRK_WORD); break;
-                    case LOAD_SENTENCE_BREAKITERATOR: rbi->publicSetBreakType(UBRK_SENTENCE); break;
-                    case LOAD_LINE_BREAKITERATOR: rbi->publicSetBreakType(UBRK_LINE); break;
-                }
                 icuBI->aBreakIterator = rbi;
+                icuBI->aRules = pRules;
             }
         }
 
         if (!icuBI->aBreakIterator) {
-            icu::Locale icuLocale(
-                    OUStringToOString(rLocale.Language, RTL_TEXTENCODING_ASCII_US).getStr(),
-                    OUStringToOString(rLocale.Country, RTL_TEXTENCODING_ASCII_US).getStr(),
-                    OUStringToOString(rLocale.Variant, RTL_TEXTENCODING_ASCII_US).getStr());
+            ::rtl::OUStringBuffer locale;
+            if (!rLocale.Language.isEmpty()) {
+                locale.append(rLocale.Language);
+                locale.appendAscii("_");
+                if (!rLocale.Country.isEmpty()) {
+                    locale.append(rLocale.Country);
+                }
+                if (!rLocale.Variant.isEmpty()) {
+                    locale.appendAscii("_");
+                    locale.append(rLocale.Variant);
+                }
+            }
+            char icuLocale[ULOC_FULLNAME_CAPACITY];
+            status = U_ZERO_ERROR;
+            uloc_getName(OUStringToOString(locale.makeStringAndClear(), RTL_TEXTENCODING_ASCII_US).getStr(), icuLocale, sizeof(icuLocale), &status);
+            if (U_FAILURE(status) || status == U_STRING_NOT_TERMINATED_WARNING)
+                icuLocale[0] = 0;   // root
 
             status = U_ZERO_ERROR;
             switch (rBreakType) {
                 case LOAD_CHARACTER_BREAKITERATOR:
-                    icuBI->aBreakIterator =  icu::BreakIterator::createCharacterInstance(icuLocale, status);
+                    icuBI->aBreakIterator = ubrk_open(UBRK_CHARACTER, icuLocale, NULL, 0, &status);
                     break;
                 case LOAD_WORD_BREAKITERATOR:
-                    icuBI->aBreakIterator =  icu::BreakIterator::createWordInstance(icuLocale, status);
+                    icuBI->aBreakIterator = ubrk_open(UBRK_WORD, icuLocale, NULL, 0, &status);
                     break;
                 case LOAD_SENTENCE_BREAKITERATOR:
-                    icuBI->aBreakIterator = icu::BreakIterator::createSentenceInstance(icuLocale, status);
+                    icuBI->aBreakIterator = ubrk_open(UBRK_SENTENCE, icuLocale, NULL, 0, &status);
                     break;
                 case LOAD_LINE_BREAKITERATOR:
-                    icuBI->aBreakIterator = icu::BreakIterator::createLineInstance(icuLocale, status);
+                    icuBI->aBreakIterator = ubrk_open(UBRK_LINE, icuLocale, NULL, 0, &status);
                     break;
             }
             if ( !U_SUCCESS(status) ) {
@@ -193,9 +219,11 @@ void SAL_CALL BreakIterator_Unicode::loadICUBreakIterator(const com::sun::star::
         }
     }
 
-    if (newBreak || icuBI->aICUText.compare(UnicodeString(reinterpret_cast<const UChar *>(rText.getStr()), rText.getLength()))) {	// UChar != sal_Unicode in MinGW
-        icuBI->aICUText=UnicodeString(reinterpret_cast<const UChar *>(rText.getStr()), rText.getLength());
-        icuBI->aBreakIterator->setText(icuBI->aICUText);
+    if (newBreak || icuBI->aICUText.compareTo(rText)) {	// UChar != sal_Unicode in MinGW
+        icuBI->aICUText = rText;
+        status = U_ZERO_ERROR;
+        ubrk_setText(icuBI->aBreakIterator, (const UChar*)icuBI->aICUText.getStr(), icuBI->aICUText.getLength(), &status);
+        if ( !U_SUCCESS(status) ) throw ERROR;
     }
 }
 
@@ -207,8 +235,8 @@ sal_Int32 SAL_CALL BreakIterator_Unicode::nextCharacters( const OUString& Text,
         if (nCharacterIteratorMode == CharacterIteratorMode::SKIPCELL ) { // for CELL mode
             loadICUBreakIterator(rLocale, LOAD_CHARACTER_BREAKITERATOR, 0, "char", Text);
             for (nDone = 0; nDone < nCount; nDone++) {
-                nStartPos = character.aBreakIterator->following(nStartPos);
-                if (nStartPos == BreakIterator::DONE)
+                nStartPos = ubrk_following(character.aBreakIterator, nStartPos);
+                if (nStartPos == UBRK_DONE)
                     return Text.getLength();
             }
         } else { // for CHARACTER mode
@@ -225,8 +253,8 @@ sal_Int32 SAL_CALL BreakIterator_Unicode::previousCharacters( const OUString& Te
         if (nCharacterIteratorMode == CharacterIteratorMode::SKIPCELL ) { // for CELL mode
             loadICUBreakIterator(rLocale, LOAD_CHARACTER_BREAKITERATOR, 0, "char", Text);
             for (nDone = 0; nDone < nCount; nDone++) {
-                nStartPos = character.aBreakIterator->preceding(nStartPos);
-                if (nStartPos == BreakIterator::DONE)
+                nStartPos = ubrk_preceding(character.aBreakIterator, nStartPos);
+                if (nStartPos == UBRK_DONE)
                     return 0;
             }
         } else { // for BS to delete one char and CHARACTER mode.
@@ -242,17 +270,17 @@ Boundary SAL_CALL BreakIterator_Unicode::nextWord( const OUString& Text, sal_Int
 {
         loadICUBreakIterator(rLocale, LOAD_WORD_BREAKITERATOR, rWordType, NULL, Text);
 
-        result.startPos = word.aBreakIterator->following(nStartPos);
-        if( result.startPos >= Text.getLength() || result.startPos == BreakIterator::DONE )
+        result.startPos = ubrk_following(word.aBreakIterator, nStartPos);
+        if( result.startPos >= Text.getLength() || result.startPos == UBRK_DONE )
             result.endPos = result.startPos;
         else {
             if ( (rWordType == WordType::ANYWORD_IGNOREWHITESPACES ||
                     rWordType == WordType::DICTIONARY_WORD ) &&
                         u_isWhitespace(Text.iterateCodePoints(&result.startPos, 0)) )
-                result.startPos = word.aBreakIterator->following(result.startPos);
+                result.startPos = ubrk_following(word.aBreakIterator, result.startPos);
 
-            result.endPos = word.aBreakIterator->following(result.startPos);
-            if(result.endPos == BreakIterator::DONE)
+            result.endPos = ubrk_following(word.aBreakIterator, result.startPos);
+            if(result.endPos == UBRK_DONE)
                 result.endPos = result.startPos;
         }
         return result;
@@ -264,17 +292,17 @@ Boundary SAL_CALL BreakIterator_Unicode::previousWord(const OUString& Text, sal_
 {
         loadICUBreakIterator(rLocale, LOAD_WORD_BREAKITERATOR, rWordType, NULL, Text);
 
-        result.startPos = word.aBreakIterator->preceding(nStartPos);
-        if( result.startPos < 0 || result.startPos == BreakIterator::DONE)
+        result.startPos = ubrk_preceding(word.aBreakIterator, nStartPos);
+        if( result.startPos < 0 || result.startPos == UBRK_DONE)
             result.endPos = result.startPos;
         else {
             if ( (rWordType == WordType::ANYWORD_IGNOREWHITESPACES ||
                     rWordType == WordType::DICTIONARY_WORD) &&
                         u_isWhitespace(Text.iterateCodePoints(&result.startPos, 0)) )
-                result.startPos = word.aBreakIterator->preceding(result.startPos);
+                result.startPos = ubrk_preceding(word.aBreakIterator, result.startPos);
 
-            result.endPos = word.aBreakIterator->following(result.startPos);
-            if(result.endPos == BreakIterator::DONE)
+            result.endPos = ubrk_following(word.aBreakIterator, result.startPos);
+            if(result.endPos == UBRK_DONE)
                 result.endPos = result.startPos;
         }
         return result;
@@ -287,27 +315,27 @@ Boundary SAL_CALL BreakIterator_Unicode::getWordBoundary( const OUString& Text, 
         loadICUBreakIterator(rLocale, LOAD_WORD_BREAKITERATOR, rWordType, NULL, Text);
         sal_Int32 len = Text.getLength();
 
-        if(word.aBreakIterator->isBoundary(nPos)) {
+        if(ubrk_isBoundary(word.aBreakIterator, nPos)) {
             result.startPos = result.endPos = nPos;
             if((bDirection || nPos == 0) && nPos < len) //forward
-                result.endPos = word.aBreakIterator->following(nPos);
+                result.endPos = ubrk_following(word.aBreakIterator, nPos);
             else
-                result.startPos = word.aBreakIterator->preceding(nPos);
+                result.startPos = ubrk_preceding(word.aBreakIterator, nPos);
         } else {
             if(nPos <= 0) {
                 result.startPos = 0;
-                result.endPos = len ? word.aBreakIterator->following((sal_Int32)0) : 0;
+                result.endPos = len ? ubrk_following(word.aBreakIterator, (sal_Int32)0) : 0;
             } else if(nPos >= len) {
-                result.startPos = word.aBreakIterator->preceding(len);
+                result.startPos = ubrk_preceding(word.aBreakIterator, len);
                 result.endPos = len;
             } else {
-                result.startPos = word.aBreakIterator->preceding(nPos);
-                result.endPos = word.aBreakIterator->following(nPos);
+                result.startPos = ubrk_preceding(word.aBreakIterator, nPos);
+                result.endPos = ubrk_following(word.aBreakIterator, nPos);
             }
         }
-        if (result.startPos == BreakIterator::DONE)
+        if (result.startPos == UBRK_DONE)
             result.startPos = result.endPos;
-        else if (result.endPos == BreakIterator::DONE)
+        else if (result.endPos == UBRK_DONE)
             result.endPos = result.startPos;
 
         return result;
@@ -322,8 +350,8 @@ sal_Int32 SAL_CALL BreakIterator_Unicode::beginOfSentence( const OUString& Text,
         sal_Int32 len = Text.getLength();
         if (len > 0 && nStartPos == len)
             Text.iterateCodePoints(&nStartPos, -1); // issue #i27703# treat end position as part of last sentence
-        if (!sentence.aBreakIterator->isBoundary(nStartPos))
-            nStartPos = sentence.aBreakIterator->preceding(nStartPos);
+        if (!ubrk_isBoundary(sentence.aBreakIterator, nStartPos))
+            nStartPos = ubrk_preceding(sentence.aBreakIterator, nStartPos);
 
         // skip preceding space.
         sal_uInt32 ch = Text.iterateCodePoints(&nStartPos, 1);
@@ -341,7 +369,7 @@ sal_Int32 SAL_CALL BreakIterator_Unicode::endOfSentence( const OUString& Text, s
         sal_Int32 len = Text.getLength();
         if (len > 0 && nStartPos == len)
             Text.iterateCodePoints(&nStartPos, -1); // issue #i27703# treat end position as part of last sentence
-        nStartPos = sentence.aBreakIterator->following(nStartPos);
+        nStartPos = ubrk_following(sentence.aBreakIterator, nStartPos);
 
         sal_Int32 nPos=nStartPos;
         while (nPos > 0 && u_isWhitespace(Text.iterateCodePoints(&nPos, -1))) nStartPos=nPos;
@@ -367,7 +395,8 @@ LineBreakResults SAL_CALL BreakIterator_Unicode::getLineBreak(
 
         sal_Bool GlueSpace=sal_True;
         while (GlueSpace) {
-            if (line.aBreakIterator->preceding(nStartPos + 1) == nStartPos) { //Line boundary break
+            sal_Int32 nBreak = lastLineBreak(line.aBreakIterator, Text, nStartPos);
+            if (nBreak == nStartPos) { //Line boundary break
                 lbr.breakIndex = nStartPos;
                 lbr.breakType = BreakType::WORDBOUNDARY;
             } else if (hOptions.rHyphenator.is()) { //Hyphenation break
@@ -385,11 +414,11 @@ LineBreakResults SAL_CALL BreakIterator_Unicode::getLineBreak(
                         lbr.breakIndex = wBoundary.startPos; //aHyphenatedWord->getHyphenationPos();
                     lbr.breakType = BreakType::HYPHENATION;
                 } else {
-                    lbr.breakIndex = line.aBreakIterator->preceding(nStartPos);
+                    lbr.breakIndex = nBreak;
                     lbr.breakType = BreakType::WORDBOUNDARY;
                 }
             } else { //word boundary break
-                lbr.breakIndex = line.aBreakIterator->preceding(nStartPos);
+                lbr.breakIndex = nBreak;
                 lbr.breakType = BreakType::WORDBOUNDARY;
             }
 

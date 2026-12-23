@@ -1,0 +1,24 @@
+--- misc/icu/source/config/mh-linux
++++ misc/build/icu/source/config/mh-linux
+@@ -22,6 +22,9 @@
+ LD_RPATH= -Wl,-zorigin,-rpath,'$$'ORIGIN 
+ LD_RPATH_PRE = -Wl,-rpath,
+ 
++## Find the other ICU libraries and the C++ runtime next to this one
++RPATHLDFLAGS=${LD_RPATH_PRE}'$$ORIGIN:$$ORIGIN/../ure-link/lib'
++
+ ## These are the library specific LDFLAGS
+ LDFLAGSICUDT=-nodefaultlibs -nostdlib
+ 
+--- misc/icu/source/config/mh-bsd-gcc
++++ misc/build/icu/source/config/mh-bsd-gcc
+@@ -22,6 +22,9 @@
+ LD_RPATH=	
+ LD_RPATH_PRE=	-Wl,-rpath,
+ 
++## Find the other ICU libraries and the C++ runtime next to this one
++RPATHLDFLAGS=${LD_RPATH_PRE}'$$ORIGIN:$$ORIGIN/../ure-link/lib'
++
+ ## Compiler switch to embed a library name
+ LD_SONAME = -Wl,-soname -Wl,$(notdir $(MIDDLE_SO_TARGET))
+ 
