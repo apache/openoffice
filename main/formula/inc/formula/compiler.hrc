@@ -413,10 +413,15 @@
 #define SC_OPCODE_F_DIST_LEFT       417
 #define SC_OPCODE_F_INV_LEFT        418
 #define SC_OPCODE_ERROR_TYPE_ODF    419
+#define SC_OPCODE_NETWORKDAYS_INTL  420
+#define SC_OPCODE_WORKDAY_INTL      421
+#define SC_OPCODE_ECMA_CEIL         422
+#define SC_OPCODE_ISO_CEIL          423
+#define SC_OPCODE_USDOLLAR          424
 
-#define SC_OPCODE_STOP_2_PAR        420
+#define SC_OPCODE_STOP_2_PAR        425
 
-#define SC_OPCODE_LAST_OPCODE_ID    419      /* last OpCode */
+#define SC_OPCODE_LAST_OPCODE_ID    424      /* last OpCode */
 
 /*** Interna ***/
 #define SC_OPCODE_INTERNAL_BEGIN   9999

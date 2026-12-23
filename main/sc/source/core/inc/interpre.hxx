@@ -32,6 +32,7 @@
 
 #include <math.h>
 #include <map>
+#include <set>
 
 // STLport definitions
 // This works around some issues with Boost
@@ -566,6 +567,7 @@ void ScIndex();
 void ScMultiArea();
 void ScAreas();
 void ScCurrency();
+void ScUsdollar();
 void ScReplace();
 void ScFixed();
 void ScFind();
@@ -626,6 +628,8 @@ void ScInt();
 void ScEven();
 void ScOdd();
 void ScCeil();
+void ScEcmaCeil();
+void ScIsoCeil();
 void ScFloor();
 void RoundNumber( rtl_math_RoundingMode eMode );
 void ScRound();
@@ -640,6 +644,10 @@ void ScGetTime();
 void ScGetDiffDate();
 void ScGetDiffDate360();
 void ScDateDif();
+void PopWeekend( bool* pWeekend );
+void PopHolidays( const Date& rNullDate, ::std::set< long >& rHolidays );
+void ScNetWorkdaysIntl();
+void ScWorkDayIntl();
 void ScCurrent();
 void ScStyle();
 void ScDde();

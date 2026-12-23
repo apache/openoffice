@@ -3565,6 +3565,8 @@ StackVar ScInterpreter::Interpret()
                 case ocTrunc            :
                 case ocRoundDown        : ScRoundDown();                break;
                 case ocCeil             : ScCeil();                     break;
+                case ocEcmaCeil         : ScEcmaCeil();                 break;
+                case ocIsoCeil          : ScIsoCeil();                  break;
                 case ocFloor            : ScFloor();                    break;
                 case ocSumProduct       : ScSumProduct();               break;
                 case ocSumSQ            : ScSumSQ();                    break;
@@ -3655,6 +3657,7 @@ StackVar ScInterpreter::Interpret()
                 case ocOffset           : ScOffset();                   break;
                 case ocAreas            : ScAreas();                    break;
                 case ocCurrency         : ScCurrency();                 break;
+                case ocUsdollar         : ScUsdollar();                 break;
                 case ocReplace          : ScReplace();                  break;
                 case ocFixed            : ScFixed();                    break;
                 case ocFind             : ScFind();                     break;
@@ -3775,6 +3778,8 @@ StackVar ScInterpreter::Interpret()
 				case ocSearchB          : ScSearchB();                  break;
 				case ocReplaceB         : ScReplaceB();                 break;
 				case ocDateDif          : ScDateDif();                  break;
+				case ocNetWorkdaysIntl  : ScNetWorkdaysIntl();          break;
+				case ocWorkDayIntl      : ScWorkDayIntl();              break;
                 case ocUnicode          : ScUnicode();                  break;
                 case ocUnichar          : ScUnichar();                  break;
                 case ocTTT              : ScTTT();                      break;

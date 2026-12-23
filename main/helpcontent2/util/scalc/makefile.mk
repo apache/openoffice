@@ -234,6 +234,11 @@ LINKLINKFILES= \
    text$/scalc$/01$/func_weeknum.xhp \
    text$/scalc$/01$/func_weeknumadd.xhp \
    text$/scalc$/01$/func_workday.xhp \
+   text$/scalc$/01$/func_ecma_ceiling.xhp \
+   text$/scalc$/01$/func_iso_ceiling.xhp \
+   text$/scalc$/01$/func_networkdaysintl.xhp \
+   text$/scalc$/01$/func_usdollar.xhp \
+   text$/scalc$/01$/func_workdayintl.xhp \
    text$/scalc$/01$/func_year.xhp \
    text$/scalc$/01$/func_yearfrac.xhp \
    text$/scalc$/01$/func_bitand.xhp \

@@ -4333,6 +4333,70 @@ Resource RID_SC_FUNCTION_DESCRIPTIONS1
 			Text [ en-US ] = "If given and not equal to zero then rounded up according to amount when a negative number and significance." ;
 		};
 	};
+	// -=*# Resource for function ECMA.CEILING #*=-
+	Resource SC_OPCODE_ECMA_CEIL
+	{
+		String 1 // Description
+		{
+			Text [ en-US ] = "Rounds a number to a multiple of significance: away from zero if both have the same sign, up if only the number is negative." ;
+		};
+		ExtraData =
+		{
+			0;
+			ID_FUNCTION_GRP_MATH;
+			U2S( HID_FUNC_ECMA_CEIL );
+			2;	0;	0;
+			0;
+		};
+		String 2 // Name of Parameter 1
+		{
+			Text [ en-US ] = "Number" ;
+		};
+		String 3 // Description of Parameter 1
+		{
+			Text [ en-US ] = "The number to be rounded up." ;
+		};
+		String 4 // Name of Parameter 2
+		{
+			Text [ en-US ] = "Significance" ;
+		};
+		String 5 // Description of Parameter 2
+		{
+			Text [ en-US ] = "The number to whose multiple the value is rounded." ;
+		};
+	};
+	// -=*# Resource for function ISO.CEILING #*=-
+	Resource SC_OPCODE_ISO_CEIL
+	{
+		String 1 // Description
+		{
+			Text [ en-US ] = "Rounds a number up to the nearest multiple of significance, regardless of the sign of the number." ;
+		};
+		ExtraData =
+		{
+			0;
+			ID_FUNCTION_GRP_MATH;
+			U2S( HID_FUNC_ISO_CEIL );
+			2;	0;	1;
+			0;
+		};
+		String 2 // Name of Parameter 1
+		{
+			Text [ en-US ] = "Number" ;
+		};
+		String 3 // Description of Parameter 1
+		{
+			Text [ en-US ] = "The number to be rounded up." ;
+		};
+		String 4 // Name of Parameter 2
+		{
+			Text [ en-US ] = "Significance" ;
+		};
+		String 5 // Description of Parameter 2
+		{
+			Text [ en-US ] = "The number to whose multiple the value is rounded; the sign is ignored. If omitted, 1 is used." ;
+		};
+	};
 	// -=*# Resource for function UNTERGRENZE #*=-
 	Resource SC_OPCODE_FLOOR
 	{
@@ -8560,6 +8624,39 @@ Resource RID_SC_FUNCTION_DESCRIPTIONS2
 			Text [ en-US ] = "Decimal places. Denotes the number of digits to the right of the decimal point." ;
 		};
 	};
+	// -=*# Resource for function USDOLLAR #*=-
+	Resource SC_OPCODE_USDOLLAR
+	{
+		String 1 // Description
+		{
+			Text [ en-US ] = "Converts a number to text in US dollar format; negative amounts are shown in parentheses." ;
+		};
+		ExtraData =
+		{
+			0;
+			ID_FUNCTION_GRP_TEXT;
+			U2S( HID_FUNC_USDOLLAR );
+			2;	0;	1;
+			0;
+		};
+		String 2 // Name of Parameter 1
+		{
+			Text [ en-US ] = "value" ;
+		};
+		String 3 // Description of Parameter 1
+		{
+			Text [ en-US ] = "Value is a number, a reference to a cell containing a number or a formula that results in a number." ;
+		};
+		String 4 // Name of Parameter 2
+		{
+			Text [ en-US ] = "decimals" ;
+		};
+		String 5 // Description of Parameter 2
+		{
+			Text [ en-US ] = "Decimal places. Denotes the number of digits to the right of the decimal point. Negative values round to the left of the decimal point." ;
+		};
+	};
+
 	// -=*# Resource for function ZEICHEN #*=-
 	Resource SC_OPCODE_CHAR
 	{
@@ -9710,6 +9807,102 @@ Resource RID_SC_FUNCTION_DESCRIPTIONS2
 		String 7 // Description of Parameter 3
 		{
 			Text [ en-US ] = "The unit for the result: \"y\" years, \"m\" months, \"d\" days, \"md\" days ignoring months and years, \"ym\" months ignoring years, \"yd\" days ignoring years." ;
+		};
+	};
+	// -=*# Resource for function NETWORKDAYS.INTL #*=-
+	Resource SC_OPCODE_NETWORKDAYS_INTL
+	{
+		String 1 // Description
+		{
+			Text [ en-US ] = "Returns the number of whole workdays between two dates, excluding weekends and holidays." ;
+		};
+		ExtraData =
+		{
+			0;
+			ID_FUNCTION_GRP_DATETIME;
+			U2S( HID_FUNC_NETWORKDAYS_INTL );
+			4;	0;	0;	1;	1;
+			0;
+		};
+		String 2 // Name of Parameter 1
+		{
+			Text [ en-US ] = "Start_date" ;
+		};
+		String 3 // Description of Parameter 1
+		{
+			Text [ en-US ] = "The start date of the period." ;
+		};
+		String 4 // Name of Parameter 2
+		{
+			Text [ en-US ] = "End_date" ;
+		};
+		String 5 // Description of Parameter 2
+		{
+			Text [ en-US ] = "The end date of the period." ;
+		};
+		String 6 // Name of Parameter 3
+		{
+			Text [ en-US ] = "Weekend" ;
+		};
+		String 7 // Description of Parameter 3
+		{
+			Text [ en-US ] = "Specifies the weekend days: a number (1=Sat/Sun ... 17=Sat only) or a seven-character mask (0=workday, 1=weekend, first char is Monday)." ;
+		};
+		String 8 // Name of Parameter 4
+		{
+			Text [ en-US ] = "Holidays" ;
+		};
+		String 9 // Description of Parameter 4
+		{
+			Text [ en-US ] = "An optional range or array of dates to exclude from the count." ;
+		};
+	};
+	// -=*# Resource for function WORKDAY.INTL #*=-
+	Resource SC_OPCODE_WORKDAY_INTL
+	{
+		String 1 // Description
+		{
+			Text [ en-US ] = "Returns the date that is a given number of workdays before or after a start date, excluding weekends and holidays." ;
+		};
+		ExtraData =
+		{
+			0;
+			ID_FUNCTION_GRP_DATETIME;
+			U2S( HID_FUNC_WORKDAY_INTL );
+			4;	0;	0;	1;	1;
+			0;
+		};
+		String 2 // Name of Parameter 1
+		{
+			Text [ en-US ] = "Start_date" ;
+		};
+		String 3 // Description of Parameter 1
+		{
+			Text [ en-US ] = "The start date." ;
+		};
+		String 4 // Name of Parameter 2
+		{
+			Text [ en-US ] = "Days" ;
+		};
+		String 5 // Description of Parameter 2
+		{
+			Text [ en-US ] = "The number of workdays to add (positive) or subtract (negative)." ;
+		};
+		String 6 // Name of Parameter 3
+		{
+			Text [ en-US ] = "Weekend" ;
+		};
+		String 7 // Description of Parameter 3
+		{
+			Text [ en-US ] = "Specifies the weekend days: a number (1=Sat/Sun ... 17=Sat only) or a seven-character mask (0=workday, 1=weekend, first char is Monday)." ;
+		};
+		String 8 // Name of Parameter 4
+		{
+			Text [ en-US ] = "Holidays" ;
+		};
+		String 9 // Description of Parameter 4
+		{
+			Text [ en-US ] = "An optional range or array of dates to exclude from the count." ;
 		};
 	};
 

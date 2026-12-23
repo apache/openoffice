@@ -193,6 +193,10 @@ formula and value comes back unchanged.
 omitted or empty to ODS and to xls, reloads both and checks formulas and values.
 It also imports an xlsx file with an empty Significance.
 
+`ecma376_rt.py <port> <outdir>` saves NETWORKDAYS.INTL, WORKDAY.INTL,
+ECMA.CEILING, ISO.CEILING and USDOLLAR to ODS and to xls, reloads both and checks
+formulas, values and the ODF function names. It also imports them from xlsx.
+
 ## Formula evaluation baseline (calcval)
 
     ./start.sh calcval 2792
