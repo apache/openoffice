@@ -41,7 +41,7 @@ EXTERNAL_WARNINGS_NOT_ERRORS := TRUE
 XMLSEC1VERSION=1.2.14
 
 TARFILE_NAME=$(PRJNAME)-$(XMLSEC1VERSION)
-TARFILE_MD5=1f24ab1d39f4a51faf22244c94a6203f
+TARFILE_SHA256=390a5085651828b8fe12aa978b200f59b9155eedbb91a4be89bf7cf39eefdd4a
 
 #xmlsec1-configure.patch: Set up the build. Straightforward configuration
 #xmlsec1-configure-libxml-libxslt.patch: empty "$with_libxml" prepends /bin :-(

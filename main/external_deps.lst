@@ -99,6 +99,7 @@ if (SOLAR_JAVA==TRUE && SYSTEM_LUCENE!=YES)
 
 if (ENABLE_NSS_MODULE!=NO && SYSTEM_NSS!=YES)
     MD5 = 1f24ab1d39f4a51faf22244c94a6203f
+    SHA256 = 390a5085651828b8fe12aa978b200f59b9155eedbb91a4be89bf7cf39eefdd4a
     name = xmlsec1-1.2.14.tar.gz
     URL1 = http://xmlsoft.org/sources/xmlsec/releases/$(name)
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
@@ -148,6 +149,7 @@ if (SYSTEM_LIBPNG != YES)
 
 if (SYSTEM_JPEG != YES)
     MD5 = 52654eb3b2e60c35731ea8fc87f1bd29
+    SHA256 = 00029b1473f0f0ea72fbca3230e8cb25797fbb27e58ae2e46bb8bf5a806fe0b3
     name = jpeg-8d.tar.gz
     URL1 = https://dev-www.libreoffice.org/src/$(MD5)-jpegsrc.v8d.tar.gz
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
@@ -173,12 +175,14 @@ if (SYSTEM_OPENSSL!=YES && GUI==WNT)
 
 if (SYSTEM_LIBXML != YES)
     MD5 = 10942a1dc23137a8aa07f0639cbfece5
+    SHA256 = aafee193ffb8fe0c82d4afef6ef91972cbaf5feea100edc2f262750611b4be1f
     name = libxml2-2.9.10.tar.gz
     URL1 = http://xmlsoft.org/sources/$(name)
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
 
 if (SYSTEM_LIBXSLT != YES)
     MD5 = db8765c8d076f1b6caafd9f2542a304a
+    SHA256 = 98b1bd46d6792925ad2dfe9a87452ea2adebf69dcb9919ffd55bf926a7f93f7f
     name = libxslt-1.1.34.tar.gz
     URL1 = http://xmlsoft.org/sources/$(name)
     URL2 = $(OOO_EXTRAS)$(MD5)-$(name)
