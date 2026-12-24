@@ -15568,7 +15568,7 @@ officecfg	registry\data\org\openoffice\Office\UI\GenericCommands.xcu	0	value	..G
 officecfg	registry\data\org\openoffice\Office\UI\GenericCommands.xcu	0	value	..GenericCommands.UserInterface.Commands..uno:StyleCatalog	Label			0	ja	カタログ(~C)...				20200411 15:09:53
 officecfg	registry\data\org\openoffice\Office\UI\GenericCommands.xcu	0	value	..GenericCommands.UserInterface.Commands..uno:StyleNewByExample	Label			0	ja	選択スタイルから新規作成				20200411 15:09:53
 officecfg	registry\data\org\openoffice\Office\UI\GenericCommands.xcu	0	value	..GenericCommands.UserInterface.Commands..uno:StyleUpdateByExample	Label			0	ja	スタイルの更新				20200411 15:09:53
-officecfg	registry\data\org\openoffice\Office\UI\GenericCommands.xcu	0	value	..GenericCommands.UserInterface.Commands..uno:SubScript	Label			0	ja	Subscript				20200411 15:09:53
+officecfg	registry\data\org\openoffice\Office\UI\GenericCommands.xcu	0	value	..GenericCommands.UserInterface.Commands..uno:SubScript	Label			0	ja	下付き				20200411 15:09:53
 officecfg	registry\data\org\openoffice\Office\UI\GenericCommands.xcu	0	value	..GenericCommands.UserInterface.Commands..uno:Subtract	Label			0	ja	差分				20200411 15:09:53
 officecfg	registry\data\org\openoffice\Office\UI\GenericCommands.xcu	0	value	..GenericCommands.UserInterface.Commands..uno:SuperScript	Label			0	ja	上付き				20200411 15:09:53
 officecfg	registry\data\org\openoffice\Office\UI\GenericCommands.xcu	0	value	..GenericCommands.UserInterface.Commands..uno:FlipHorizontal	Label			0	ja	左右反転				20200411 15:09:53
@@ -18979,9 +18979,9 @@ sd	source\ui\app\popup.src	0	menuitem	MN_TEXT_ALIGN	DUMMY+2			0	ja	配置(~L)			
 sd	source\ui\app\popup.src	0	menuitem	MN_OBJECT_ALIGN.SID_OBJECT_ALIGN	SID_OBJECT_ALIGN_LEFT	CMD_SID_OBJECT_ALIGN_LEFT		0	ja	左揃え(~L)				20200411 15:09:53
 sd	source\ui\app\popup.src	0	menuitem	MN_OBJECT_ALIGN.SID_OBJECT_ALIGN	SID_OBJECT_ALIGN_CENTER	CMD_SID_OBJECT_ALIGN_CENTER		0	ja	中央揃え(~C)				20200411 15:09:53
 sd	source\ui\app\popup.src	0	menuitem	MN_OBJECT_ALIGN.SID_OBJECT_ALIGN	SID_OBJECT_ALIGN_RIGHT	CMD_SID_OBJECT_ALIGN_RIGHT		0	ja	右揃え(~R)				20200411 15:09:53
-sd	source\ui\app\popup.src	0	menuitem	MN_OBJECT_ALIGN.SID_OBJECT_ALIGN	SID_OBJECT_ALIGN_UP	CMD_SID_OBJECT_ALIGN_UP		0	ja	上へ(~T)				20200411 15:09:53
-sd	source\ui\app\popup.src	0	menuitem	MN_OBJECT_ALIGN.SID_OBJECT_ALIGN	SID_OBJECT_ALIGN_MIDDLE	CMD_SID_OBJECT_ALIGN_MIDDLE		0	ja	中央揃え(~E)				20200411 15:09:53
-sd	source\ui\app\popup.src	0	menuitem	MN_OBJECT_ALIGN.SID_OBJECT_ALIGN	SID_OBJECT_ALIGN_DOWN	CMD_SID_OBJECT_ALIGN_DOWN		0	ja	下へ(~B)				20200411 15:09:53
+sd	source\ui\app\popup.src	0	menuitem	MN_OBJECT_ALIGN.SID_OBJECT_ALIGN	SID_OBJECT_ALIGN_UP	CMD_SID_OBJECT_ALIGN_UP		0	ja	上揃え(~T)				20200411 15:09:53
+sd	source\ui\app\popup.src	0	menuitem	MN_OBJECT_ALIGN.SID_OBJECT_ALIGN	SID_OBJECT_ALIGN_MIDDLE	CMD_SID_OBJECT_ALIGN_MIDDLE		0	ja	上下中央揃え(~E)				20200411 15:09:53
+sd	source\ui\app\popup.src	0	menuitem	MN_OBJECT_ALIGN.SID_OBJECT_ALIGN	SID_OBJECT_ALIGN_DOWN	CMD_SID_OBJECT_ALIGN_DOWN		0	ja	下揃え(~B)				20200411 15:09:53
 sd	source\ui\app\popup.src	0	menuitem	MN_OBJECT_ALIGN	SID_OBJECT_ALIGN	CMD_SID_OBJECT_ALIGN		0	ja	配置(~I)				20200411 15:09:53
 sd	source\ui\app\popup.src	0	menuitem	MN_CLOSE_OBJECT	SID_OBJECT_CLOSE	CMD_SID_OBJECT_CLOSE		0	ja	オブジェクトを閉じる(~O)				20200411 15:09:53
 sd	source\ui\app\popup.src	0	menuitem	MN_BEZIER	SID_BEZIER_EDIT	CMD_SID_BEZIER_EDIT		0	ja	制御点の編集(~P)				20200411 15:09:53
@@ -23444,7 +23444,7 @@ helpcontent2	source\text\shared\main0108.xhp	0	help	par_idN10667				0	ja	%PRODUC
 helpcontent2	source\text\shared\main0108.xhp	0	help	hd_id3154898				0	ja	サポート				20200411 15:09:53
 helpcontent2	source\text\shared\main0108.xhp	0	help	par_id3157909				0	ja	\<ahelp hid=\".uno:HelpSupport\"\>サポートに関する情報が表示されます。\</ahelp\>				20200411 15:09:53
 helpcontent2	source\text\shared\main0108.xhp	0	help	hd_id2926419				0	ja	\<link href=\"text/shared/01/online_update.xhp\"\>更新のチェック\</link\>				20200411 15:09:53
-helpcontent2	source\text\shared\main0108.xhp	0	help	par_id2783898				0	ja	\<ahelp hid=\".\"\>Enable an Internet connection for %PRODUCTNAME. If you need a Proxy, check the %PRODUCTNAME Proxy settings in \<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>%PRODUCTNAME - Preferences\</caseinline\>\<defaultinline\>Tools - Options\</defaultinline\>\</switchinline\> - Internet. Then choose \<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>%PRODUCTNAME - Preferences\</caseinline\>\<defaultinline\>Tools - Options - %PRODUCTNAME\</defaultinline\>\</switchinline\> - Online Update - Check for Updates to check for the availability of a newer version of your office suite.\</ahelp\>				20200411 15:09:53
+helpcontent2	source\text\shared\main0108.xhp	0	help	par_id2783898				0	ja	\<ahelp hid=\".\"\>%PRODUCTNAME のためにインターネット接続を有効にします。 プロキシが必要なら\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>%PRODUCTNAME - 設定\</caseinline\>\<defaultinline\>ツール - オプション\</defaultinline\>\</switchinline\> - インターネットの %PRODUCTNAME プロキシ設定を確認してください。 そして、\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>%PRODUCTNAME - 設定\</caseinline\>\<defaultinline\>ツール - オプション - OpenOffice\</defaultinline\>\</switchinline\> - オンラインアップデート - 今すぐチェック\</ahelp\>を選択してオフィースアプリケーションの新しいバージョンが利用できるかどうか確認してください。				20200411 15:09:53
 helpcontent2	source\text\shared\main0108.xhp	0	help	par_idN106A6				0	ja	\<ahelp hid=\".\" visibility=\"hidden\"\>%PRODUCTNAMEの評価版では、このメニューコマンドは利用可能です。 「%PRODUCTNAME を購入する」を選んでください。\</ahelp\>				20200411 15:09:53
 helpcontent2	source\text\shared\main0108.xhp	0	help	hd_id3153881				0	ja	$[officename] 情報				20200411 15:09:53
 helpcontent2	source\text\shared\main0108.xhp	0	help	par_id3144510				0	ja	\<ahelp hid=\".uno:About\"\>バージョン番号、著作権など、プログラムに関する一般的な情報が表示されます。\</ahelp\>				20200411 15:09:53
@@ -27090,7 +27090,7 @@ helpcontent2	source\text\sbasic\shared\01010210.xhp	0	help	par_id3147560				0	ja
 helpcontent2	source\text\sbasic\shared\01010210.xhp	0	help	par_id314756320				0	ja	パブリック変数、サブルーチン、関数に対してさまざまな制限が適用されます。同じライブラリの同じモジュールで同じ名前を使用できません。				20200411 15:09:53
 helpcontent2	source\text\sbasic\shared\01010210.xhp	0	help	hd_id3150398				0	ja	Sub (サブルーチン) の用途				20200411 15:09:53
 helpcontent2	source\text\sbasic\shared\01010210.xhp	0	help	par_id3148797				0	ja	\<emph\>Sub\</emph\> とは、\<emph\>サブルーチン (subroutine)\</emph\> を省略したもので、1 つのプログラム中で実行する特定のタスクをブロック化する際に使用します。  サブルーチンを利用することで、1 つのタスクを複数のプロシージャーに分割することができます。  プログラムの構造を複数のプロシージャーやサブプロシージャーに分割すると、コードの可読性が高まると同時に、エラーの発生を抑える効果も期待できます。  下記の例のように、サブルーチンにはパラメータとして複数の引数を渡すことも可能ですが、呼び出し元のサブルーチンや関数に戻り値を返すことはできません。				20200411 15:09:53
-helpcontent2	source\text\sbasic\shared\01010210.xhp	0	help	par_id3150868				0	ja	DoSomethingWithTheValues(MyFirstValue,MySecondValue)				20200411 15:09:53
+helpcontent2	source\text\sbasic\shared\01010210.xhp	0	help	par_id3150868				0	ja	\<emph\>DoSomethingWithTheValues(MyFirstValue,MySecondValue)\</emph\>				20200411 15:09:53
 helpcontent2	source\text\sbasic\shared\01010210.xhp	0	help	hd_id3156282				0	ja	Function (関数) の用途				20200411 15:09:53
 helpcontent2	source\text\sbasic\shared\01010210.xhp	0	help	par_id3156424				0	ja	\<emph\>Function\</emph\> の基本的な機能はサブルーチンと同じですが、戻り値を返せるという点が異なります。下記の例のように、変数宣言部の右側に関数を配置することも可能で、通常の値の代わりに直接関数を記述することもできます。				20200411 15:09:53
 helpcontent2	source\text\sbasic\shared\01010210.xhp	0	help	par_id3146985				0	ja	MySecondValue = myFunction(MyFirstValue)				20200411 15:09:53
@@ -30608,13 +30608,13 @@ helpcontent2	source\text\shared\02\01170100.xhp	0	help	par_id3150504				0	ja	\<s
 helpcontent2	source\text\shared\02\01170100.xhp	0	help	par_id3150944				0	ja	コンボボックスのドロップダウン				20200411 15:09:53
 helpcontent2	source\text\shared\02\01170100.xhp	0	help	par_id3153627				0	ja	\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>Option\</caseinline\>\<defaultinline\>Alt\</defaultinline\>\</switchinline\>+(上矢印)				20200411 15:09:53
 helpcontent2	source\text\shared\02\01170100.xhp	0	help	par_id3153063				0	ja	コンボボックスを閉じる				20200411 15:09:53
-helpcontent2	source\text\shared\02\01170100.xhp	0	help	par_id3159413				0	ja	Shift+Enter				20200411 15:09:53
+helpcontent2	source\text\shared\02\01170100.xhp	0	help	par_id3159413				0	ja	(Shift)＋(Enter)				20200411 15:09:53
 helpcontent2	source\text\shared\02\01170100.xhp	0	help	par_id3152811				0	ja	新しい行の挿入				20200411 15:09:53
 helpcontent2	source\text\shared\02\01170100.xhp	0	help	par_id3153379				0	ja	上矢印キー				20200411 15:09:53
 helpcontent2	source\text\shared\02\01170100.xhp	0	help	par_id3153192				0	ja	カーソルを前の行に移動させます。				20200411 15:09:53
 helpcontent2	source\text\shared\02\01170100.xhp	0	help	par_id3152933				0	ja	下矢印キー				20200411 15:09:53
 helpcontent2	source\text\shared\02\01170100.xhp	0	help	par_id3151041				0	ja	次の行にカーソルを進めます。				20200411 15:09:53
-helpcontent2	source\text\shared\02\01170100.xhp	0	help	par_id3153178				0	ja	Enter				20200411 15:09:53
+helpcontent2	source\text\shared\02\01170100.xhp	0	help	par_id3153178				0	ja	(Enter)				20200411 15:09:53
 helpcontent2	source\text\shared\02\01170100.xhp	0	help	par_id3147228				0	ja	現在のフィールドへの入力を終了し、次のフィールドへカーソルを移動させます。				20200411 15:09:53
 helpcontent2	source\text\shared\02\01170100.xhp	0	help	par_id3156422				0	ja	リストボックスやコンボボックスと同じように、フィールドの右にある矢印をマウスクリックしてリストを開いたり閉じたりできます。ただし入力操作は、開いたリストか最上段のテキストフィールドで行うことができます。例外は、リスト表現を想定する「\<emph\>リストの項目\</emph\>」などの属性です。コントロールフィールド \<emph\>リストボックス\</emph\> と \<emph\>コンボボックス\</emph\> では、このようなフィールドの設定が可能です。このフィールドでは、開いた場合にのみ項目の編集が可能です。				20200411 15:09:53
 helpcontent2	source\text\shared\02\01170002.xhp	0	help	tit				0	ja	書式設定されたフィールドの特殊属性				20200411 15:09:53
@@ -33826,15 +33826,15 @@ helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3159155				0	ja	デ�
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3149378				0	ja	デザインビューにおいて				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3148389				0	ja	\<emph\>ショートカットキー\</emph\>				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	par_id3151051				0	ja	作用				20200411 15:09:53
-helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3149417				0	ja	F6				20200411 15:09:53
+helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3149417				0	ja	（F6）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	par_id3155852				0	ja	デザインビュー範囲を切り替える				20200411 15:09:53
-helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3149583				0	ja	Delete				20200411 15:09:53
+helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3149583				0	ja	（Del）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	par_id3150593				0	ja	デザインビューからテーブルを削除する				20200411 15:09:53
-helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3148879				0	ja	Tab				20200411 15:09:53
+helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3148879				0	ja	（Tab）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	par_id3145645				0	ja	接続線を選択する				20200411 15:09:53
-helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3157975				0	ja	Shift+F10				20200411 15:09:53
+helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3157975				0	ja	（Shift）＋（F10）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	par_id3150418				0	ja	コンテキストメニューを開きます。				20200411 15:09:53
-helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3151318				0	ja	F4				20200411 15:09:53
+helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3151318				0	ja	（F4）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	par_id3157846				0	ja	プレビュー				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	par_id8985259				0	ja	F5				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	par_id336313				0	ja	クエリーの実行				20200411 15:09:53
@@ -33847,13 +33847,13 @@ helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3153510				0	ja	\<sw
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	par_id3148572				0	ja	コンボボックスを開く				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3151205				0	ja	\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>Option\</caseinline\>\<defaultinline\>Alt\</defaultinline\>\</switchinline\> + (上矢印)				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	par_id3145302				0	ja	コンボボックスを閉じる				20200411 15:09:53
-helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3158416				0	ja	Shift+Enter				20200411 15:09:53
+helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3158416				0	ja	（Shift）＋（Enter）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	par_id3153948				0	ja	新しい行を挿入する				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3150327				0	ja	上向き矢印キー				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	par_id3145168				0	ja	カーソルを前の行に移動する				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3157866				0	ja	下向き矢印キー				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	par_id3154480				0	ja	カーソルを次の行に移動する				20200411 15:09:53
-helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3154756				0	ja	Enter				20200411 15:09:53
+helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3154756				0	ja	(Enter)				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	par_id3152962				0	ja	そのボックスの入力を終了し、次のボックスにカーソルを移動する。				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3155766				0	ja	\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>Command\</caseinline\>\<defaultinline\>Ctrl\</defaultinline\>\</switchinline\> + F6				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	par_id3149018				0	ja	作成モード以外のとき、フォーカスを最初のコントロールに移す。ここでいう最初のコントロールとは、フォームナビゲータの冒頭にリストアップされているもの				20200411 15:09:53
@@ -33864,11 +33864,11 @@ helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3156054				0	ja	\<sw
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	par_id3150389				0	ja	見出し間を移動します。				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3156384				0	ja	\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>Command\</caseinline\>\<defaultinline\>Ctrl\</defaultinline\>\</switchinline\> + (PgDn)				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	par_id3151251				0	ja	見出し間を切り替える				20200411 15:09:53
-helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3145297				0	ja	F6				20200411 15:09:53
+helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3145297				0	ja	（F6）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	par_id3151016				0	ja	ウィンドウを切り替える				20200411 15:09:53
-helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3153965				0	ja	Tab				20200411 15:09:53
+helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3153965				0	ja	（Tab）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	par_id3153535				0	ja	コントロールを選択する				20200411 15:09:53
-helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3152484				0	ja	Shift+Tab				20200411 15:09:53
+helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3152484				0	ja	（Shift）＋（Tab）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	par_id3149257				0	ja	コントロールを逆の順番に選択する				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3154967				0	ja	\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>Command\</caseinline\>\<defaultinline\>Ctrl\</defaultinline\>\</switchinline\> + Enter				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	par_id3147255				0	ja	選択したコントロールを挿入する				20200411 15:09:53
@@ -33879,7 +33879,7 @@ helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3154665				0	ja	\<sw
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	par_id3155581				0	ja	制御点編集モードでは、次のハンドルに移動します。				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3150208				0	ja	Shift + \<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>Command\</caseinline\>\<defaultinline\>Ctrl\</defaultinline\>\</switchinline\> + Tab				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	par_id3147506				0	ja	制御点編集モードでは、前のハンドルに移動します。				20200411 15:09:53
-helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3153231				0	ja	Esc				20200411 15:09:53
+helpcontent2	source\text\shared\04\01020000.xhp	0	help	hd_id3153231				0	ja	（Esc）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01020000.xhp	0	help	par_id3152969				0	ja	現在の選択を終了する				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	tit				0	ja	$[officename] の全般的なショートカットキー				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	bm_id3149991				0	ja	\<bookmark_value\>キーボード; 一般コマンド\</bookmark_value\>\<bookmark_value\>ショートカットキー; 一般\</bookmark_value\>\<bookmark_value\>テキスト入力フィールド\</bookmark_value\>\<bookmark_value\>テキストボックスおよびリストボックスのオートコンプリート機能\</bookmark_value\>\<bookmark_value\>マクロ; 中断\</bookmark_value\>				20200411 15:09:53
@@ -33915,21 +33915,21 @@ helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3153367				0	ja	\<em
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3156060				0	ja	\<emph\>機能\</emph\>				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3149260				0	ja	Enterキー				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3153727				0	ja	ダイアログ上の、フォーカスのあるボタンを確定する				20200411 15:09:53
-helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3153142				0	ja	Esc				20200411 15:09:53
+helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3153142				0	ja	（Esc）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3155412				0	ja	アクションまたはダイアログをキャンセルする。$[officename] ヘルプ: レベルをひとつ上げる				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3151118				0	ja	スペースキー				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3147435				0	ja	ダイアログ上の、フォーカスのあるチェックボックスをオンまたはオフにします。				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3152791				0	ja	矢印キー(方向キー)				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3151113				0	ja	ダイアログの「オプション」セクションで、アクティブなコントロールフィールドを変更する				20200411 15:09:53
-helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3154188				0	ja	Tab				20200411 15:09:53
+helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3154188				0	ja	（Tab）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3146975				0	ja	ダイアログ上の、次の範囲にフォーカスを移す				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3153363				0	ja	Shift+Tab				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3149665				0	ja	ダイアログ上の、前の範囲または要素にフォーカスを移す				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3147317				0	ja	\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>Option\</caseinline\>\<defaultinline\>Alt\</defaultinline\>\</switchinline\> + (下矢印)				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3153224				0	ja	ダイアログ上の、フォーカスのあるコンボボックスを開く。このショートカットキーは、ポップアップメニュー付きのアイコンボタンにも使用できます。ESC キーでリストが閉じられます。				20200411 15:09:53
-helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3159348				0	ja	Del				20200411 15:09:53
+helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3159348				0	ja	（Del）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3144765				0	ja	選択されているオブジェクトを削除してごみ箱に入れる				20200411 15:09:53
-helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3149379				0	ja	Shift+Del				20200411 15:09:53
+helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3149379				0	ja	（Shift）＋（Del）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3149412				0	ja	選択されているオブジェクトをごみ箱に入れずに完全削除する				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3154792				0	ja	Backspace キー (Enter キーの上)				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3149582				0	ja	フォルダ表示の場合: 1 レベル上がる(戻る)				20200411 15:09:53
@@ -33996,24 +33996,24 @@ helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3145410				0	ja	\<s
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3153697				0	ja	$[officename] ヘルプで概要ページにジャンプする				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3154951				0	ja	\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>\</caseinline\>\<defaultinline\>Shift + F1\</defaultinline\>\</switchinline\>				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3153309				0	ja	\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>\</caseinline\>\<defaultinline\>コンテキストヘルプ\</defaultinline\>\</switchinline\>				20200411 15:09:53
-helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3159220				0	ja	Shift+F2				20200411 15:09:53
+helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3159220				0	ja	（Shift）＋（F2）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3151241				0	ja	選択したコマンド、アイコン、コントロールに関する詳細ヒントをオンにする				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3146871				0	ja	\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>Command\</caseinline\>\<defaultinline\>Ctrl\</defaultinline\>\</switchinline\> + F4 または、\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>Option\</caseinline\>\<defaultinline\>Alt\</defaultinline\>\</switchinline\> + F4				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3157978				0	ja	現在のドキュメントを閉じる(開いている最後のドキュメントを閉じたときに $[officename] を終了する)				20200411 15:09:53
-helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3154532				0	ja	F6				20200411 15:09:53
+helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3154532				0	ja	（F6）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3144506				0	ja	次の部分ウィンドウ(ドキュメント、データソースなど)にフォーカスを移す				20200411 15:09:53
-helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3144771				0	ja	Shift+F6				20200411 15:09:53
+helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3144771				0	ja	（Shift）＋（F6）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3147075				0	ja	前のサブウィンドウにフォーカスが移ります。				20200411 15:09:53
-helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3156191				0	ja	F10				20200411 15:09:53
+helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3156191				0	ja	（F10）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3156172				0	ja	最初のメニュー項目(メニュー ファイル)を呼び出す				20200411 15:09:53
-helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3159093				0	ja	Shift+F10				20200411 15:09:53
+helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3159093				0	ja	（Shift）＋（F10）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3148606				0	ja	コンテキストメニューを開きます。				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3153288				0	ja	ギャラリーのショートカットキー				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3156308				0	ja	ショートカットキー				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3149440				0	ja	結果				20200411 15:09:53
-helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3149971				0	ja	Tab				20200411 15:09:53
+helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3149971				0	ja	（Tab）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3153110				0	ja	範囲を切り替える				20200411 15:09:53
-helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3148971				0	ja	Shift+Tab				20200411 15:09:53
+helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3148971				0	ja	（Shift）＋（Tab）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3154059				0	ja	範囲を切り替える(逆方向)				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3152368				0	ja	ギャラリーのテーマの選択でのショートカットキー				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_idN11555				0	ja	ショートカットキー				20200411 15:09:53
@@ -34024,7 +34024,7 @@ helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3150892				0	ja	下�
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3151004				0	ja	選択を下へ移動する				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3153976				0	ja	\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>Command\</caseinline\>\<defaultinline\>Ctrl\</defaultinline\>\</switchinline\> + Enter				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3146894				0	ja	プロパティーダイアログが表示されます。				20200411 15:09:53
-helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3148652				0	ja	Shift+F10				20200411 15:09:53
+helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3148652				0	ja	（Shift）＋（F10）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3153250				0	ja	コンテキストメニューを開く				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3155614				0	ja	\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>Command\</caseinline\>\<defaultinline\>Ctrl\</defaultinline\>\</switchinline\> + U				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3150099				0	ja	選択したテーマを更新する				20200411 15:09:53
@@ -34037,9 +34037,9 @@ helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3145372				0	ja	新
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3150633				0	ja	ギャラリーのビューでのショートカットキー				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_idN116D6				0	ja	ショートカットキー				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_idN116DC				0	ja	結果				20200411 15:09:53
-helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3149343				0	ja	Home				20200411 15:09:53
+helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3149343				0	ja	（Home）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3153241				0	ja	最初の項目にジャンプする				20200411 15:09:53
-helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3148809				0	ja	End				20200411 15:09:53
+helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3148809				0	ja	（End）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3148902				0	ja	最後の項目にジャンプする				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3149382				0	ja	左向き矢印キー				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3150048				0	ja	左にある次のギャラリー要素を選択する				20200411 15:09:53
@@ -34087,15 +34087,15 @@ helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3149684				0	ja	F6 �
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3155994				0	ja	図形描画オブジェクトの挿入				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3150264				0	ja	\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>Command\</caseinline\>\<defaultinline\>Ctrl\</defaultinline\>\</switchinline\> + F6 を押してドキュメントを選択し、Tab キーを押します				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3154055				0	ja	図形描画オブジェクトを選択する				20200411 15:09:53
-helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3149242				0	ja	Tab				20200411 15:09:53
+helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3149242				0	ja	（Tab）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3157902				0	ja	次の図形描画オブジェクトを選択する				20200411 15:09:53
-helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3149349				0	ja	Shift+Tab				20200411 15:09:53
+helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3149349				0	ja	（Shift）＋（Tab）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3150836				0	ja	前の図形描画オブジェクトを選択する				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3109846				0	ja	\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>Command\</caseinline\>\<defaultinline\>Ctrl\</defaultinline\>\</switchinline\> + Home				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3154276				0	ja	最初の図形描画オブジェクトを選択する				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3145829				0	ja	\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>Command\</caseinline\>\<defaultinline\>Ctrl\</defaultinline\>\</switchinline\>+ End				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3161664				0	ja	最後の図形描画オブジェクトを選択する				20200411 15:09:53
-helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3153099				0	ja	Esc				20200411 15:09:53
+helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3153099				0	ja	（Esc）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3149009				0	ja	図形描画オブジェクトの選択を終了する				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3156271				0	ja	ハンドルで Esc - 選択モード				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3152818				0	ja	モードの選択を終了し、オブジェクト選択モードに戻る				20200411 15:09:53
@@ -34121,7 +34121,7 @@ helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3150933				0	ja	\<sw
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3145662				0	ja	図形描画オブジェクトが、デフォルトのサイズで現在の表示の中央部に新規に描画されます。				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3147563				0	ja	アイコンを選択して、\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>Command\</caseinline\>\<defaultinline\>Ctrl\</defaultinline\>\</switchinline\> + Enter				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3150860				0	ja	ドキュメント上の最初の図形描写オブジェクトをアクティブにする				20200411 15:09:53
-helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3154569				0	ja	Esc				20200411 15:09:53
+helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3154569				0	ja	（Esc）				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3149994				0	ja	制御点の選択モードを終了する。引き続きその図形描画オブジェクトは選択状態。				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	par_id3155512				0	ja	制御点の編集モード時、図形描画オブジェクトの制御点を編集する				20200411 15:09:53
 helpcontent2	source\text\shared\04\01010000.xhp	0	help	hd_id3148580				0	ja	F2 または Enter たは(任意の印刷可能な文字)				20200411 15:09:53
@@ -37974,7 +37974,7 @@ helpcontent2	source\text\shared\optionen\01060100.xhp	0	help	hd_id3153682				0	j
 helpcontent2	source\text\shared\optionen\01060100.xhp	0	help	par_id3153311				0	ja	どの線を表示するかを指定します。				20200411 15:09:53
 helpcontent2	source\text\shared\optionen\01060100.xhp	0	help	hd_id3147242				0	ja	グリッド線				20200411 15:09:53
 helpcontent2	source\text\shared\optionen\01060100.xhp	0	help	par_id3153088				0	ja	\<ahelp hid=\"SC_CHECKBOX_RID_SCPAGE_CONTENT_CB_GRID\"\>セル間にグリッド線を表示するかどうかを指定します。\</ahelp\>\<switchinline select=\"appl\"\>\<caseinline select=\"CALC\"\>グリッド線を印刷する場合は、\<emph\>書式 → ページ → \</emph\>\<link href=\"text/scalc/01/05070500.xhp\" name=\"シート\"\>\<emph\>シート\</emph\>\</link\> を選択し、\<emph\>グリッド線\</emph\> チェックボックスをオンにします。 \</caseinline\>\</switchinline\>				20200411 15:09:53
-helpcontent2	source\text\shared\optionen\01060100.xhp	0	help	hd_id3156326				0	ja	Color				20200411 15:09:53
+helpcontent2	source\text\shared\optionen\01060100.xhp	0	help	hd_id3156326				0	ja	色				20200411 15:09:53
 helpcontent2	source\text\shared\optionen\01060100.xhp	0	help	par_id3154286				0	ja	\<ahelp hid=\"SC_LISTBOX_RID_SCPAGE_CONTENT_LB_COLOR\"\>現在のドキュメントで表示するグリッド線の色を指定します。\</ahelp\> ドキュメントに保存された色でグリッド線を表示する場合は、\<emph\>\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>%PRODUCTNAME - 設定\</caseinline\>\<defaultinline\>ツール → オプション\</defaultinline\>\</switchinline\> → %PRODUCTNAME → 外観\</emph\> を開いて、\<emph\>パターン\</emph\> の下にある「ユーザー定義の色」で \<emph\>表計算ドキュメント - グリッド線\</emph\> の色指定を「自動」に設定します。				20200411 15:09:53
 helpcontent2	source\text\shared\optionen\01060100.xhp	0	help	hd_id3152349				0	ja	改ページ				20200411 15:09:53
 helpcontent2	source\text\shared\optionen\01060100.xhp	0	help	par_id3151245				0	ja	\<ahelp hid=\"SC_CHECKBOX_RID_SCPAGE_CONTENT_CB_PAGEBREAKS\"\>指定した印刷範囲内で改ページを表示するかどうかを指定します。\</ahelp\>				20200411 15:09:53
@@ -38774,7 +38774,7 @@ helpcontent2	source\text\shared\optionen\01040200.xhp	0	help	hd_id3153143				0	j
 helpcontent2	source\text\shared\optionen\01040200.xhp	0	help	par_id3149261				0	ja	\<variable id=\"grafikenaus\"\>\<ahelp hid=\"SW:CHECKBOX:TP_CONTENT_OPT:CB_GRF\"\>図とオブジェクトを画面に表示させるかどうかを指定します。\</ahelp\>\</variable\> これを非表示にした場合、該当箇所にはプレースホルダとして空の枠が表示されます。				20200411 15:09:53
 helpcontent2	source\text\shared\optionen\01040200.xhp	0	help	par_id3154944				0	ja	図の表示と非表示は、\<link href=\"text/swriter/02/18120000.xhp\" name=\"グラフィック\"\>\<emph\>グラフィック オン/オフ\</emph\>\</link\> アイコンから制御することもできます。文書ドキュメントが開いている場合、このアイコンは \<emph\>ツール\</emph\> バーに表示されます。				20200411 15:09:53
 helpcontent2	source\text\shared\optionen\01040200.xhp	0	help	par_id3146898	39			0	ja	オプション \<emph\>図とオブジェクト\</emph\> がオンにされていない場合、インターネットから図面を読み込みません。表中の図にサイズ指定がされていない場合、古いHTML標準を使用していると、ページをブラウズする際に表示上の問題が生じる可能性があります。				20200411 15:09:53
-helpcontent2	source\text\shared\optionen\01040200.xhp	0	help	hd_id3156332				0	ja	Tables				20200411 15:09:53
+helpcontent2	source\text\shared\optionen\01040200.xhp	0	help	hd_id3156332				0	ja	表				20200411 15:09:53
 helpcontent2	source\text\shared\optionen\01040200.xhp	0	help	par_id3154482				0	ja	\<ahelp hid=\"SW:CHECKBOX:TP_CONTENT_OPT:CB_TBL\"\>ドキュメント中の表を表示します。\</ahelp\>				20200411 15:09:53
 helpcontent2	source\text\shared\optionen\01040200.xhp	0	help	par_id3153713				0	ja	\<ahelp hid=\".uno:TableBoundaries\"\>表の境界を表示するには、任意の表を右クリックしてから、\<emph\>表の境界\</emph\> を選択します。Writer ドキュメントでは、 \<emph\>表 → 表の境界\</emph\> を選択します。\</ahelp\>				20200411 15:09:53
 helpcontent2	source\text\shared\optionen\01040200.xhp	0	help	hd_id3149018				0	ja	図形描画とコントロール				20200411 15:09:53
@@ -45749,11 +45749,11 @@ helpcontent2	source\text\shared\explorer\database\02010100.xhp	0	help	par_id3153
 helpcontent2	source\text\shared\explorer\database\02010100.xhp	0	help	par_id31537342				0	ja	SQL エスケープ構文 #1 - 非推奨の可能性あり				20200411 15:09:53
 helpcontent2	source\text\shared\explorer\database\02010100.xhp	0	help	par_id31537343				0	ja	SQL エスケープ構文 #2				20200411 15:09:53
 helpcontent2	source\text\shared\explorer\database\02010100.xhp	0	help	par_id31537344				0	ja	SQL2  構文				20200411 15:09:53
-helpcontent2	source\text\shared\explorer\database\02010100.xhp	0	help	par_id315913111				0	ja	Date				20200411 15:09:53
+helpcontent2	source\text\shared\explorer\database\02010100.xhp	0	help	par_id315913111				0	ja	日付				20200411 15:09:53
 helpcontent2	source\text\shared\explorer\database\02010100.xhp	0	help	par_id315913112				0	ja	{D'YYYY-MM-DD'}				20200411 15:09:53
 helpcontent2	source\text\shared\explorer\database\02010100.xhp	0	help	par_id314975313				0	ja	{d 'YYYY-MM-DD'}				20200411 15:09:53
 helpcontent2	source\text\shared\explorer\database\02010100.xhp	0	help	par_id314975314				0	ja	'YYYY-MM-DD'				20200411 15:09:53
-helpcontent2	source\text\shared\explorer\database\02010100.xhp	0	help	par_id31559471				0	ja	Time				20200411 15:09:53
+helpcontent2	source\text\shared\explorer\database\02010100.xhp	0	help	par_id31559471				0	ja	時刻				20200411 15:09:53
 helpcontent2	source\text\shared\explorer\database\02010100.xhp	0	help	par_id31559472				0	ja	{D'HH:MM:SS'}				20200411 15:09:53
 helpcontent2	source\text\shared\explorer\database\02010100.xhp	0	help	par_id31559473	264			0	ja	{t 'HH:MI:SS[.SS]'} 				20200411 15:09:53
 helpcontent2	source\text\shared\explorer\database\02010100.xhp	0	help	par_id31559474	264			0	ja	'HH:MI:SS[.SS]' 				20200411 15:09:53
@@ -47130,24 +47130,24 @@ helpcontent2	source\text\smath\04\01020000.xhp	0	help	par_id3150345				0	ja	こ�
 helpcontent2	source\text\smath\04\01020000.xhp	0	help	par_id3150203				0	ja	ここに記載されているショートカットキーのほかに、一般的な \<link href=\"text/shared/04/01010000.xhp\" name=\"$[officename] ショートカットキー\"\>$[officename] ショートカットキー\</link\> も使用できます。				20200411 15:09:53
 helpcontent2	source\text\smath\04\01020000.xhp	0	help	hd_id3148870				0	ja	数式ドキュメントのためのショートカットキー				20200411 15:09:53
 helpcontent2	source\text\smath\04\01020000.xhp	0	help	par_id3153246	19			0	ja	下記のショートカットキーは、メニュー \<emph\>編集\</emph\> および \<emph\>表示\</emph\> のコマンドに対応します。				20200411 15:09:53
-helpcontent2	source\text\smath\04\01020000.xhp	0	help	hd_id3146324				0	ja	F3				20200411 15:09:53
+helpcontent2	source\text\smath\04\01020000.xhp	0	help	hd_id3146324				0	ja	（F3）				20200411 15:09:53
 helpcontent2	source\text\smath\04\01020000.xhp	0	help	par_id3150537				0	ja	次のエラー				20200411 15:09:53
-helpcontent2	source\text\smath\04\01020000.xhp	0	help	hd_id3155620				0	ja	Shift+F3				20200411 15:09:53
+helpcontent2	source\text\smath\04\01020000.xhp	0	help	hd_id3155620				0	ja	（Shift）＋（F3）				20200411 15:09:53
 helpcontent2	source\text\smath\04\01020000.xhp	0	help	par_id3149355				0	ja	前のエラー				20200411 15:09:53
-helpcontent2	source\text\smath\04\01020000.xhp	0	help	hd_id3153808				0	ja	F4				20200411 15:09:53
+helpcontent2	source\text\smath\04\01020000.xhp	0	help	hd_id3153808				0	ja	（F4）				20200411 15:09:53
 helpcontent2	source\text\smath\04\01020000.xhp	0	help	par_id3149871				0	ja	次のプレースホルダにジャンプします。				20200411 15:09:53
-helpcontent2	source\text\smath\04\01020000.xhp	0	help	hd_id3150396				0	ja	Shift+F4				20200411 15:09:53
+helpcontent2	source\text\smath\04\01020000.xhp	0	help	hd_id3150396				0	ja	（Shift）＋（F4）				20200411 15:09:53
 helpcontent2	source\text\smath\04\01020000.xhp	0	help	par_id3151390				0	ja	前のプレースホルダにジャンプします。				20200411 15:09:53
-helpcontent2	source\text\smath\04\01020000.xhp	0	help	hd_id3154554				0	ja	F9				20200411 15:09:53
+helpcontent2	source\text\smath\04\01020000.xhp	0	help	hd_id3154554				0	ja	（F9）				20200411 15:09:53
 helpcontent2	source\text\smath\04\01020000.xhp	0	help	par_id3153003				0	ja	更新				20200411 15:09:53
 helpcontent2	source\text\smath\04\01020000.xhp	0	help	hd_id3153732				0	ja	要素ウィンドウ内のナビゲーション				20200411 15:09:53
 helpcontent2	source\text\smath\04\01020000.xhp	0	help	hd_id3155927				0	ja	右/左向き矢印キー				20200411 15:09:53
 helpcontent2	source\text\smath\04\01020000.xhp	0	help	par_id3145249				0	ja	右または左の分類、機能にジャンプします。				20200411 15:09:53
 helpcontent2	source\text\smath\04\01020000.xhp	0	help	hd_id3150928				0	ja	Enterキー				20200411 15:09:53
 helpcontent2	source\text\smath\04\01020000.xhp	0	help	par_id3148390				0	ja	分類を選択します (分類セクション内)。または、\<emph\>コマンド\</emph\> ウィンドウに機能を挿入します(機能セクション内)。				20200411 15:09:53
-helpcontent2	source\text\smath\04\01020000.xhp	0	help	hd_id3155988				0	ja	Tab				20200411 15:09:53
+helpcontent2	source\text\smath\04\01020000.xhp	0	help	hd_id3155988				0	ja	（Tab）				20200411 15:09:53
 helpcontent2	source\text\smath\04\01020000.xhp	0	help	par_id3153723				0	ja	分類の最初の項目と分類の最初の機能の間をジャンプします。				20200411 15:09:53
-helpcontent2	source\text\smath\04\01020000.xhp	0	help	hd_id3083451				0	ja	Shift+Tab				20200411 15:09:53
+helpcontent2	source\text\smath\04\01020000.xhp	0	help	hd_id3083451				0	ja	（Shift）＋（Tab）				20200411 15:09:53
 helpcontent2	source\text\smath\04\01020000.xhp	0	help	par_id3151181				0	ja	分類の最後の項目と分類の最後の機能の間をジャンプします。				20200411 15:09:53
 helpcontent2	source\text\smath\guide\parentheses.xhp	0	help	tit				0	ja	かっこを入力する				20200411 15:09:53
 helpcontent2	source\text\smath\guide\parentheses.xhp	0	help	bm_id3153415				0	ja	\<bookmark_value\>かっこ; %PRODUCTNAME Math に挿入する\</bookmark_value\>\<bookmark_value\>挿入; かっこ\</bookmark_value\>\<bookmark_value\>かっこ間の距離\</bookmark_value\>				20200411 15:09:53
@@ -48028,7 +48028,7 @@ helpcontent2	source\text\smath\01\03091501.xhp	0	help	par_id3147470				0	ja	\<im
 helpcontent2	source\text\smath\01\03091501.xhp	0	help	par_id3145129				0	ja	除算				20200411 15:09:53
 helpcontent2	source\text\smath\01\03091501.xhp	0	help	par_id3151319				0	ja	\<image id=\"Graphic5\" src=\"starmath/res/un21213.png\" width=\"0.25inch\" height=\"0.25inch\"\>\<alt id=\"alt_\"\>アイコン\</alt\>\</image\>				20200411 15:09:53
 helpcontent2	source\text\smath\01\03091501.xhp	0	help	par_id3147527				0	ja	ブール演算 NOT				20200411 15:09:53
-helpcontent2	source\text\smath\01\03091501.xhp	0	help	par_id3959776				0	ja	No symbol.				20200411 15:09:53
+helpcontent2	source\text\smath\01\03091501.xhp	0	help	par_id3959776				0	ja	シンボルなし。				20200411 15:09:53
 helpcontent2	source\text\smath\01\03091501.xhp	0	help	par_id3150729				0	ja	丸付きスラッシュ				20200411 15:09:53
 helpcontent2	source\text\smath\01\03091501.xhp	0	help	par_id1206701				0	ja	シンボルなし。				20200411 15:09:53
 helpcontent2	source\text\smath\01\03091501.xhp	0	help	par_id3151227				0	ja	乗算記号、丸囲み				20200411 15:09:53
@@ -48863,13 +48863,13 @@ helpcontent2	source\text\schart\04\01020000.xhp	0	help	hd_id3151073				0	ja	シ�
 helpcontent2	source\text\schart\04\01020000.xhp	0	help	par_id3154490				0	ja	作用				20200411 15:09:53
 helpcontent2	source\text\schart\04\01020000.xhp	0	help	hd_id3154729				0	ja	Tab キー				20200411 15:09:53
 helpcontent2	source\text\schart\04\01020000.xhp	0	help	par_id3154511				0	ja	次オブジェクトの選択				20200411 15:09:53
-helpcontent2	source\text\schart\04\01020000.xhp	0	help	hd_id3155064				0	ja	Shift+Tab				20200411 15:09:53
+helpcontent2	source\text\schart\04\01020000.xhp	0	help	hd_id3155064				0	ja	（Shift）＋（Tab）				20200411 15:09:53
 helpcontent2	source\text\schart\04\01020000.xhp	0	help	par_id3149020				0	ja	前オブジェクトの選択				20200411 15:09:53
-helpcontent2	source\text\schart\04\01020000.xhp	0	help	hd_id3155443				0	ja	Home				20200411 15:09:53
+helpcontent2	source\text\schart\04\01020000.xhp	0	help	hd_id3155443				0	ja	（Home）				20200411 15:09:53
 helpcontent2	source\text\schart\04\01020000.xhp	0	help	par_id3156382				0	ja	最初のオブジェクトにジャンプ				20200411 15:09:53
-helpcontent2	source\text\schart\04\01020000.xhp	0	help	hd_id3153963				0	ja	End				20200411 15:09:53
+helpcontent2	source\text\schart\04\01020000.xhp	0	help	hd_id3153963				0	ja	（End）				20200411 15:09:53
 helpcontent2	source\text\schart\04\01020000.xhp	0	help	par_id3154702				0	ja	最後のオブジェクトにジャンプ				20200411 15:09:53
-helpcontent2	source\text\schart\04\01020000.xhp	0	help	hd_id3143218				0	ja	Esc				20200411 15:09:53
+helpcontent2	source\text\schart\04\01020000.xhp	0	help	hd_id3143218				0	ja	（Esc）				20200411 15:09:53
 helpcontent2	source\text\schart\04\01020000.xhp	0	help	par_id3147005				0	ja	選択の解除				20200411 15:09:53
 helpcontent2	source\text\schart\04\01020000.xhp	0	help	hd_id3159239				0	ja	(矢印キー 上/下/左/右)				20200411 15:09:53
 helpcontent2	source\text\schart\04\01020000.xhp	0	help	par_id3149210				0	ja	オブジェクトを矢印の方向へ移動します。				20200411 15:09:53
@@ -48877,7 +48877,7 @@ helpcontent2	source\text\schart\04\01020000.xhp	0	help	hd_id3150364				0	ja	円�
 helpcontent2	source\text\schart\04\01020000.xhp	0	help	par_id3150369				0	ja	円グラフから選択した切片を、矢印の方向へ移動します。				20200411 15:09:53
 helpcontent2	source\text\schart\04\01020000.xhp	0	help	hd_id3145584				0	ja	タイトルで F2				20200411 15:09:53
 helpcontent2	source\text\schart\04\01020000.xhp	0	help	par_id3154372				0	ja	テキスト入力モードに切り替えます。				20200411 15:09:53
-helpcontent2	source\text\schart\04\01020000.xhp	0	help	hd_id3146980				0	ja	F3				20200411 15:09:53
+helpcontent2	source\text\schart\04\01020000.xhp	0	help	hd_id3146980				0	ja	（F3）				20200411 15:09:53
 helpcontent2	source\text\schart\04\01020000.xhp	0	help	par_id3152988				0	ja	凡例またはデータ系列での各コンポーネントを編集するには、グループを解除します。				20200411 15:09:53
 helpcontent2	source\text\schart\04\01020000.xhp	0	help	hd_id3153815				0	ja	\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>Command \</caseinline\>\<defaultinline\>Ctrl\</defaultinline\>\</switchinline\>+ F3 キー				20200411 15:09:53
 helpcontent2	source\text\schart\04\01020000.xhp	0	help	par_id3153915				0	ja	凡例とデータ系列を対象にグループ化の終了				20200411 15:09:53
@@ -50571,7 +50571,7 @@ helpcontent2	source\text\simpress\00\00000403.xhp	0	help	par_id3147254				0	ja	\
 helpcontent2	source\text\simpress\00\00000402.xhp	0	help	tit				0	ja	編集メニュー				20200411 15:09:53
 helpcontent2	source\text\simpress\00\00000402.xhp	0	help	hd_id3150792				0	ja	メニュー \<emph\>編集\</emph\>				20200411 15:09:53
 helpcontent2	source\text\simpress\00\00000402.xhp	0	help	par_id3145171				0	ja	メニュー \<emph\>編集 → 複製...\</emph\>				20200411 15:09:53
-helpcontent2	source\text\simpress\00\00000402.xhp	0	help	par_id3156441				0	ja	Shift+F3				20200411 15:09:53
+helpcontent2	source\text\simpress\00\00000402.xhp	0	help	par_id3156441				0	ja	(Shift)＋(F3)				20200411 15:09:53
 helpcontent2	source\text\simpress\00\00000402.xhp	0	help	par_id3149263	3			0	ja	\<variable id=\"bearbueber\"\>\<emph\>編集 → フェードアウト\</emph\> を選択します。(\<item type=\"productname\"\>%PRODUCTNAME\</item\> Draw のみ) \</variable\>				20200411 15:09:53
 helpcontent2	source\text\simpress\00\00000402.xhp	0	help	par_id3149666				0	ja	\<variable id=\"basl\"\>\<emph\>編集 → スライドの削除\</emph\> を選択\</variable\>				20200411 15:09:53
 helpcontent2	source\text\simpress\00\00000402.xhp	0	help	par_id3147397				0	ja	\<variable id=\"baebl\"\>挿入されたレイヤーのコンテキストメニューを開き、\<emph\>レイヤーの削除\</emph\>\</variable\>				20200411 15:09:53
@@ -50695,25 +50695,25 @@ helpcontent2	source\text\simpress\04\01020000.xhp	0	help	par_id3154658				0	ja	�
 helpcontent2	source\text\simpress\04\01020000.xhp	0	help	hd_id3145386				0	ja	$[officename] Impress のファンクションキー				20200411 15:09:53
 helpcontent2	source\text\simpress\04\01020000.xhp	0	help	hd_id3151242				0	ja	ショートカットキー				20200411 15:09:53
 helpcontent2	source\text\simpress\04\01020000.xhp	0	help	par_id3148604				0	ja	\<emph\>作用\</emph\>				20200411 15:09:53
-helpcontent2	source\text\simpress\04\01020000.xhp	0	help	hd_id3150214				0	ja	F2				20200411 15:09:53
+helpcontent2	source\text\simpress\04\01020000.xhp	0	help	hd_id3150214				0	ja	(F2)				20200411 15:09:53
 helpcontent2	source\text\simpress\04\01020000.xhp	0	help	par_id3154653				0	ja	テキストを編集します。				20200411 15:09:53
-helpcontent2	source\text\simpress\04\01020000.xhp	0	help	hd_id3153811				0	ja	F3				20200411 15:09:53
+helpcontent2	source\text\simpress\04\01020000.xhp	0	help	hd_id3153811				0	ja	(F3)				20200411 15:09:53
 helpcontent2	source\text\simpress\04\01020000.xhp	0	help	par_id3145116				0	ja	グループにまとめる				20200411 15:09:53
 helpcontent2	source\text\simpress\04\01020000.xhp	0	help	hd_id3149052	13			0	ja	\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>Command\</caseinline\>\<defaultinline\>Ctrl\</defaultinline\>\</switchinline\> + F3 キー				20200411 15:09:53
 helpcontent2	source\text\simpress\04\01020000.xhp	0	help	par_id3147298				0	ja	グループ化を終了します。				20200411 15:09:53
-helpcontent2	source\text\simpress\04\01020000.xhp	0	help	hd_id3166468				0	ja	Shift+F3				20200411 15:09:53
+helpcontent2	source\text\simpress\04\01020000.xhp	0	help	hd_id3166468				0	ja	(Shift)＋(F3)				20200411 15:09:53
 helpcontent2	source\text\simpress\04\01020000.xhp	0	help	par_id3157874				0	ja	複製				20200411 15:09:53
-helpcontent2	source\text\simpress\04\01020000.xhp	0	help	hd_id3149349				0	ja	F4				20200411 15:09:53
+helpcontent2	source\text\simpress\04\01020000.xhp	0	help	hd_id3149349				0	ja	(F4)				20200411 15:09:53
 helpcontent2	source\text\simpress\04\01020000.xhp	0	help	par_id3150746				0	ja	位置とサイズ				20200411 15:09:53
-helpcontent2	source\text\simpress\04\01020000.xhp	0	help	hd_id3153036				0	ja	F5				20200411 15:09:53
+helpcontent2	source\text\simpress\04\01020000.xhp	0	help	hd_id3153036				0	ja	(F5)				20200411 15:09:53
 helpcontent2	source\text\simpress\04\01020000.xhp	0	help	par_id3153085				0	ja	スライドショーを表示します。				20200411 15:09:53
 helpcontent2	source\text\simpress\04\01020000.xhp	0	help	par_idN10769				0	ja	\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>Command\</caseinline\>\<defaultinline\>Ctrl\</defaultinline\>\</switchinline\> + Shift + F5 キー				20200411 15:09:53
 helpcontent2	source\text\simpress\04\01020000.xhp	0	help	par_idN1078E				0	ja	ナビゲータ				20200411 15:09:53
-helpcontent2	source\text\simpress\04\01020000.xhp	0	help	hd_id3150860				0	ja	F7				20200411 15:09:53
+helpcontent2	source\text\simpress\04\01020000.xhp	0	help	hd_id3150860				0	ja	(F7)				20200411 15:09:53
 helpcontent2	source\text\simpress\04\01020000.xhp	0	help	par_id3154559				0	ja	スペルチェック				20200411 15:09:53
 helpcontent2	source\text\simpress\04\01020000.xhp	0	help	hd_id3153004	23			0	ja	\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>Command\</caseinline\>\<defaultinline\>Ctrl\</defaultinline\>\</switchinline\> + F7 キー				20200411 15:09:53
 helpcontent2	source\text\simpress\04\01020000.xhp	0	help	par_id3147366				0	ja	類義語辞典				20200411 15:09:53
-helpcontent2	source\text\simpress\04\01020000.xhp	0	help	hd_id3155925				0	ja	F8				20200411 15:09:53
+helpcontent2	source\text\simpress\04\01020000.xhp	0	help	hd_id3155925				0	ja	(F8)				20200411 15:09:53
 helpcontent2	source\text\simpress\04\01020000.xhp	0	help	par_id3149882				0	ja	制御点を編集します。				20200411 15:09:53
 helpcontent2	source\text\simpress\04\01020000.xhp	0	help	hd_id3155439	27			0	ja	\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>Command\</caseinline\>\<defaultinline\>Ctrl\</defaultinline\>\</switchinline\> + Shift + F8 キー				20200411 15:09:53
 helpcontent2	source\text\simpress\04\01020000.xhp	0	help	par_id3148393				0	ja	テキストを枠に合わせます。				20200411 15:09:53
@@ -52761,11 +52761,11 @@ helpcontent2	source\text\scalc\00\00000406.xhp	0	help	tit				0	ja	ツールメ�
 helpcontent2	source\text\scalc\00\00000406.xhp	0	help	hd_id3147264				0	ja	ツールメニュー				20200411 15:09:53
 helpcontent2	source\text\scalc\00\00000406.xhp	0	help	par_id3150541				0	ja	\<variable id=\"exdektv\"\>メニュー \<emph\>ツール → トレース\</emph\> を選択します。\</variable\>				20200411 15:09:53
 helpcontent2	source\text\scalc\00\00000406.xhp	0	help	par_id3153194				0	ja	メニュー \<emph\>ツール → トレース → 参照元トレース\</emph\> を選択します。				20200411 15:09:53
-helpcontent2	source\text\scalc\00\00000406.xhp	0	help	par_id3150447				0	ja	Shift+F7				20200411 15:09:53
+helpcontent2	source\text\scalc\00\00000406.xhp	0	help	par_id3150447				0	ja	（Shift）＋（F7）				20200411 15:09:53
 helpcontent2	source\text\scalc\00\00000406.xhp	0	help	par_id3154123				0	ja	\<variable id=\"silbentrennungc\"\>メニュー \<emph\>ツール → 言語 → ハイフネーション\</emph\> \</variable\>				20200411 15:09:53
 helpcontent2	source\text\scalc\00\00000406.xhp	0	help	par_id3145785				0	ja	\<variable id=\"exdvore\"\>メニュー \<emph\>ツール → トレース → 参照元トレースの削除\</emph\> を選択します。\</variable\>				20200411 15:09:53
 helpcontent2	source\text\scalc\00\00000406.xhp	0	help	par_id3155411				0	ja	メニュー \<emph\>ツール → トレース → 参照先トレース\</emph\> を選択します。				20200411 15:09:53
-helpcontent2	source\text\scalc\00\00000406.xhp	0	help	par_id3153363				0	ja	Shift+F5				20200411 15:09:53
+helpcontent2	source\text\scalc\00\00000406.xhp	0	help	par_id3153363				0	ja	（Shift）＋（F5）				20200411 15:09:53
 helpcontent2	source\text\scalc\00\00000406.xhp	0	help	par_id3146984				0	ja	\<variable id=\"exdszne\"\>メニュー \<emph\>ツール →トレース → 参照先トレースの削除\</emph\> を選択します。\</variable\>				20200411 15:09:53
 helpcontent2	source\text\scalc\00\00000406.xhp	0	help	par_id3154014				0	ja	\<variable id=\"exdase\"\>メニュー \<emph\>ツール\</emph\> → \<emph\>トレース → すべてのトレースの削除\</emph\> を選択します。\</variable\>				20200411 15:09:53
 helpcontent2	source\text\scalc\00\00000406.xhp	0	help	par_id3153188				0	ja	\<variable id=\"exdszfe\"\>メニュー \<emph\>ツール → トレース → エラーのトレース\</emph\> を選択します。\</variable\>				20200411 15:09:53
@@ -52782,7 +52782,7 @@ helpcontent2	source\text\scalc\00\00000406.xhp	0	help	par_id3149020				0	ja	\<va
 helpcontent2	source\text\scalc\00\00000406.xhp	0	help	par_id3154256				0	ja	\<variable id=\"exdsd\"\>メニュー \<emph\>ツール → ドキュメントの保護 → ドキュメント\</emph\> を選択します。\</variable\>				20200411 15:09:53
 helpcontent2	source\text\scalc\00\00000406.xhp	0	help	par_id3147363				0	ja	\<variable id=\"zellinhalte\"\>メニュー \<emph\>ツール → セルの内容\</emph\> を選択します。\</variable\>				20200411 15:09:53
 helpcontent2	source\text\scalc\00\00000406.xhp	0	help	par_id3146919				0	ja	メニュー \<emph\>ツール → セルの内容 → 再計算\</emph\> を選択します。				20200411 15:09:53
-helpcontent2	source\text\scalc\00\00000406.xhp	0	help	par_id3149257				0	ja	F9				20200411 15:09:53
+helpcontent2	source\text\scalc\00\00000406.xhp	0	help	par_id3149257				0	ja	（F9）				20200411 15:09:53
 helpcontent2	source\text\scalc\00\00000406.xhp	0	help	par_id3150941				0	ja	\<variable id=\"exatmb\"\>メニュー \<emph\>ツール → セルの内容 → 自動計算\</emph\> を選択します。\</variable\>				20200411 15:09:53
 helpcontent2	source\text\scalc\00\00000406.xhp	0	help	par_id3151276				0	ja	\<variable id=\"autoeingabe\"\>メニュー \<emph\>ツール → セルの内容 → オートインプット\</emph\> を選択します。\</variable\>				20200411 15:09:53
 helpcontent2	source\text\scalc\00\00000403.xhp	0	help	tit				0	ja	表示メニュー				20200411 15:09:53
@@ -54717,7 +54717,7 @@ helpcontent2	source\text\scalc\01\04060111.xhp	0	help	par_id3150297				0	ja	\<ah
 helpcontent2	source\text\scalc\01\04060111.xhp	0	help	hd_id3148487				0	ja	構文				20200411 15:09:53
 helpcontent2	source\text\scalc\01\04060111.xhp	0	help	par_id3150205				0	ja	ISLEAPYEAR("日付")				20200411 15:09:53
 helpcontent2	source\text\scalc\01\04060111.xhp	0	help	par_id3159239				0	ja	\<emph\>日付\</emph\> は、指定された日付がうるう年かどうかを指定します。日付パラメータは、%PRODUCTNAME のロケール設定に従う有効な日付とします。				20200411 15:09:53
-helpcontent2	source\text\scalc\01\04060111.xhp	0	help	hd_id3149817				0	ja	Example				20200411 15:09:53
+helpcontent2	source\text\scalc\01\04060111.xhp	0	help	hd_id3149817				0	ja	例				20200411 15:09:53
 helpcontent2	source\text\scalc\01\04060111.xhp	0	help	par_id3150786				0	ja	A1 にロケール設定内の有効な日付 1968 年 2 月 29 日を表す 1968-02-29 が含まれている場合、=ISLEAPYEAR(A1) は 1 を返します。				20200411 15:09:53
 helpcontent2	source\text\scalc\01\04060111.xhp	0	help	par_idN107E7				0	ja	=ISLEAPYEAR("1968-02-29") または =ISLEAPYEAR("2/29/68") も使用できます。				20200411 15:09:53
 helpcontent2	source\text\scalc\01\04060111.xhp	0	help	par_idN107EA				0	ja	=ISLEAPYEAR(2/29/68) は最初に 29 を 68 で割った数で 2 を割り、連続する日付番号としてこの小さい数から ISLEAPYEAR を計算するので、絶対に使用しないでください。				20200411 15:09:53
@@ -61337,23 +61337,23 @@ helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	par_id3154730				0	ja	こ�
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3149121				0	ja	図形描画ドキュメントでのファンクションキー				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3155768				0	ja	ショートカットキー				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	par_id3153713				0	ja	\<emph\>作用\</emph\>				20200411 15:09:53
-helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3150044				0	ja	F2				20200411 15:09:53
+helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3150044				0	ja	(F2)				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	par_id3152346				0	ja	テキストを追加または編集します。				20200411 15:09:53
-helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3154705				0	ja	F3				20200411 15:09:53
+helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3154705				0	ja	(F3)				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	par_id3147004				0	ja	グループを開いて、個々のオブジェクトを編集します。				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3155113				0	ja	\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>Command \</caseinline\>\<defaultinline\>Ctrl\</defaultinline\>\</switchinline\>+ F3				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	par_id3159238				0	ja	グループエディタを閉じます。				20200411 15:09:53
-helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3150199				0	ja	Shift+F3				20200411 15:09:53
+helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3150199				0	ja	(Shift)＋(F3)				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	par_id3152994				0	ja	\<emph\>複製\</emph\> ダイアログを開きます。				20200411 15:09:53
-helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3154488				0	ja	F4				20200411 15:09:53
+helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3154488				0	ja	(F4)				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	par_id3149406				0	ja	\<emph\>位置とサイズ\</emph\> ダイアログを開きます。				20200411 15:09:53
-helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3148870				0	ja	F5				20200411 15:09:53
+helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3148870				0	ja	(F5)				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	par_id3153917				0	ja	\<emph\>ナビゲータ\</emph\> を開きます。				20200411 15:09:53
-helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3157982				0	ja	F7				20200411 15:09:53
+helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3157982				0	ja	(F7)				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	par_id3154649				0	ja	スペルチェックを実行します。				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3152869				0	ja	\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>Command\</caseinline\>\<defaultinline\>Ctrl\</defaultinline\>\</switchinline\>+ F7				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	par_id3154765				0	ja	\<emph\>類義語辞典\</emph\> を開きます。				20200411 15:09:53
-helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3146962				0	ja	F8				20200411 15:09:53
+helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3146962				0	ja	(F8)				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	par_id3154707				0	ja	制御点の編集 オン/オフ				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3149317				0	ja	\<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>Command\</caseinline\>\<defaultinline\>Ctrl\</defaultinline\>\</switchinline\>+ Shift + F8				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	par_id3147250				0	ja	枠に合わせます。				20200411 15:09:53
@@ -61406,9 +61406,9 @@ helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3152484				0	ja	\<swi
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	par_id3149450				0	ja	選択したオブジェクトの移動時にコピーの作成				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3154643				0	ja	ツールバーの図形描画オブジェクトアイコンにキーボードでフォーカス (F6 キー) し \<switchinline select=\"sys\"\>\<caseinline select=\"MAC\"\>Command\</caseinline\>\<defaultinline\>Ctrl\</defaultinline\>\</switchinline\>+Enter				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	par_id3150756				0	ja	現在表示されているドキュメントの中央に図形描画オブジェクトを初期設定のサイズで挿入				20200411 15:09:53
-helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3151189				0	ja	Shift+F10				20200411 15:09:53
+helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3151189				0	ja	(Shift)＋(F10)				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	par_id3151266				0	ja	選択されたオブジェクトでコンテキストメニューを呼び出す				20200411 15:09:53
-helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3156100				0	ja	F2				20200411 15:09:53
+helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3156100				0	ja	(F2)				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	par_id3156323				0	ja	テキスト入力の可能なオブジェクトが選択されているとテキスト入力モードがオンになる				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3147563				0	ja	Enter キー				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	par_id3150258				0	ja	テキスト入力の可能なオブジェクトが選択されているとテキスト入力モードがオンになる				20200411 15:09:53
@@ -61428,7 +61428,7 @@ helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3154933				0	ja	拡�
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	par_id3148831				0	ja	オブジェクトのアスペクト比を保つためにサイズを制約します。				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3154205				0	ja	Tab キー				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	par_id3148804				0	ja	最初に作成したオブジェクトから順番に最後に作成したオブジェクトまで各オブジェクトを選択				20200411 15:09:53
-helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3145410				0	ja	Shift+Tab				20200411 15:09:53
+helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3145410				0	ja	(Shift)＋(Tab)				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	par_id3149764				0	ja	最後に作成したオブジェクトから最初に作成したオブジェクトまで、作成とは逆の順番で各オブジェクトを選択				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	hd_id3158399				0	ja	Esc キー				20200411 15:09:53
 helpcontent2	source\text\sdraw\04\01020000.xhp	0	help	par_id3109840				0	ja	現在のモードを終了します。				20200411 15:09:53
@@ -62908,10 +62908,10 @@ helpcontent2	source\text\swriter\guide\text_nav_keyb.xhp	0	help	par_id3149586			
 helpcontent2	source\text\swriter\guide\text_nav_keyb.xhp	0	help	par_id3156237				0	ja	表内				20200411 15:09:53
 helpcontent2	source\text\swriter\guide\text_nav_keyb.xhp	0	help	par_id3156260				0	ja	カーソルを、現在のセルの内容の先頭に移動します。				20200411 15:09:53
 helpcontent2	source\text\swriter\guide\text_nav_keyb.xhp	0	help	par_id3145409				0	ja	カーソルを、現在のセルの内容の先頭に移動します。もう一度押すと、カーソルは表の先頭セルに移動します。更にもう一度押すと、カーソルはドキュメントの先頭に移動します。				20200411 15:09:53
-helpcontent2	source\text\swriter\guide\text_nav_keyb.xhp	0	help	par_id3154410				0	ja	End				20200411 15:09:53
+helpcontent2	source\text\swriter\guide\text_nav_keyb.xhp	0	help	par_id3154410				0	ja	(End)				20200411 15:09:53
 helpcontent2	source\text\swriter\guide\text_nav_keyb.xhp	0	help	par_id3153372				0	ja	カーソルを、現在の行の末尾に移動します。				20200411 15:09:53
 helpcontent2	source\text\swriter\guide\text_nav_keyb.xhp	0	help	par_id3154235				0	ja	カーソルを、ドキュメントの末尾に移動します。				20200411 15:09:53
-helpcontent2	source\text\swriter\guide\text_nav_keyb.xhp	0	help	par_id3154262				0	ja	End				20200411 15:09:53
+helpcontent2	source\text\swriter\guide\text_nav_keyb.xhp	0	help	par_id3154262				0	ja	(End)				20200411 15:09:53
 helpcontent2	source\text\swriter\guide\text_nav_keyb.xhp	0	help	par_id3154850				0	ja	表内				20200411 15:09:53
 helpcontent2	source\text\swriter\guide\text_nav_keyb.xhp	0	help	par_id3154873				0	ja	カーソルを、現在のセルの内容の末尾に移動します。				20200411 15:09:53
 helpcontent2	source\text\swriter\guide\text_nav_keyb.xhp	0	help	par_id3155894				0	ja	カーソルを、現在のセルの内容の末尾に移動します。もう一度押すと、カーソルは表の最終セルに移動します。更にもう一度押すと、カーソルはドキュメントの末尾に移動します。				20200411 15:09:53
@@ -67795,7 +67795,7 @@ helpcontent2	source\text\swriter\01\mailmerge03.xhp	0	help	par_idN10581				0	ja	
 helpcontent2	source\text\swriter\01\mailmerge03.xhp	0	help	par_idN10584				0	ja	\<ahelp hid=\".\"\>使用するアドレスブロックのレイアウトを選択します。\</ahelp\>				20200411 15:09:53
 helpcontent2	source\text\swriter\01\mailmerge03.xhp	0	help	hd_id9355754				0	ja	空フィールドのみを含む行を非表示にする				20200411 15:09:53
 helpcontent2	source\text\swriter\01\mailmerge03.xhp	0	help	par_id3109225				0	ja	\<ahelp hid=\".\"\>アドレスの空白行を残せるようにします。\</ahelp\>				20200411 15:09:53
-helpcontent2	source\text\swriter\01\mailmerge03.xhp	0	help	par_idN10587				0	ja	More				20200411 15:09:53
+helpcontent2	source\text\swriter\01\mailmerge03.xhp	0	help	par_idN10587				0	ja	詳細				20200411 15:09:53
 helpcontent2	source\text\swriter\01\mailmerge03.xhp	0	help	par_idN1058B				0	ja	\<ahelp hid=\".\"\>\<link href=\"text/swriter/01/mm_seladdblo.xhp\"\>アドレスブロックの選択\</link\> ダイアログを開きます。\</ahelp\>				20200411 15:09:53
 helpcontent2	source\text\swriter\01\mailmerge03.xhp	0	help	par_idN1059C				0	ja	フィールドの区別				20200411 15:09:53
 helpcontent2	source\text\swriter\01\mailmerge03.xhp	0	help	par_idN105A0				0	ja	\<ahelp hid=\".\"\>\<link href=\"text/swriter/01/mm_matfie.xhp\"\>フィールドに一致\</link\> ダイアログを開きます。\</ahelp\>				20200411 15:09:53
