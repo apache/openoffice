@@ -175,6 +175,7 @@ ZipPackage::ZipPackage ( const uno::Reference < XMultiServiceFactory > &xNewFact
 , m_nChecksumDigestID( xml::crypto::DigestID::SHA1_1K )
 , m_nCommonEncryptionID( xml::crypto::CipherID::BLOWFISH_CFB_8 )
 , m_bHasEncryptedEntries ( sal_False )
+, m_bHasEncryptedStreams ( sal_False )
 , m_bHasNonEncryptedEntries ( sal_False )
 , m_bInconsistent ( sal_False )
 , m_bForceRecovery ( sal_False )
@@ -337,6 +338,7 @@ void ZipPackage::parseManifest()
 											pStream->SetToBeCompressed ( sal_True );
 											pStream->SetToBeEncrypted ( sal_True );
 											pStream->SetIsEncrypted ( sal_True );
+											m_bHasEncryptedStreams = sal_True;
 											if ( !m_bHasEncryptedEntries
                                               && pStream->getName().equals( ::rtl::OUString( RTL_CONSTASCII_USTRINGPARAM( "content.xml" ) ) ) )
                                             {
@@ -593,7 +595,7 @@ void ZipPackage::getZipFileContents()
 		parseManifest();
 	else if ( m_nFormat == embed::StorageFormats::OFOPXML )
 		parseContentType();
-	if ( mustHaveEncryption && !m_bHasEncryptedEntries )
+	if ( mustHaveEncryption && !m_bHasEncryptedStreams )
 		throw ZipException( OUString( RTL_CONSTASCII_USTRINGPARAM ( "inconsistent ZIP entries" ) ), uno::Reference < XInterface > () );
 }
 
